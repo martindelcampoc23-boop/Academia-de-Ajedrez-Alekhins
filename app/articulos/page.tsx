@@ -2,13 +2,14 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { prisma } from '@/lib/db';
-import { ArrowRight, BookOpen, Crown, Calendar, User } from 'lucide-react';
+import { ArrowRight, BookOpen, Calendar, User, Clock, Target } from 'lucide-react';
 import { buildBreadcrumbLD } from '@/lib/jsonld';
+import { ARTICLE_CATALOG } from '@/lib/articlesData';
 
 export const metadata = {
   title: 'Blog & Artículos de Ajedrez | Academia Alekhins',
   description:
-    'Artículos sobre aperturas, medio juego, finales, táctica, estrategia, torneos y pedagogía del ajedrez por el MI Roberto Martín del Campo Cárdenas.',
+    'Artículos sobre aperturas, medio juego, finales, táctica, estrategia, guías de compra FIDE y pedagogía del ajedrez por el MI Roberto Martín del Campo Cárdenas.',
   openGraph: {
     title: 'Blog & Artículos | Academia Alekhins',
     description: 'Contenido formativo de alto nivel sobre ajedrez, estrategia y pedagogía.',
@@ -18,43 +19,13 @@ export const metadata = {
 
 export const revalidate = 60;
 
-const FALLBACK_ARTICLES = [
-  {
-    id: 'art-1',
-    slug: 'como-construir-repertorio-aperturas-solido',
-    title: 'Cómo Construir un Repertorio de Aperturas Sólido y Dinámico',
-    category: 'Aperturas',
-    author: 'MI Roberto Martín del Campo',
-    coverImage: '/disculpen_las_aperturas_2.jpg',
-    excerpt:
-      'Aprende a estructurar tus primeras jugadas según tu estilo de juego, comprendiendo los planes típicos de medio juego en lugar de memorizar variantes de forma mecánica.',
-    publishedAt: new Date('2026-09-15'),
-  },
-  {
-    id: 'art-2',
-    slug: 'el-arte-de-la-profilaxis-en-el-medio-juego',
-    title: 'El Arte de la Profilaxis en el Medio Juego: Prevenir Antes de Atacar',
-    category: 'Estrategia',
-    author: 'MI Roberto Martín del Campo',
-    coverImage: '/tablero-de-ajedrez-con-logotipo-de-la-uscf-escaques-de-57-cms.jpg',
-    excerpt:
-      'La profilaxis es el sello de los grandes campeones mundiales como Petrosián y Kárpov. Descubre cómo anticipar las amenazas del rival antes de ejecutar tus propios planes.',
-    publishedAt: new Date('2026-08-20'),
-  },
-  {
-    id: 'art-3',
-    slug: 'tecnica-indispensable-finales-torres-philidor-lucena',
-    title: 'Técnica Indispensable en Finales de Torres: La Posición de Lucena y Philidor',
-    category: 'Finales',
-    author: 'MI Roberto Martín del Campo',
-    coverImage: '/713QtLhmJiL._AC_SX679_.jpg',
-    excerpt:
-      'El 50% de los finales en competición involucran torres. Conoce el puente de Lucena para ganar y el método de Philidor para salvar tablas teóricas con peón de menos.',
-    publishedAt: new Date('2026-07-10'),
-  },
-];
+export default async function ArticlesPage({
+  searchParams,
+}: {
+  searchParams?: { categoria?: string };
+}) {
+  const selectedCategory = searchParams?.categoria;
 
-export default async function ArticlesPage() {
   let articles: any[] = [];
   try {
     articles = await prisma.article.findMany({
@@ -65,9 +36,14 @@ export default async function ArticlesPage() {
     console.warn('⚠️ [ArticlesPage] Database query fallback:', error);
   }
 
-  if (!articles || articles.length === 0) {
-    articles = FALLBACK_ARTICLES;
-  }
+  // Combinar artículos de DB con el catálogo pilar sin duplicar slugs
+  const dbSlugs = new Set(articles.map((a) => a.slug));
+  const merged = [...articles, ...ARTICLE_CATALOG.filter((a) => !dbSlugs.has(a.slug))];
+
+  const categories = Array.from(new Set(merged.map((a) => a.category)));
+  const filteredArticles = selectedCategory
+    ? merged.filter((a) => a.category.toLowerCase() === selectedCategory.toLowerCase())
+    : merged;
 
   const breadcrumbLD = buildBreadcrumbLD([
     { name: 'Inicio', url: '/' },
@@ -78,8 +54,8 @@ export default async function ArticlesPage() {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
     name: 'Artículos de Ajedrez — Academia Alekhins',
-    numberOfItems: articles.length,
-    itemListElement: articles.slice(0, 10).map((a, i) => ({
+    numberOfItems: filteredArticles.length,
+    itemListElement: filteredArticles.slice(0, 10).map((a, i) => ({
       '@type': 'ListItem',
       position: i + 1,
       url: `https://www.ajedrezprofesional.com/articulos/${a.slug}`,
@@ -106,24 +82,51 @@ export default async function ArticlesPage() {
             <span>Divulgación &amp; Cátedra Magistral</span>
           </div>
           <h1 className="font-serif-editorial text-3xl sm:text-4xl md:text-5xl font-bold text-white">
-            BLOG &amp; ARTÍCULOS DE AJEDREZ
+            BLOG &amp; GUÍAS DE AJEDREZ
           </h1>
           <p className="text-xs sm:text-sm text-[#C4CBD4] leading-relaxed font-light">
-            Análisis tácticos, repertorios de aperturas, estrategia posicional soviética y consejos pedagógicos redactados por el Maestro Internacional Roberto Martín del Campo y nuestro cuerpo técnico.
+            Análisis estratégicos con tableros interactivos, guías de equipamiento FIDE y consejos pedagógicos redactados por el Maestro Internacional Roberto Martín del Campo y nuestro cuerpo técnico.
           </p>
         </div>
 
+        {/* Filtros por categoría */}
+        <div className="flex flex-wrap items-center justify-center gap-2 border-y border-[#233F65] py-4">
+          <Link
+            href="/articulos"
+            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
+              !selectedCategory
+                ? 'bg-[#C5A46D] text-[#0F1D30] font-bold shadow'
+                : 'bg-[#172B46] text-[#C4CBD4] hover:text-white border border-[#233F65]'
+            }`}
+          >
+            Todos ({merged.length})
+          </Link>
+          {categories.map((cat) => (
+            <Link
+              key={cat}
+              href={`/articulos?categoria=${encodeURIComponent(cat)}`}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
+                selectedCategory?.toLowerCase() === cat.toLowerCase()
+                  ? 'bg-[#C5A46D] text-[#0F1D30] font-bold shadow'
+                  : 'bg-[#172B46] text-[#C4CBD4] hover:text-white border border-[#233F65]'
+              }`}
+            >
+              {cat}
+            </Link>
+          ))}
+        </div>
+
         {/* Grid de Artículos */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {articles.map((article: any) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+          {filteredArticles.map((article: any) => (
             <article
               key={article.id}
-              className="bg-[#172B46] rounded-2xl p-6 border border-[#233F65] flex flex-col justify-between space-y-4 hover:border-[#C5A46D] transition shadow-lg group"
+              className="bg-[#172B46] rounded-2xl p-5 border border-[#233F65] flex flex-col justify-between space-y-4 hover:border-[#C5A46D] transition shadow-lg group"
             >
-              <div className="space-y-4">
+              <div className="space-y-3.5">
                 <div className="aspect-video bg-[#0F1D30] rounded-xl overflow-hidden relative border border-[#233F65]">
                   <Image
-                    src={article.coverImage}
+                    src={article.coverImage || '/tablero-de-ajedrez-con-logotipo-de-la-uscf-escaques-de-57-cms.jpg'}
                     alt={article.title}
                     fill
                     sizes="(max-width: 768px) 100vw, 33vw"
@@ -139,7 +142,7 @@ export default async function ArticlesPage() {
                   </span>
                 </div>
 
-                <h2 className="font-serif-editorial text-lg font-bold text-white group-hover:text-[#C5A46D] transition line-clamp-2">
+                <h2 className="font-serif-editorial text-lg font-bold text-white group-hover:text-[#C5A46D] transition line-clamp-2 leading-snug">
                   {article.title}
                 </h2>
 
@@ -148,21 +151,49 @@ export default async function ArticlesPage() {
                 </p>
               </div>
 
-              <div className="pt-4 border-t border-[#233F65] flex items-center justify-between text-xs">
-                <span className="text-[11px] text-[#9CA3AF]">
-                  Por {article.author || 'MI Roberto Martín del Campo'}
+              <div className="pt-3 border-t border-[#233F65] flex items-center justify-between text-xs">
+                <span className="text-[#9CA3AF] flex items-center gap-1 truncate max-w-[60%]">
+                  {article.readingMinutes ? (
+                    <>
+                      <Clock className="w-3.5 h-3.5 text-[#C5A46D] shrink-0" />
+                      <span>{article.readingMinutes} min lectura</span>
+                    </>
+                  ) : (
+                    <>
+                      <User className="w-3.5 h-3.5 text-[#C5A46D] shrink-0" />
+                      <span className="truncate">{article.authorName || article.author || 'MI Roberto Martín del Campo'}</span>
+                    </>
+                  )}
                 </span>
+
                 <Link
                   href={`/articulos/${article.slug}`}
-                  className="text-[#C5A46D] font-bold flex items-center gap-1 hover:underline uppercase text-[11px] tracking-wider"
+                  className="text-[#C5A46D] hover:underline font-bold inline-flex items-center gap-1 shrink-0"
                 >
-                  Leer Artículo <ArrowRight className="w-3.5 h-3.5" />
+                  Leer artículo <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
             </article>
           ))}
         </div>
 
+        {/* CTA hacia Diagnóstico */}
+        <div className="p-8 rounded-3xl bg-[#172B46] border border-[#C5A46D]/40 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="space-y-2 text-center md:text-left">
+            <span className="text-[11px] uppercase font-bold tracking-widest text-[#C5A46D] flex items-center justify-center md:justify-start gap-1.5">
+              <Target className="w-3.5 h-3.5" /> Acompañamiento Práctico
+            </span>
+            <h3 className="font-serif-editorial text-2xl font-bold text-white">
+              ¿Quieres saber en qué área enfocarte primero?
+            </h3>
+            <p className="text-xs sm:text-sm text-[#C4CBD4] max-w-2xl">
+              Responde nuestro diagnóstico de nivel en 60 segundos y obtén la ruta recomendada por el Maestro Internacional Roberto Martín del Campo.
+            </p>
+          </div>
+          <Link href="/evaluacion" className="btn-dorado text-xs uppercase font-extrabold py-3.5 px-6 shrink-0">
+            Hacer Test de Nivel Gratis →
+          </Link>
+        </div>
       </div>
     </div>
   );

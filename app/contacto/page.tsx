@@ -8,14 +8,11 @@ import {
   Phone,
   MapPin,
   Send,
-  MessageSquare,
   Clock,
-  HelpCircle,
   CheckCircle2,
   AlertCircle,
   Crown,
   BookOpen,
-  ShoppingBag
 } from 'lucide-react';
 
 export default function ContactoPage() {
@@ -46,7 +43,7 @@ export default function ContactoPage() {
       });
 
       if (res.success) {
-        setSuccessMsg('¡Mensaje recibido! Nuestro equipo se pondrá en contacto contigo a la brevedad.');
+        setSuccessMsg('¡Mensaje recibido! Nuestro equipo académico se pondrá en contacto contigo a la brevedad.');
         setFormData({ name: '', email: '', phone: '', subject: 'general', message: '' });
       } else {
         setErrorMsg(res.error || 'Ocurrió un error al enviar tu mensaje. Intenta de nuevo.');
@@ -59,231 +56,218 @@ export default function ContactoPage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-12 space-y-16">
-      {/* Header */}
-      <div className="text-center space-y-3 max-w-3xl mx-auto">
-        <span className="text-xs uppercase font-bold tracking-widest text-champagne block">
-          Atención & Soporte
-        </span>
-        <h1 className="font-serif-editorial text-3xl md:text-5xl font-bold text-ivory">
-          Ponte en Contacto con Nosotros
-        </h1>
-        <p className="text-sm text-ivory-muted leading-relaxed">
-          ¿Tienes dudas sobre nuestras clases de ajedrez, pedidos de la tienda o necesitas asesoría personalizada? Estamos para ayudarte.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-        {/* Info Cards Column */}
-        <div className="lg:col-span-5 space-y-6">
-          {/* Card Principal */}
-          <div className="card-carbon p-6 space-y-6 border-champagne/30">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-stone-border pb-4">
-              <img
-                src="/alekhins-logo-vector.svg"
-                alt="Academia de Ajedrez Alekhins"
-                className="h-10 w-auto brightness-110"
-              />
-              <span className="text-[10px] uppercase tracking-wider text-champagne bg-walnut/40 border border-champagne/40 px-2.5 py-1 rounded-full font-semibold">
-                Sede Central CDMX
-              </span>
-            </div>
-
-            <div className="space-y-4 text-xs text-ivory-muted">
-              <div className="flex items-start gap-3">
-                <div className="p-2 rounded-lg bg-[#0F1D30] border border-[#233F65] text-[#C5A46D] shrink-0">
-                  <Mail className="w-4 h-4" />
-                </div>
-                <div>
-                  <span className="font-semibold text-white block">Correo Electrónico</span>
-                  <a href="mailto:contacto@ajedrezprofesional.com" className="text-[#C5A46D] hover:underline">
-                    contacto@ajedrezprofesional.com
-                  </a>
-                  <p className="text-[11px] text-[#9CA3AF]">info@alekhins.mx • Respuesta en menos de 24 horas</p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <div className="p-2 rounded-lg bg-carbon-dark border border-stone-border text-emerald-400 shrink-0">
-                  <Phone className="w-4 h-4" />
-                </div>
-                <div>
-                  <span className="font-semibold text-ivory block">WhatsApp & Atención Telefónica</span>
-                  <a
-                    href="https://wa.me/529991020078"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-emerald-400 font-semibold hover:underline"
-                  >
-                    +52 999 102 0078
-                  </a>
-                  <p className="text-[11px] text-ivory-dim">Lunes a Sábado de 9:00 a 19:00 hrs (CDMX)</p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <div className="p-2 rounded-lg bg-carbon-dark border border-stone-border text-blue-400 shrink-0">
-                  <Clock className="w-4 h-4" />
-                </div>
-                <div>
-                  <span className="font-semibold text-ivory block">Horarios de Clases en Vivo</span>
-                  <p className="text-ivory-muted">Sesiones vespertinas y fines de semana por chessgora.com</p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <div className="p-2 rounded-lg bg-carbon-dark border border-stone-border text-amber-400 shrink-0">
-                  <MapPin className="w-4 h-4" />
-                </div>
-                <div>
-                  <span className="font-semibold text-ivory block">Ubicación & Envíos</span>
-                  <p className="text-ivory-muted">Ciudad de México • Envíos seguros a toda la República Mexicana</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Quick Links Card */}
-          <div className="card-carbon p-6 space-y-3">
-            <h4 className="text-xs uppercase font-bold tracking-wider text-champagne">
-              Accesos Directos
-            </h4>
-            <div className="grid grid-cols-2 gap-3 text-xs">
-              <Link
-                href="/entrenamiento"
-                className="p-3 bg-carbon-dark rounded border border-stone-border hover:border-champagne transition group block"
-              >
-                <BookOpen className="w-4 h-4 text-champagne mb-1 group-hover:scale-110 transition" />
-                <span className="font-semibold text-ivory block">Planes de Estudio</span>
-                <span className="text-[10px] text-ivory-dim">Ver niveles y costos</span>
-              </Link>
-              <Link
-                href="/clubes-y-escuelas"
-                className="p-3 bg-carbon-dark rounded border border-stone-border hover:border-champagne transition group block"
-              >
-                <Crown className="w-4 h-4 text-champagne mb-1 group-hover:scale-110 transition" />
-                <span className="font-semibold text-ivory block">Escuelas y Colegios</span>
-                <span className="text-[10px] text-ivory-dim">Paquetes por volumen</span>
-              </Link>
-            </div>
-          </div>
+    <div className="min-h-screen bg-[#0F1D30] text-[#FAF8F2] py-12 md:py-16 selection:bg-[#C5A46D] selection:text-[#0F1D30]">
+      <div className="max-w-7xl mx-auto px-4 space-y-14">
+        {/* Header */}
+        <div className="text-center space-y-3 max-w-3xl mx-auto">
+          <span className="text-xs uppercase font-bold tracking-widest text-[#C5A46D] block">
+            Atención &amp; Admisiones
+          </span>
+          <h1 className="font-serif-editorial text-3xl md:text-5xl font-bold text-white">
+            Ponte en Contacto con Nosotros
+          </h1>
+          <p className="text-sm text-[#C4CBD4] leading-relaxed">
+            ¿Tienes dudas sobre nuestros programas académicos, pedidos en la tienda o deseas asesoría personalizada con nuestro equipo? Estamos para orientarte.
+          </p>
         </div>
 
-        {/* Form Column */}
-        <div className="lg:col-span-7">
-          <div className="card-carbon p-8 space-y-6 border-stone-border shadow-2xl">
-            <div>
-              <span className="text-xs uppercase font-bold tracking-widest text-champagne block">
-                Formulario de Contacto
-              </span>
-              <h2 className="font-serif-editorial text-2xl font-bold text-ivory mt-1">
-                Envíanos un Mensaje
-              </h2>
-              <p className="text-xs text-ivory-muted mt-1">
-                Completa tus datos y un asesor de la academia se comunicará contigo.
-              </p>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          {/* Info Cards Column */}
+          <div className="lg:col-span-5 space-y-6">
+            <div className="bg-[#172B46] rounded-2xl p-6 space-y-6 border border-[#C5A46D]/40 shadow-xl">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-[#233F65] pb-4">
+                <img
+                  src="/alekhins-logo-vector.svg"
+                  alt="Academia Alekhins"
+                  className="h-10 w-auto brightness-110"
+                />
+                <span className="text-[10px] uppercase tracking-wider text-[#C5A46D] bg-[#0F1D30] border border-[#C5A46D]/40 px-2.5 py-1 rounded-full font-semibold">
+                  Sede Central CDMX
+                </span>
+              </div>
+
+              <div className="space-y-4 text-xs text-[#C4CBD4]">
+                <div className="flex items-start gap-3">
+                  <div className="p-2 rounded-lg bg-[#0F1D30] border border-[#233F65] text-[#C5A46D] shrink-0">
+                    <Mail className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <span className="font-semibold text-white block">Correo Electrónico Oficial</span>
+                    <a href="mailto:contacto@ajedrezprofesional.com" className="text-[#C5A46D] hover:underline font-medium">
+                      contacto@ajedrezprofesional.com
+                    </a>
+                    <p className="text-[11px] text-[#9CA3AF]">Atención oficial • Respuesta en menos de 24 horas</p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <div className="p-2 rounded-lg bg-[#0F1D30] border border-[#233F65] text-emerald-400 shrink-0">
+                    <Phone className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <span className="font-semibold text-white block">WhatsApp &amp; Atención Directa</span>
+                    <a
+                      href="https://wa.me/529991020078"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-emerald-400 font-semibold hover:underline"
+                    >
+                      +52 999 102 0078
+                    </a>
+                    <p className="text-[11px] text-[#9CA3AF]">Lunes a Sábado de 9:00 a 19:00 hrs (CDMX)</p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <div className="p-2 rounded-lg bg-[#0F1D30] border border-[#233F65] text-sky-400 shrink-0">
+                    <Clock className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <span className="font-semibold text-white block">Horarios de Clases en Vivo</span>
+                    <p className="text-[#C4CBD4]">Sesiones vespertinas y fines de semana integradas con Chessgora.com</p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <div className="p-2 rounded-lg bg-[#0F1D30] border border-[#233F65] text-[#C5A46D] shrink-0">
+                    <MapPin className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <span className="font-semibold text-white block">Ubicación &amp; Envíos</span>
+                    <p className="text-[#C4CBD4]">Ciudad de México • Envíos con DrEnvío a toda la República Mexicana</p>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            {successMsg && (
-              <div className="p-4 rounded-lg bg-emerald-950/60 border border-emerald-800 text-emerald-200 text-xs flex items-start gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                <span>{successMsg}</span>
+            {/* Quick Links Card */}
+            <div className="bg-[#172B46] rounded-2xl p-6 space-y-3 border border-[#233F65]">
+              <h4 className="text-xs uppercase font-bold tracking-wider text-[#C5A46D]">Accesos Directos</h4>
+              <div className="grid grid-cols-2 gap-3 text-xs">
+                <Link
+                  href="/programas"
+                  className="p-3 bg-[#0F1D30] rounded-xl border border-[#233F65] hover:border-[#C5A46D] transition group block"
+                >
+                  <BookOpen className="w-4 h-4 text-[#C5A46D] mb-1 group-hover:scale-110 transition" />
+                  <span className="font-semibold text-white block">Programas</span>
+                  <span className="text-[10px] text-[#9CA3AF]">Niveles, horarios y costos</span>
+                </Link>
+                <Link
+                  href="/clubes-y-escuelas"
+                  className="p-3 bg-[#0F1D30] rounded-xl border border-[#233F65] hover:border-[#C5A46D] transition group block"
+                >
+                  <Crown className="w-4 h-4 text-[#C5A46D] mb-1 group-hover:scale-110 transition" />
+                  <span className="font-semibold text-white block">Escuelas y Clubes</span>
+                  <span className="text-[10px] text-[#9CA3AF]">Paquetes institucionales</span>
+                </Link>
               </div>
-            )}
+            </div>
+          </div>
 
-            {errorMsg && (
-              <div className="p-4 rounded-lg bg-red-950/60 border border-red-800 text-red-200 text-xs flex items-start gap-2.5">
-                <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-                <span>{errorMsg}</span>
+          {/* Form Column */}
+          <div className="lg:col-span-7">
+            <div className="bg-[#172B46] rounded-3xl p-6 sm:p-8 space-y-6 border border-[#233F65] shadow-2xl">
+              <div>
+                <span className="text-xs uppercase font-bold tracking-widest text-[#C5A46D] block">
+                  Formulario de Contacto
+                </span>
+                <h2 className="font-serif-editorial text-2xl font-bold text-white mt-1">Envíanos un Mensaje</h2>
+                <p className="text-xs text-[#C4CBD4] mt-1">
+                  Completa tus datos y un asesor de Academia Alekhins se comunicará contigo.
+                </p>
               </div>
-            )}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {successMsg && (
+                <div className="p-4 rounded-xl bg-emerald-950/60 border border-emerald-700/60 text-emerald-200 text-xs flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                  <span>{successMsg}</span>
+                </div>
+              )}
+
+              {errorMsg && (
+                <div className="p-4 rounded-xl bg-red-950/60 border border-red-700/60 text-red-200 text-xs flex items-start gap-2.5">
+                  <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+                  <span>{errorMsg}</span>
+                </div>
+              )}
+
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-semibold text-[#C4CBD4]">Nombre Completo *</label>
+                    <input
+                      required
+                      type="text"
+                      value={formData.name}
+                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      placeholder="Ej. Carlos Mendoza"
+                      className="w-full px-3.5 py-2.5 rounded-lg bg-[#0F1D30] border border-[#233F65] text-white text-sm placeholder-[#9CA3AF] focus:outline-none focus:border-[#C5A46D] transition"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-semibold text-[#C4CBD4]">Correo Electrónico *</label>
+                    <input
+                      required
+                      type="email"
+                      value={formData.email}
+                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      placeholder="tu@correo.com"
+                      className="w-full px-3.5 py-2.5 rounded-lg bg-[#0F1D30] border border-[#233F65] text-white text-sm placeholder-[#9CA3AF] focus:outline-none focus:border-[#C5A46D] transition"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-semibold text-[#C4CBD4]">Teléfono / WhatsApp</label>
+                    <input
+                      type="tel"
+                      value={formData.phone}
+                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                      placeholder="55 1234 5678"
+                      className="w-full px-3.5 py-2.5 rounded-lg bg-[#0F1D30] border border-[#233F65] text-white text-sm placeholder-[#9CA3AF] focus:outline-none focus:border-[#C5A46D] transition"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-semibold text-[#C4CBD4]">Motivo de Contacto</label>
+                    <select
+                      value={formData.subject}
+                      onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-lg bg-[#0F1D30] border border-[#233F65] text-white text-sm focus:outline-none focus:border-[#C5A46D] transition"
+                    >
+                      <option value="general">Información General</option>
+                      <option value="clases">Inscripción a Clases / Programas</option>
+                      <option value="tienda">Dudas sobre Productos o Pedidos</option>
+                      <option value="maestro">Asesoría con el Maestro Roberto</option>
+                      <option value="soporte">Soporte Técnico de Plataforma</option>
+                    </select>
+                  </div>
+                </div>
+
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-ivory-muted">
-                    Nombre Completo *
-                  </label>
-                  <input
+                  <label className="block text-xs font-semibold text-[#C4CBD4]">Mensaje *</label>
+                  <textarea
                     required
-                    type="text"
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    placeholder="Ej. Roberto Gómez"
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-carbon-dark border border-stone-border text-ivory text-sm placeholder-ivory-dim focus:outline-none focus:border-champagne transition"
+                    rows={5}
+                    value={formData.message}
+                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                    placeholder="Escribe aquí tu consulta con el mayor detalle posible..."
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-[#0F1D30] border border-[#233F65] text-white text-sm placeholder-[#9CA3AF] focus:outline-none focus:border-[#C5A46D] transition resize-none"
                   />
                 </div>
 
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-ivory-muted">
-                    Correo Electrónico *
-                  </label>
-                  <input
-                    required
-                    type="email"
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    placeholder="tu@correo.com"
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-carbon-dark border border-stone-border text-ivory text-sm placeholder-ivory-dim focus:outline-none focus:border-champagne transition"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-ivory-muted">
-                    Teléfono / WhatsApp
-                  </label>
-                  <input
-                    type="tel"
-                    value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    placeholder="55 1234 5678"
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-carbon-dark border border-stone-border text-ivory text-sm placeholder-ivory-dim focus:outline-none focus:border-champagne transition"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-ivory-muted">
-                    Motivo de Contacto
-                  </label>
-                  <select
-                    value={formData.subject}
-                    onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-carbon-dark border border-stone-border text-ivory text-sm focus:outline-none focus:border-champagne transition"
-                  >
-                    <option value="general">Información General</option>
-                    <option value="clases">Inscripción a Clases / Cursos</option>
-                    <option value="tienda">Dudas sobre Productos o Pedidos</option>
-                    <option value="maestro">Asesoría con el Maestro Roberto</option>
-                    <option value="soporte">Soporte Técnico de Plataforma</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-ivory-muted">
-                  Mensaje *
-                </label>
-                <textarea
-                  required
-                  rows={5}
-                  value={formData.message}
-                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                  placeholder="Escribe aquí tu consulta con el mayor detalle posible..."
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-carbon-dark border border-stone-border text-ivory text-sm placeholder-ivory-dim focus:outline-none focus:border-champagne transition resize-none"
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full py-3 px-6 rounded-xl bg-champagne hover:bg-champagne/90 text-[#0B1510] text-sm font-bold tracking-wide flex items-center justify-center gap-2 transition shadow-lg disabled:opacity-60 cursor-pointer"
-              >
-                <Send className="w-4 h-4" />
-                <span>{loading ? 'Enviando mensaje...' : 'Enviar Mensaje'}</span>
-              </button>
-            </form>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="btn-dorado w-full py-3.5 px-6 text-xs sm:text-sm uppercase tracking-wider font-extrabold flex items-center justify-center gap-2 shadow-lg disabled:opacity-60 cursor-pointer"
+                >
+                  <Send className="w-4 h-4" />
+                  <span>{loading ? 'Enviando mensaje...' : 'Enviar Mensaje'}</span>
+                </button>
+              </form>
+            </div>
           </div>
         </div>
       </div>

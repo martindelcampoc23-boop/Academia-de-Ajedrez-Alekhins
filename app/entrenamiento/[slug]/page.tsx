@@ -2,18 +2,14 @@ import React from 'react';
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/db';
 import {
-  CheckCircle,
-  ShieldCheck,
   Calendar,
   Clock,
   CreditCard,
   Lock,
   ArrowLeft,
   Laptop,
-  Crown,
-  Sparkles,
   MessageCircle,
-  Check
+  Check,
 } from 'lucide-react';
 import Link from 'next/link';
 import { buildCourseLD, buildBreadcrumbLD } from '@/lib/jsonld';
@@ -80,7 +76,7 @@ async function getPlan(slug: string) {
   try {
     const dbPlan = await prisma.trainingPlan.findUnique({ where: { slug } });
     if (dbPlan) return dbPlan;
-  } catch (err) {
+  } catch {
     console.warn(`[PlanDetailPage] Falling back for slug: ${slug}`);
   }
   return STATIC_PLANS[slug] || null;
@@ -88,12 +84,12 @@ async function getPlan(slug: string) {
 
 export async function generateMetadata({ params }: { params: { slug: string } }) {
   const plan = await getPlan(params.slug);
-  if (!plan) return { title: 'Plan no encontrado | All-In Chess' };
+  if (!plan) return { title: 'Programa no encontrado | Academia Alekhins' };
   return {
-    title: `${plan.name} | All-In Chess`,
+    title: `${plan.name} | Academia Alekhins`,
     description: plan.description.slice(0, 155),
     openGraph: {
-      title: `${plan.name} | All-In Chess`,
+      title: `${plan.name} | Academia Alekhins`,
       description: plan.description.slice(0, 155),
       type: 'website',
     },
@@ -118,15 +114,15 @@ export default async function PlanDetailPage({ params }: { params: { slug: strin
 
   const breadcrumbLD = buildBreadcrumbLD([
     { name: 'Inicio', url: '/' },
-    { name: 'Clases', url: '/entrenamiento' },
+    { name: 'Programas', url: '/programas' },
     { name: plan.name, url: `/entrenamiento/${plan.slug}` },
   ]);
 
-  const whatsappMessage = `Hola, deseo solicitar información e inscribirme a ${plan.name} ($${plan.price} MXN) en All-In Chess.`;
+  const whatsappMessage = `Hola, deseo solicitar información e inscribirme a ${plan.name} ($${plan.price} MXN) en Academia Alekhins.`;
   const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(whatsappMessage)}`;
 
   return (
-    <div className="min-h-screen bg-[#0B1510] text-[#F6F3EC] py-12">
+    <div className="min-h-screen bg-[#0F1D30] text-[#FAF8F2] py-12 selection:bg-[#C5A46D] selection:text-[#0F1D30]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
         <script
           type="application/ld+json"
@@ -138,90 +134,86 @@ export default async function PlanDetailPage({ params }: { params: { slug: strin
         />
 
         <Link
-          href="/entrenamiento"
-          className="text-xs text-[#D8B155] hover:underline inline-flex items-center gap-1.5 font-bold uppercase tracking-wider"
+          href="/programas"
+          className="text-xs text-[#C5A46D] hover:underline inline-flex items-center gap-1.5 font-bold uppercase tracking-wider"
         >
-          <ArrowLeft className="w-4 h-4" /> Volver a todas las clases
+          <ArrowLeft className="w-4 h-4" /> Volver a todos los programas
         </Link>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          {/* Left Column: Plan Content & Syllabus */}
+          {/* Left Column */}
           <div className="lg:col-span-7 space-y-8">
             <div className="space-y-3">
-              <span className="text-xs font-bold uppercase px-3 py-1 bg-[#15261E] text-[#D8B155] border border-[#D8B155]/30 rounded-full inline-block">
+              <span className="text-xs font-bold uppercase px-3 py-1 bg-[#172B46] text-[#C5A46D] border border-[#C5A46D]/40 rounded-full inline-block">
                 Nivel: {plan.level}
               </span>
               <h1 className="font-serif-editorial text-3xl md:text-5xl font-bold text-white leading-tight">
                 {plan.name}
               </h1>
-              <p className="text-sm md:text-base text-[#D0C5AF] leading-relaxed">
-                {plan.description}
-              </p>
+              <p className="text-sm md:text-base text-[#C4CBD4] leading-relaxed">{plan.description}</p>
             </div>
 
-            {/* Key Facts Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 border-y border-[#1C3328] py-4 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 border-y border-[#233F65] py-4 text-xs">
               <div>
-                <span className="text-[#B5C2B9] block font-medium">Modalidad:</span>
-                <strong className="text-white text-sm">{plan.modality}</strong>
+                <span className="text-[#9CA3AF] flex items-center gap-1 font-medium">
+                  <Calendar className="w-3.5 h-3.5 text-[#C5A46D]" /> Modalidad:
+                </span>
+                <strong className="text-white text-sm mt-0.5 block">{plan.modality}</strong>
               </div>
               <div>
-                <span className="text-[#B5C2B9] block font-medium">Carga Horaria:</span>
-                <strong className="text-[#D8B155] text-sm">{plan.classCount} lecciones</strong>
+                <span className="text-[#9CA3AF] flex items-center gap-1 font-medium">
+                  <Clock className="w-3.5 h-3.5 text-[#C5A46D]" /> Carga Horaria:
+                </span>
+                <strong className="text-[#C5A46D] text-sm mt-0.5 block">{plan.classCount} lecciones</strong>
               </div>
               <div>
-                <span className="text-[#B5C2B9] block font-medium">Duración:</span>
-                <strong className="text-white text-sm">{plan.duration}</strong>
+                <span className="text-[#9CA3AF] font-medium block">Duración:</span>
+                <strong className="text-white text-sm mt-0.5 block">{plan.duration}</strong>
               </div>
             </div>
 
-            {/* Syllabus */}
             <div className="space-y-4">
-              <h2 className="font-serif-editorial text-xl font-bold text-white">
-                Contenido & Puntos del Programa
-              </h2>
-              <div className="p-6 rounded-2xl bg-[#101E17] border border-[#1C3328] space-y-3 text-xs sm:text-sm text-[#D0C5AF] leading-relaxed">
-                {plan.syllabus.split('.').filter(Boolean).map((item: string, idx: number) => (
-                  <div key={idx} className="flex items-start gap-2.5">
-                    <Check className="w-4 h-4 text-[#D8B155] shrink-0 mt-0.5" />
-                    <span>{item.trim()}</span>
-                  </div>
-                ))}
+              <h2 className="font-serif-editorial text-xl font-bold text-white">Contenido &amp; Temario</h2>
+              <div className="p-6 rounded-2xl bg-[#172B46] border border-[#233F65] space-y-3 text-xs sm:text-sm text-[#FAF8F2] leading-relaxed">
+                {plan.syllabus
+                  .split('.')
+                  .filter((s: string) => s.trim().length > 0)
+                  .map((item: string, idx: number) => (
+                    <div key={idx} className="flex items-start gap-2.5">
+                      <Check className="w-4 h-4 text-[#C5A46D] shrink-0 mt-0.5" />
+                      <span>{item.trim()}</span>
+                    </div>
+                  ))}
               </div>
             </div>
 
-            {/* Chessgora.com Callout */}
-            <div className="p-5 rounded-2xl bg-[#0F2E1E]/60 border border-[#D8B155]/40 flex items-start gap-3">
-              <Laptop className="w-5 h-5 text-[#D8B155] shrink-0 mt-0.5" />
+            <div className="p-5 rounded-2xl bg-[#172B46] border border-[#C5A46D]/40 flex items-start gap-3">
+              <Laptop className="w-5 h-5 text-[#C5A46D] shrink-0 mt-0.5" />
               <div className="space-y-1 text-xs">
-                <strong className="text-white block font-bold text-sm">
-                  CHESSGORA.COM INCLUIDO
-                </strong>
-                <p className="text-[#B5C2B9]">
-                  Una plataforma de entrenamiento ajedrecístico donde podrás reforzar tus conocimientos, resolver ejercicios, practicar posiciones y continuar trabajando fuera de las clases en vivo.
+                <strong className="text-white block font-bold text-sm">CHESSGORA.COM INCLUIDO</strong>
+                <p className="text-[#C4CBD4]">
+                  Acceso integrado al aula virtual y módulo de táctica donde reforzarás tus conocimientos y resolverás ejercicios fuera de clase.
                 </p>
               </div>
             </div>
           </div>
 
-          {/* Right Column: Inscription Card */}
+          {/* Right Column */}
           <div className="lg:col-span-5">
-            <div className="p-6 md:p-8 rounded-3xl bg-[#101E17] border-2 border-[#D8B155] shadow-[0_0_35px_rgba(216,177,85,0.2)] space-y-6 sticky top-28">
-              <div className="space-y-2 border-b border-[#1C3328] pb-4">
-                <span className="text-xs text-[#B5C2B9] uppercase font-bold tracking-wider block">
-                  Inversión Oficial
-                </span>
+            <div className="p-6 md:p-8 rounded-3xl bg-[#172B46] border-2 border-[#C5A46D] shadow-[0_0_35px_rgba(197,164,109,0.2)] space-y-6 sticky top-28">
+              <div className="space-y-2 border-b border-[#233F65] pb-4">
+                <span className="text-xs text-[#9CA3AF] uppercase font-bold tracking-wider block">Inversión Oficial</span>
                 <div className="flex items-baseline gap-2">
-                  <span className="text-3xl md:text-4xl font-extrabold text-[#D8B155]">
+                  <span className="text-3xl md:text-4xl font-extrabold text-[#C5A46D]">
                     ${plan.price.toLocaleString('es-MX')} MXN
                   </span>
-                  <span className="text-xs text-[#B5C2B9]">
+                  <span className="text-xs text-[#C4CBD4]">
                     {plan.slug.includes('personalizado') ? 'por paquete' : '/ mes'}
                   </span>
                 </div>
               </div>
 
-              <div className="space-y-3 text-xs text-[#D0C5AF]">
+              <div className="space-y-3 text-xs text-[#C4CBD4]">
                 <p className="font-semibold text-white">Resumen de Contratación:</p>
                 <div className="flex justify-between">
                   <span>Plataforma:</span>
@@ -242,30 +234,27 @@ export default async function PlanDetailPage({ params }: { params: { slug: strin
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-gold-solid w-full py-4 text-xs sm:text-sm uppercase tracking-wider font-extrabold flex items-center justify-center gap-2 shadow-gold"
+                  className="btn-dorado w-full py-4 text-xs sm:text-sm uppercase tracking-wider font-extrabold flex items-center justify-center gap-2 shadow-lg"
                 >
                   <MessageCircle className="w-4 h-4" />
-                  {plan.slug.includes('personalizado')
-                    ? 'SOLICITAR ENTRENAMIENTO PERSONALIZADO'
-                    : 'INSCRIBIRME AL GRUPO'}
+                  {plan.slug.includes('personalizado') ? 'SOLICITAR ENTRENAMIENTO PERSONALIZADO' : 'INSCRIBIRME AL GRUPO'}
                 </a>
 
-                {/* Optional checkout form if Stripe is active */}
                 <form action="/api/checkout/subscription" method="POST">
                   <input type="hidden" name="planId" value={plan.id} />
                   <button
                     type="submit"
-                    className="w-full py-3 rounded-lg border border-[#1C3328] bg-[#0B1510] text-[#B5C2B9] hover:text-white hover:border-[#D8B155] transition text-xs font-semibold flex items-center justify-center gap-2"
+                    className="w-full py-3 rounded-lg border border-[#233F65] bg-[#0F1D30] text-[#C4CBD4] hover:text-white hover:border-[#C5A46D] transition text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    <CreditCard className="w-3.5 h-3.5 text-[#D8B155]" />
+                    <CreditCard className="w-3.5 h-3.5 text-[#C5A46D]" />
                     Pagar con tarjeta en línea (Stripe)
                   </button>
                 </form>
               </div>
 
-              <div className="flex items-center justify-center gap-2 text-[11px] text-[#B5C2B9] border-t border-[#1C3328] pt-3">
+              <div className="flex items-center justify-center gap-2 text-[11px] text-[#9CA3AF] border-t border-[#233F65] pt-3">
                 <Lock className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Inscripción segura con garantía y soporte de All-In Chess.</span>
+                <span>Inscripción segura con garantía de Academia Alekhins.</span>
               </div>
             </div>
           </div>

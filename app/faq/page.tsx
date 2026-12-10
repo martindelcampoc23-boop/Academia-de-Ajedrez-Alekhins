@@ -1,10 +1,11 @@
 import React from 'react';
 import Link from 'next/link';
-import { HelpCircle, ChevronDown, BookOpen, ShoppingBag, CreditCard, Laptop, ShieldCheck, Mail, Phone } from 'lucide-react';
+import { HelpCircle, BookOpen, ShoppingBag, CreditCard, MessageCircle, ArrowRight } from 'lucide-react';
 
 export const metadata = {
-  title: 'Preguntas Frecuentes (FAQ) | Academia de Ajedrez Alekhins',
-  description: 'Respuestas a las preguntas más frecuentes sobre clases de ajedrez, inscripciones, niveles, tienda en línea y métodos de pago.',
+  title: 'Preguntas Frecuentes (FAQ) | Academia Alekhins',
+  description:
+    'Respuestas a las preguntas más frecuentes sobre clases de ajedrez, evaluación de nivel, programas académicos, tienda en línea, envíos DrEnvío y métodos de pago.',
 };
 
 const FAQ_CATEGORIES = [
@@ -14,19 +15,19 @@ const FAQ_CATEGORIES = [
     questions: [
       {
         q: '¿A partir de qué edad pueden inscribirse los alumnos?',
-        a: 'Aceptamos alumnos desde los 5 años de edad en nuestro programa Peones del Futuro (Iniciación). Contamos con metodologías lúdicas y adaptadas para niños pequeños, jóvenes y adultos.',
+        a: 'Aceptamos alumnos desde los 6 años de edad en nuestro Programa de Iniciación & Fundamentos, así como jóvenes y adultos en todos los niveles y en Entrenamiento Personalizado 1 a 1.',
       },
       {
         q: '¿Qué necesito para tomar las clases en línea?',
-        a: 'Solo necesitas una computadora, tablet o smartphone con conexión a internet estable, micrófono y cámara. Las sesiones se imparten a través de salas virtuales seguras con tableros interactivos.',
+        a: 'Solo necesitas una computadora, tablet o smartphone con conexión estable a internet, micrófono y cámara. Las sesiones se imparten en vivo con tableros interactivos integrados en Chessgora.com.',
       },
       {
         q: '¿Cómo sé en qué nivel debo inscribirme o inscribir a mi hijo?',
-        a: 'Ofrecemos una clase de evaluación diagnóstica sin costo donde el maestro evalúa el nivel táctico, comprensión de aperturas y cálculo para recomendar el grupo óptimo.',
+        a: 'Puedes realizar nuestro Test Diagnóstico de Nivel gratuito en 60 segundos desde /evaluacion y recibir al instante la recomendación académica del Maestro Internacional Roberto Martín del Campo.',
       },
       {
         q: '¿Las clases quedan grabadas si no puedo asistir?',
-        a: '¡Sí! Todas las clases maestras quedan grabadas en alta definición y se suben a la videoteca privada del alumno para repaso ilimitado.',
+        a: 'Sí. Todas las sesiones grupales y análisis quedan respaldadas para que el alumno pueda repasar conceptos, variantes y ejercicios desde el entorno de estudio.',
       },
     ],
   },
@@ -36,15 +37,15 @@ const FAQ_CATEGORIES = [
     questions: [
       {
         q: '¿Qué paqueterías utilizan y cuánto tardan los envíos?',
-        a: 'Enviamos a todo México a través de FedEx, DHL, Estafeta y Redpack. Los pedidos se procesan en 24-48 horas hábiles y el tiempo de entrega habitual es de 2 a 5 días hábiles.',
+        a: 'Trabajamos con DrEnvío multicotizador integrando Estafeta, FedEx, DHL Express y Paquetexpress a todo México. Los pedidos se despachan en 24 a 48 horas hábiles y tienes Envío Estándar Gratis en compras desde $1,500 MXN.',
       },
       {
         q: '¿Los sets de ajedrez cumplen con el reglamento oficial de la FIDE?',
-        a: 'Totalmente. Nuestras piezas Staunton tienen las medidas reglamentarias (Rey de 3.75 pulgadas) con peso y balance profesional para torneos oficiales.',
+        a: 'Totalmente. Nuestras piezas Staunton #6 tienen medidas reglamentarias (Rey de 9.5 cm / 3.75 pulgadas) con peso y balance profesional para torneos oficiales FIDE y FENAMAC.',
       },
       {
         q: '¿Qué pasa si mi paquete llega dañado o falta una pieza?',
-        a: 'Contamos con Garantía Total de 30 días. Si alguna pieza falta o llega dañada, te enviamos el repuesto sin ningún costo adicional de envío.',
+        a: 'Contamos con Garantía Total de 30 días. Si alguna pieza llega dañada o incompleta, te enviamos el repuesto sin costo adicional.',
       },
     ],
   },
@@ -54,15 +55,15 @@ const FAQ_CATEGORIES = [
     questions: [
       {
         q: '¿Cuáles son los métodos de pago aceptados?',
-        a: 'Aceptamos tarjetas de crédito y débito (Visa, Mastercard, AMEX), PayPal, transferencias bancarias (SPEI) y depósitos en OXXO.',
+        a: 'Aceptamos tarjetas de crédito y débito (Visa, Mastercard, AMEX) procesadas de forma segura con Stripe en MXN y USD, así como coordinación directa por transferencia SPEI.',
       },
       {
         q: '¿Puedo cancelar mi mensualidad en cualquier momento?',
-        a: 'Sí, las membresías no tienen plazos forzosos. Puedes cancelar en cualquier momento desde tu panel de usuario en 1-clic sin penalizaciones.',
+        a: 'Sí, nuestras membresías grupales no tienen plazos forzosos. Puedes cancelar o pausar tu mensualidad desde tu panel de alumno o escribiendo a soporte sin penalizaciones.',
       },
       {
         q: '¿Emiten factura fiscal (CFDI) en México?',
-        a: 'Sí, emitimos factura fiscal para todas las colegiaturas y compras de material. Puedes solicitarla enviando tus datos fiscales a facturacion@alekhins.com.',
+        a: 'Sí, emitimos factura fiscal CFDI para colegiaturas, pedidos de tienda y convenios escolares. Puedes solicitarla enviando tus datos fiscales a contacto@ajedrezprofesional.com.',
       },
     ],
   },
@@ -70,19 +71,19 @@ const FAQ_CATEGORIES = [
 
 export default function FAQPage() {
   return (
-    <div className="bg-[#0B1510] text-[#F6F3EC] min-h-screen py-16">
+    <div className="bg-[#0F1D30] text-[#FAF8F2] min-h-screen py-14 md:py-20 selection:bg-[#C5A46D] selection:text-[#0F1D30]">
       <div className="max-w-4xl mx-auto px-4 space-y-12">
         {/* Header */}
         <div className="text-center space-y-4 max-w-2xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1B4D3E]/40 border border-[#D8B155]/40 text-[#D8B155] text-xs font-semibold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#172B46] border border-[#C5A46D]/40 text-[#C5A46D] text-xs font-bold uppercase tracking-widest shadow">
             <HelpCircle className="w-3.5 h-3.5" />
             Centro de Ayuda
           </div>
           <h1 className="font-serif-editorial text-3xl sm:text-4xl md:text-5xl font-bold text-white">
             Preguntas Frecuentes
           </h1>
-          <p className="text-sm text-[#A8B2A6]">
-            Encuentra respuestas rápidas a las dudas más comunes sobre la academia, clases, tienda y métodos de pago.
+          <p className="text-sm text-[#C4CBD4] leading-relaxed">
+            Encuentra respuestas claras sobre nuestros programas de entrenamiento, evaluación de nivel, tienda oficial y envíos a todo México.
           </p>
         </div>
 
@@ -92,21 +93,22 @@ export default function FAQPage() {
             const Icon = cat.icon;
             return (
               <div key={idx} className="space-y-4">
-                <div className="flex items-center gap-2.5 text-lg font-serif-editorial font-bold text-[#D8B155] border-b border-[#2B3E34] pb-2">
-                  <Icon className="w-5 h-5 text-[#D8B155]" />
+                <div className="flex items-center gap-2.5 text-lg font-serif-editorial font-bold text-[#C5A46D] border-b border-[#233F65] pb-2">
+                  <Icon className="w-5 h-5 text-[#C5A46D]" />
                   <h2>{cat.category}</h2>
                 </div>
 
                 <div className="space-y-3">
                   {cat.questions.map((faq, fIdx) => (
-                    <div key={fIdx} className="bg-[#121E17] border border-[#2B3E34] rounded-xl p-5 space-y-2">
+                    <div
+                      key={fIdx}
+                      className="bg-[#172B46] border border-[#233F65] hover:border-[#C5A46D]/60 transition rounded-2xl p-5 space-y-2 shadow-md"
+                    >
                       <h3 className="font-serif-editorial text-base font-bold text-white flex items-start gap-2">
-                        <span className="text-[#D8B155] font-sans text-sm mt-0.5">Q.</span>
+                        <span className="text-[#C5A46D] font-sans text-sm mt-0.5">P.</span>
                         {faq.q}
                       </h3>
-                      <p className="text-xs sm:text-sm text-[#D2DBD0] pl-6 leading-relaxed">
-                        {faq.a}
-                      </p>
+                      <p className="text-xs sm:text-sm text-[#C4CBD4] pl-6 leading-relaxed">{faq.a}</p>
                     </div>
                   ))}
                 </div>
@@ -116,25 +118,27 @@ export default function FAQPage() {
         </div>
 
         {/* Contact Banner */}
-        <div className="p-8 rounded-xl bg-gradient-to-r from-[#121E17] via-[#1A3D2B] to-[#121E17] border border-[#D8B155]/40 text-center space-y-4">
-          <h3 className="font-serif-editorial text-2xl font-bold text-white">¿No encontraste lo que buscabas?</h3>
-          <p className="text-xs text-[#D2DBD0] max-w-md mx-auto">
-            Escríbenos directamente por WhatsApp o correo electrónico y un asesor te atenderá al instante.
+        <div className="p-8 rounded-3xl bg-gradient-to-r from-[#172B46] via-[#1C3454] to-[#172B46] border border-[#C5A46D]/50 text-center space-y-4 shadow-2xl">
+          <h3 className="font-serif-editorial text-2xl font-bold text-white">¿Aún tienes dudas o necesitas asesoría?</h3>
+          <p className="text-xs sm:text-sm text-[#C4CBD4] max-w-md mx-auto">
+            Escríbenos directamente por WhatsApp o evalúa tu nivel actual para recomendarte el programa ideal.
           </p>
           <div className="flex flex-wrap justify-center gap-4 pt-2">
             <Link
-              href="/clubes-y-escuelas"
-              className="px-6 py-3 rounded-lg bg-[#D8B155] hover:bg-[#E8C865] text-[#0B1510] text-xs font-bold uppercase tracking-wider transition shadow-lg"
+              href="/evaluacion"
+              className="btn-dorado text-xs uppercase font-extrabold tracking-wider py-3 px-6 inline-flex items-center gap-2"
             >
-              Contactar por Formulario →
+              <span>Hacer Test de Nivel</span>
+              <ArrowRight className="w-4 h-4" />
             </Link>
             <a
               href="https://wa.me/529991020078"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-6 py-3 rounded-lg bg-[#1B4D3E] hover:bg-[#236653] text-[#D8B155] border border-[#D8B155]/40 text-xs font-bold uppercase tracking-wider transition"
+              className="btn-navy-outline text-xs uppercase font-bold tracking-wider py-3 px-6 inline-flex items-center gap-2"
             >
-              WhatsApp Directo 💬
+              <MessageCircle className="w-4 h-4 text-[#C5A46D]" />
+              <span>WhatsApp Directo</span>
             </a>
           </div>
         </div>

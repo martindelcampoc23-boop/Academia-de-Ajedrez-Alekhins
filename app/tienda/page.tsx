@@ -1,9 +1,12 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { prisma } from '@/lib/db';
-import { Filter, ShoppingBag, Star, CheckCircle, Search, ShieldCheck, Truck, Zap, CreditCard, Award, Flame, PackageCheck } from 'lucide-react';
+import { CheckCircle, ShieldCheck, Truck, Zap, CreditCard, Flame, PackageCheck, ArrowRight } from 'lucide-react';
 import { WishlistButton } from '@/components/ui/WishlistButton';
+import { PriceDisplay } from '@/components/store/PriceDisplay';
+import { QuickAddButton } from '@/components/store/QuickAddButton';
+import { StoreFilterBar } from '@/components/store/StoreFilterBar';
 import { STORE_PRODUCTS, STORE_CATEGORIES } from '@/lib/storeData';
 
 export const metadata = {
@@ -139,25 +142,28 @@ export default async function StorePage({
           </div>
         </div>
 
-        {/* Buscador & Categorías */}
+        {/* Buscador, Categorías & Orden */}
         <div className="space-y-4 border-y border-[#233F65] py-6">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            {/* Categorías Pills */}
-            <div className="flex flex-wrap items-center gap-2">
-              <Link
-                href="/tienda"
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
-                  !selectedCategory
-                    ? 'bg-[#C5A46D] text-[#0F1D30] font-bold shadow'
-                    : 'bg-[#172B46] text-[#C4CBD4] hover:text-white border border-[#233F65]'
-                }`}
-              >
-                Todos los Productos
-              </Link>
-              {categories.map((cat: any) => (
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href={sortOrder && sortOrder !== 'popular' ? `/tienda?orden=${sortOrder}` : '/tienda'}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
+                !selectedCategory
+                  ? 'bg-[#C5A46D] text-[#0F1D30] font-bold shadow'
+                  : 'bg-[#172B46] text-[#C4CBD4] hover:text-white border border-[#233F65]'
+              }`}
+            >
+              Todos los Productos
+            </Link>
+            {categories.map((cat: any) => {
+              const catHref =
+                sortOrder && sortOrder !== 'popular'
+                  ? `/tienda?categoria=${cat.slug}&orden=${sortOrder}`
+                  : `/tienda?categoria=${cat.slug}`;
+              return (
                 <Link
                   key={cat.slug}
-                  href={`/tienda?categoria=${cat.slug}`}
+                  href={catHref}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
                     selectedCategory === cat.slug
                       ? 'bg-[#C5A46D] text-[#0F1D30] font-bold shadow'
@@ -166,22 +172,17 @@ export default async function StorePage({
                 >
                   {cat.name}
                 </Link>
-              ))}
-            </div>
-
-            {/* Selector de Orden */}
-            <div className="flex items-center gap-2 text-xs text-[#9CA3AF]">
-              <span>Ordenar:</span>
-              <select
-                defaultValue={sortOrder}
-                className="bg-[#172B46] border border-[#233F65] px-3 py-1.5 rounded-lg text-xs text-[#FAF8F2] outline-none"
-              >
-                <option value="popular">Recomendados</option>
-                <option value="precio-asc">Precio: Menor a Mayor</option>
-                <option value="precio-desc">Precio: Mayor a Menor</option>
-              </select>
-            </div>
+              );
+            })}
           </div>
+
+          <Suspense fallback={null}>
+            <StoreFilterBar
+              initialSort={sortOrder}
+              initialQuery={searchParams?.q || ''}
+              totalCount={products.length}
+            />
+          </Suspense>
         </div>
 
         {/* Grid de Productos */}
@@ -274,30 +275,30 @@ export default async function StorePage({
                     )}
                   </div>
 
-                  <div className="pt-3 border-t border-[#233F65] flex items-center justify-between">
-                    <div>
-                      <div className="flex items-baseline gap-1.5">
-                        <span className="text-base font-extrabold text-[#C5A46D]">
-                          ${product.price.toFixed(0)} MXN
-                        </span>
-                        {product.compareAtPrice && (
-                          <span className="text-xs text-[#9CA3AF] line-through">
-                            ${product.compareAtPrice.toFixed(0)}
-                          </span>
-                        )}
-                      </div>
-                      {discountPct && product.compareAtPrice && (
-                        <span className="text-[10px] text-emerald-400 font-semibold block">
-                          Ahorras ${(product.compareAtPrice - product.price).toFixed(0)} MXN
-                        </span>
-                      )}
+                  <div className="pt-3 border-t border-[#233F65] space-y-3">
+                    <PriceDisplay
+                      priceMxn={product.price}
+                      compareAtPriceMxn={product.compareAtPrice}
+                      showSavings
+                    />
+                    <div className="grid grid-cols-2 gap-2">
+                      <QuickAddButton
+                        compact
+                        productId={product.id}
+                        variantId={product.variants?.[0]?.id || product.id}
+                        sku={product.variants?.[0]?.sku || product.sku || 'ALE-ITEM'}
+                        name={product.name}
+                        variantName={product.variants?.[0]?.name || product.name}
+                        price={product.variants?.[0]?.price || product.price}
+                        image={image}
+                      />
+                      <Link
+                        href={`/producto/${product.slug}`}
+                        className="btn-navy-outline text-[11px] px-2.5 py-2 font-bold uppercase tracking-wider text-center hover:bg-[#C5A46D] hover:text-[#0F1D30] transition flex items-center justify-center"
+                      >
+                        Ver Detalle
+                      </Link>
                     </div>
-                    <Link
-                      href={`/producto/${product.slug}`}
-                      className="btn-navy-outline text-xs px-3 py-1.5 font-bold uppercase tracking-wider hover:bg-[#C5A46D] hover:text-[#0F1D30] transition"
-                    >
-                      Ver Detalle
-                    </Link>
                   </div>
                 </div>
               );
@@ -305,19 +306,49 @@ export default async function StorePage({
           </div>
         )}
 
-        {/* Banner Institucional de la Tienda */}
-        <div className="p-8 rounded-3xl bg-[#172B46] border border-[#233F65] text-center space-y-3">
-          <ShieldCheck className="w-8 h-8 text-[#C5A46D] mx-auto" />
-          <h3 className="font-serif-editorial text-xl font-bold text-white">
-            ¿Requieres cotización para tu colegio, club o torneo?
-          </h3>
-          <p className="text-xs sm:text-sm text-[#C4CBD4] max-w-2xl mx-auto">
-            Ofrecemos descuentos escalonados por volumen y paquetes institucionales con envío express asegurado a toda la República Mexicana.
-          </p>
-          <div className="pt-2">
-            <Link href="/clubes-y-escuelas" className="btn-dorado text-xs uppercase font-bold py-2.5 px-6">
-              Cotizar Paquetes Institucionales
-            </Link>
+        {/* Cruce Academia <-> Tienda + Cotización Institucional */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="p-7 rounded-3xl bg-[#172B46] border border-[#233F65] space-y-3 flex flex-col justify-between">
+            <div className="space-y-2">
+              <span className="text-[11px] font-bold uppercase tracking-widest text-[#C5A46D]">
+                Asesoría de Equipamiento
+              </span>
+              <h3 className="font-serif-editorial text-xl font-bold text-white">
+                ¿No sabes qué set o reloj elegir según tu nivel?
+              </h3>
+              <p className="text-xs sm:text-sm text-[#C4CBD4] leading-relaxed">
+                Realiza nuestro diagnóstico gratuito o lee nuestra guía comparativa de tableros Staunton y relojes DGT homologados.
+              </p>
+            </div>
+            <div className="pt-2 flex flex-wrap gap-3">
+              <Link href="/evaluacion" className="btn-dorado text-xs uppercase font-bold py-2.5 px-5 inline-flex items-center gap-1.5">
+                <span>Evaluar Mi Nivel</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+              <Link href="/articulos/como-elegir-reloj-tablero-ajedrez-torneo" className="btn-navy-outline text-xs uppercase font-bold py-2.5 px-4">
+                Guía de Compra FIDE
+              </Link>
+            </div>
+          </div>
+
+          <div className="p-7 rounded-3xl bg-[#172B46] border border-[#233F65] space-y-3 flex flex-col justify-between">
+            <div className="space-y-2">
+              <div className="flex items-center gap-2 text-[#C5A46D]">
+                <ShieldCheck className="w-5 h-5" />
+                <span className="text-[11px] font-bold uppercase tracking-widest">Convenios B2B</span>
+              </div>
+              <h3 className="font-serif-editorial text-xl font-bold text-white">
+                ¿Requieres cotización para colegio, club o torneo?
+              </h3>
+              <p className="text-xs sm:text-sm text-[#C4CBD4] leading-relaxed">
+                Descuentos escalonados por volumen, facturación CFDI y paquetes institucionales con envío asegurado a todo México.
+              </p>
+            </div>
+            <div className="pt-2">
+              <Link href="/clubes-y-escuelas" className="btn-dorado text-xs uppercase font-bold py-2.5 px-6 inline-block">
+                Cotizar Paquetes Institucionales
+              </Link>
+            </div>
           </div>
         </div>
 

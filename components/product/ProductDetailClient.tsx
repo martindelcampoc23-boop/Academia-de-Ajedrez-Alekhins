@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useCart } from '@/components/providers/CartProvider';
+import { useLocaleCurrency } from '@/components/providers/LocaleCurrencyProvider';
 import {
   ShoppingBag,
   Truck,
@@ -43,6 +44,7 @@ interface ProductDetailClientProps {
 
 export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const { addItem } = useCart();
+  const { formatPrice } = useLocaleCurrency();
 
   const fallbackVariants =
     product.variants && product.variants.length > 0
@@ -164,16 +166,16 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
         <div className="border-y border-[#233F65] py-4 space-y-2">
           <div className="flex flex-wrap items-baseline gap-3">
             <span className="text-3xl sm:text-4xl font-extrabold text-[#C5A46D]">
-              ${price.toFixed(0)} <span className="text-sm font-semibold text-[#FAF8F2]">MXN</span>
+              {formatPrice(price)}
             </span>
             {compareAtPrice && (
               <span className="text-sm sm:text-base text-[#9CA3AF] line-through">
-                ${compareAtPrice.toFixed(0)} MXN
+                {formatPrice(compareAtPrice)}
               </span>
             )}
             {savings > 0 && (
               <span className="text-xs bg-emerald-950/60 border border-emerald-600/50 text-emerald-300 font-bold px-2.5 py-1 rounded">
-                Ahorras ${savings.toFixed(0)} MXN (-{discountPct}%)
+                Ahorras {formatPrice(savings)} (-{discountPct}%)
               </span>
             )}
           </div>
@@ -198,8 +200,8 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               <Truck className="w-4 h-4 text-emerald-400" />
             </div>
             <div>
-              <strong className="text-white block font-bold">¡Califica para Envío Terrestre Gratis!</strong>
-              <span className="text-[11px] text-emerald-300/90">Ahorras $180 MXN de tarifa de paquetería estándar a cualquier código postal de México.</span>
+              <strong className="text-white block font-bold">¡Califica para Envío Estándar Gratis!</strong>
+              <span className="text-[11px] text-emerald-300/90">Ahorras {formatPrice(150)} de tarifa de paquetería estándar a cualquier código postal de México.</span>
             </div>
           </div>
         ) : (
@@ -208,9 +210,9 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               <Truck className="w-4 h-4 text-[#C5A46D]" />
             </div>
             <div>
-              <strong className="text-white block font-bold">Envío Seguro a todo México ($180 MXN)</strong>
+              <strong className="text-white block font-bold">Envío Seguro con DrEnvío a todo México (desde {formatPrice(150)})</strong>
               <span className="text-[11px] text-[#C4CBD4]">
-                Agrega ${(1500 - price).toFixed(0)} MXN más a tu pedido y obtén <strong>Envío Totalmente Gratis</strong>.
+                Agrega {formatPrice(1500 - price)} más a tu pedido y obtén <strong>Envío Estándar Gratis</strong>.
               </span>
             </div>
           </div>
