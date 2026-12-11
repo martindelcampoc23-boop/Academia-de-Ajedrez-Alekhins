@@ -12,7 +12,6 @@ import {
   Target,
   FileCheck,
   ShieldCheck,
-  ExternalLink,
   Crown,
   PlayCircle,
   MessageCircle,
@@ -306,25 +305,23 @@ export function AulaVirtualSection() {
           {/* Botones de Acción al Pie del Tab */}
           <div className="mt-8 pt-6 border-t border-[#233F65] flex flex-wrap items-center justify-between gap-4">
             <div className="text-xs text-[#C4CBD4]">
-              <span>¿Ya eres alumno de la Academia?</span>{' '}
-              <strong className="text-white">Ingresa directamente con tus credenciales de alumno.</strong>
+              <span>¿Deseas entrenar con acceso completo a la plataforma?</span>{' '}
+              <strong className="text-white">Todos nuestros programas incluyen cuenta en Chessgora.com.</strong>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <a
-                href="https://chessgora.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-dorado text-xs uppercase tracking-wider font-extrabold py-3 px-6 flex items-center gap-2 shadow"
-              >
-                <span>INGRESAR AL AULA VIRTUAL (CHESSGORA.COM)</span>
-                <ExternalLink className="w-4 h-4" />
-              </a>
               <Link
                 href="/programas"
+                className="btn-dorado text-xs uppercase tracking-wider font-extrabold py-3 px-6 flex items-center gap-2 shadow"
+              >
+                <span>Ver Programas con Acceso</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/evaluacion"
                 className="btn-navy-outline text-xs uppercase tracking-wider font-bold py-3 px-5"
               >
-                Ver Programas con Acceso
+                Evaluar Mi Nivel Gratis
               </Link>
             </div>
           </div>

@@ -67,7 +67,7 @@ export function SuccessProofSection() {
       num: '03',
       title: 'Entrena en Vivo + Chessgora.com',
       desc: 'Tableros interactivos simultáneos, tareas semanales, análisis de partidas y seguimiento continuo en nuestra aula virtual.',
-      cta: 'Conocer Aula Virtual',
+      cta: 'Ver Beneficios Chessgora',
       href: '#aula-virtual',
       icon: Laptop,
     },
