@@ -28,6 +28,22 @@ interface VideoItem {
 
 const VIDEOS_CATALOG: VideoItem[] = [
   {
+    id: 'v-presentacion-academia',
+    title: 'Video Institucional: Conoce Academia Alekhins & Metodología FIDE',
+    slug: 'video-institucional-academia-alekhins',
+    thumbnail: '/videos/academia-alekhins-presentacion-poster.jpg',
+    instructorName: 'MI Roberto Martín del Campo',
+    categoryId: 'clases-magistrales',
+    category: { name: 'Institucional & Clases', slug: 'clases-magistrales' },
+    level: 'Todos los Niveles',
+    durationMinutes: 1,
+    description:
+      'Presentación oficial con narración en español: trayectoria olímpica del MI Roberto Martín del Campo, programas formativos desde 6 años, clases 1 a 1, Chessgora.com y tienda reglamentaria FIDE.',
+    tags: 'institucional, presentacion, academia alekhins, chessgora',
+    videoUrl: '/videos/academia-alekhins-presentacion.mp4',
+    isPremium: false,
+  },
+  {
     id: 'v-masterclass-4h',
     title: 'Masterclass Pública de Ajedrez: Cátedra de 4 Horas con el MI Roberto Martín del Campo',
     slug: 'masterclass-publica-4-horas-mi-roberto-martin-del-campo',
@@ -161,7 +177,9 @@ export default function VideosPage() {
             <div className="flex items-center gap-3 shrink-0">
               <span className="px-3 py-1 rounded-full bg-[#0F1D30] border border-[#233F65] text-xs font-mono text-[#C5A46D] flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5 text-[#C5A46D]" />
-                {activeVideo ? `${activeVideo.durationMinutes} min` : '4 Horas Completas (245 min)'}
+                {currentPlaying.durationMinutes >= 60
+                  ? `${Math.floor(currentPlaying.durationMinutes / 60)}h (${currentPlaying.durationMinutes} min)`
+                  : `${currentPlaying.durationMinutes} min`}
               </span>
               {activeVideo && activeVideo.slug !== featuredVideo.slug && (
                 <button
@@ -175,15 +193,29 @@ export default function VideosPage() {
             </div>
           </div>
 
-          {/* Video Player Iframe */}
+          {/* Video Player: Local MP4 o YouTube Embed */}
           <div className="aspect-video w-full bg-black relative">
-            <iframe
-              src={getYouTubeEmbedUrl(currentPlaying.videoUrl)}
-              title={currentPlaying.title}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowFullScreen
-              className="w-full h-full border-0"
-            />
+            {currentPlaying.videoUrl.endsWith('.mp4') ? (
+              <video
+                key={currentPlaying.videoUrl}
+                controls
+                playsInline
+                preload="metadata"
+                poster={currentPlaying.thumbnail}
+                className="w-full h-full object-contain"
+              >
+                <source src={currentPlaying.videoUrl} type="video/mp4" />
+                Tu navegador no soporta la reproducción de video HTML5.
+              </video>
+            ) : (
+              <iframe
+                src={getYouTubeEmbedUrl(currentPlaying.videoUrl)}
+                title={currentPlaying.title}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+                className="w-full h-full border-0"
+              />
+            )}
           </div>
 
           {/* Metadata de la clase */}

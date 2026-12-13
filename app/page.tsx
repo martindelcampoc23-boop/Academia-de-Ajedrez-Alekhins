@@ -8,6 +8,7 @@ import { WishlistButton } from '@/components/ui/WishlistButton';
 import { AulaVirtualSection } from '@/components/home/AulaVirtualSection';
 import { ModalidadesSection } from '@/components/home/ModalidadesSection';
 import { SuccessProofSection } from '@/components/home/SuccessProofSection';
+import { PromoVideoSection } from '@/components/home/PromoVideoSection';
 import { LeadMagnetSection } from '@/components/home/LeadMagnetSection';
 import { PriceDisplay } from '@/components/store/PriceDisplay';
 import { QuickAddButton } from '@/components/store/QuickAddButton';
@@ -156,7 +157,12 @@ export default async function HomePage() {
       </section>
 
       {/* =========================================================
-          2. PRESENTACIÓN DE ACADEMIA ALEKHINS & SPOTLIGHT MAGISTRAL
+          2. VIDEO INSTITUCIONAL OFICIAL
+      ========================================================= */}
+      <PromoVideoSection />
+
+      {/* =========================================================
+          3. PRESENTACIÓN DE ACADEMIA ALEKHINS & SPOTLIGHT MAGISTRAL
       ========================================================= */}
       <section className="py-16 md:py-24 bg-[#0F1D30] border-b border-[#1C3454]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
