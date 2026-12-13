@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { Film, Target, ArrowRight, PlayCircle } from 'lucide-react';
+import { Film, Target, ArrowRight, PlayCircle, Download } from 'lucide-react';
 
 export function PromoVideoSection() {
   return (
@@ -46,6 +46,14 @@ export function PromoVideoSection() {
                 <Target className="w-3.5 h-3.5" />
                 <span>Evaluar Mi Nivel Gratis</span>
               </Link>
+              <a
+                href="/videos/academia-alekhins-presentacion.mp4"
+                download="Academia-Alekhins-Presentacion.mp4"
+                className="btn-navy-outline text-xs uppercase font-bold py-2.5 px-4 inline-flex items-center gap-1.5"
+              >
+                <Download className="w-3.5 h-3.5 text-[#C5A46D]" />
+                <span>Descargar MP4</span>
+              </a>
               <Link
                 href="/videos"
                 className="btn-navy-outline text-xs uppercase font-bold py-2.5 px-4 inline-flex items-center gap-1.5"

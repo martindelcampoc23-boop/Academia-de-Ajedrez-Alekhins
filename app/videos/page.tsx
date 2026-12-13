@@ -7,6 +7,7 @@ import {
   ExternalLink,
   Crown,
   Target,
+  Download,
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -246,15 +247,27 @@ export default function VideosPage() {
                   <Crown className="w-3.5 h-3.5 text-[#C5A46D]" />
                   <span>Ver Programas</span>
                 </Link>
-                <a
-                  href={currentPlaying.videoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-2.5 rounded-lg bg-[#172B46] border border-[#233F65] hover:border-[#C5A46D] text-[#C5A46D] text-xs transition"
-                  title="Abrir en YouTube"
-                >
-                  <ExternalLink className="w-4 h-4" />
-                </a>
+                {currentPlaying.videoUrl.endsWith('.mp4') ? (
+                  <a
+                    href={currentPlaying.videoUrl}
+                    download="Academia-Alekhins-Presentacion.mp4"
+                    className="btn-navy-outline text-xs uppercase font-bold py-2.5 px-4 inline-flex items-center gap-1.5"
+                    title="Descargar video MP4"
+                  >
+                    <Download className="w-3.5 h-3.5 text-[#C5A46D]" />
+                    <span>Descargar MP4</span>
+                  </a>
+                ) : (
+                  <a
+                    href={currentPlaying.videoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-2.5 rounded-lg bg-[#172B46] border border-[#233F65] hover:border-[#C5A46D] text-[#C5A46D] text-xs transition"
+                    title="Abrir en YouTube"
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                  </a>
+                )}
               </div>
             </div>
 
