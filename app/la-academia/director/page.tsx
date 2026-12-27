@@ -22,7 +22,7 @@ import {
   Globe
 } from 'lucide-react';
 
-const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '529991020078';
+const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '525525350012';
 
 export default function DirectorCurriculumPage() {
   const [activeTab, setActiveTab] = useState<'JUGADOR' | 'ENTRENADOR' | 'PALMARES'>('JUGADOR');
@@ -280,8 +280,8 @@ export default function DirectorCurriculumPage() {
                   <div className="p-4 rounded-2xl bg-[#172B46] border border-[#233F65] space-y-1.5">
                     <strong className="text-white block font-bold text-sm">2021 — 2022</strong>
                     <p className="text-[#C4CBD4]">
-                      • <strong>Primer Lugar Senior</strong> en el Torneo <em>US Masters</em> en Charlotte, Estados Unidos (2021).<br />
-                      • <strong>Primer Lugar Compartido Senior</strong> en el Torneo <em>US Masters</em> en Charlotte, Estados Unidos (2022).
+                      • <strong>Co-Campeón Senior</strong> en el Torneo <em>US Masters</em> en Charlotte, Estados Unidos (2021).<br />
+                      • <strong>Co-Campeón Senior</strong> en el Torneo <em>US Masters</em> en Charlotte, Estados Unidos (2022).
                     </p>
                   </div>
 
@@ -687,8 +687,8 @@ export default function DirectorCurriculumPage() {
                       <span>Otorgado por la Federación Internacional de Ajedrez (2005) como formador internacional de élite.</span>
                     </li>
                     <li className="p-3 rounded-xl bg-[#0F1D30] border border-[#233F65]">
-                      <strong className="text-white block font-bold text-sm">🎖️ US Masters Senior Champion</strong>
-                      <span>Charlotte, EE. UU. (2021 y 2022).</span>
+                      <strong className="text-white block font-bold text-sm">🎖️ Co-Campeón Senior del US Masters (2021 y 2022)</strong>
+                      <span>Co-Campeón Senior en ambos eventos en Charlotte, EE. UU. (2021 y 2022).</span>
                     </li>
                   </ul>
                 </div>

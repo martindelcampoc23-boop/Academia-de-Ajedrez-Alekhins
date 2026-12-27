@@ -26,7 +26,7 @@ import { ACADEMIC_PROGRAMS } from '@/lib/academicData';
 import { useLocaleCurrency } from '@/components/providers/LocaleCurrencyProvider';
 import { PlanCurrencyToggle } from '@/components/pricing/PlanCurrencyToggle';
 
-const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '529991020078';
+const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '525525350012';
 
 export default function ProgramasAcademicosPage() {
   const { formatPrice, currency } = useLocaleCurrency();
@@ -106,7 +106,7 @@ export default function ProgramasAcademicosPage() {
             <span className="text-xl">🎯</span>
             <div>
               <strong className="text-white block font-bold">¿No estás seguro de qué nivel elegir?</strong>
-              <span className="text-[#C4CBD4]">Realiza nuestra evaluación pedagógica en 60 segundos y recibe la recomendación del Maestro.</span>
+              <span className="text-[#C4CBD4]">Realiza nuestra evaluación pedagógica en 10 minutos y recibe la recomendación del Maestro.</span>
             </div>
           </div>
           <Link
@@ -274,7 +274,7 @@ export default function ProgramasAcademicosPage() {
                     </a>
 
                     <p className="text-[11px] text-[#9CA3AF] text-center">
-                      Atención inmediata vía WhatsApp oficial • +52 999 102 0078
+                      Atención inmediata vía WhatsApp oficial • +52 55 2535 0012
                     </p>
                   </div>
                 </div>

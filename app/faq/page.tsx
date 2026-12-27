@@ -23,7 +23,7 @@ const FAQ_CATEGORIES = [
       },
       {
         q: '¿Cómo sé en qué nivel debo inscribirme o inscribir a mi hijo?',
-        a: 'Puedes realizar nuestro Test Diagnóstico de Nivel gratuito en 60 segundos desde /evaluacion y recibir al instante la recomendación académica del Maestro Internacional Roberto Martín del Campo.',
+        a: 'Puedes realizar nuestro Test Diagnóstico de Nivel gratuito (unos 10 minutos, con opción de evaluación completa) desde /evaluacion y recibir al instante la recomendación académica del Maestro Internacional Roberto Martín del Campo.',
       },
       {
         q: '¿Las clases quedan grabadas si no puedo asistir?',
@@ -132,7 +132,7 @@ export default function FAQPage() {
               <ArrowRight className="w-4 h-4" />
             </Link>
             <a
-              href="https://wa.me/529991020078"
+              href="https://wa.me/525525350012"
               target="_blank"
               rel="noopener noreferrer"
               className="btn-navy-outline text-xs uppercase font-bold tracking-wider py-3 px-6 inline-flex items-center gap-2"

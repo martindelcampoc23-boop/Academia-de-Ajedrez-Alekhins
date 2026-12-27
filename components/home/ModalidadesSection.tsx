@@ -12,27 +12,22 @@ import {
   ExternalLink,
   Sparkles,
   ArrowRight,
-  Globe,
   MessageCircle,
   BookOpen
 } from 'lucide-react';
-import { useLocaleCurrency } from '@/components/providers/LocaleCurrencyProvider';
 
-const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '529991020078';
+const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '525525350012';
 
 export function ModalidadesSection() {
-  const { currency, setCurrency, formatPrice } = useLocaleCurrency();
-
-  // Precios adaptados según moneda seleccionada
   const prices = {
-    personalizado10: currency === 'USD' ? '$280 USD' : '$5,000 MXN',
-    personalizadoIndiv: currency === 'USD' ? '$35 USD' : '$600 MXN',
-    competitivo: currency === 'USD' ? '$39 USD' : '$699 MXN',
-    inicial: currency === 'USD' ? '$28 USD' : '$500 MXN',
+    personalizado10: '$5,000 MXN',
+    personalizadoIndiv: '$600 MXN',
+    competitivo: '$699 MXN',
+    inicial: '$500 MXN',
   };
 
   const getWhatsappUrl = (programa: string, precio: string) => {
-    const text = `Hola Maestro Roberto Martín del Campo, deseo inscribirme al ${programa} en Academia Alekhins (${precio} en ${currency}).`;
+    const text = `Hola Maestro Roberto Martín del Campo, deseo inscribirme al ${programa} en Academia Alekhins (${precio}).`;
     return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
   };
 
@@ -51,49 +46,6 @@ export function ModalidadesSection() {
           <p className="text-sm text-[#C4CBD4] leading-relaxed">
             Planes diseñados para cada etapa del ajedrecista: atención individual de maestría o grupos estructurados con acceso completo a la plataforma Chessgora.com.
           </p>
-        </div>
-
-        {/* SWITCH DE MONEDA INTERACTIVO (MXN / USD) */}
-        <div className="max-w-3xl mx-auto p-3.5 sm:p-4 rounded-2xl bg-[#0F1D30] border-2 border-[#233F65] flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl">
-          <div className="flex items-center gap-3 text-xs text-[#FAF8F2] text-center sm:text-left">
-            <div className="w-8 h-8 rounded-full bg-[#172B46] border border-[#C5A46D]/60 flex items-center justify-center shrink-0 text-[#C5A46D]">
-              <Globe className="w-4 h-4" />
-            </div>
-            <div>
-              <span className="font-bold text-white block">
-                ¿Te inscribes desde fuera de México o prefieres pagar en dólares?
-              </span>
-              <span className="text-[11px] text-[#9CA3AF]">
-                Selecciona tu moneda para ver las tarifas en Pesos Mexicanos (MXN) o Dólares (USD):
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#172B46] border border-[#233F65] shrink-0">
-            <button
-              onClick={() => setCurrency('MXN')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
-                currency === 'MXN'
-                  ? 'bg-[#C5A46D] text-[#0F1D30] shadow'
-                  : 'text-[#C4CBD4] hover:text-white'
-              }`}
-            >
-              <span>🇲🇽 MXN</span>
-              <span className="text-[10px] font-normal opacity-80">($ Pesos)</span>
-            </button>
-
-            <button
-              onClick={() => setCurrency('USD')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
-                currency === 'USD'
-                  ? 'bg-[#C5A46D] text-[#0F1D30] shadow'
-                  : 'text-[#C4CBD4] hover:text-white'
-              }`}
-            >
-              <span>🇺🇸 USD</span>
-              <span className="text-[10px] font-normal opacity-80">($ Dólares)</span>
-            </button>
-          </div>
         </div>
 
         {/* Grid de las 3 Modalidades */}
@@ -142,7 +94,7 @@ export function ModalidadesSection() {
                       {prices.personalizado10}
                     </span>
                     <span className="text-xs text-[#9CA3AF]">
-                      ({currency === 'USD' ? '$28 USD' : '$500 MXN'} / sesión)
+                      ($500 MXN / sesión)
                     </span>
                   </div>
                 </div>
@@ -375,10 +327,10 @@ export function ModalidadesSection() {
               ¿Dudas sobre cuál modalidad elegir?
             </span>
             <h4 className="font-serif-editorial text-lg sm:text-xl font-bold text-white">
-              Realiza nuestro Test Diagnóstico de Nivel en 60 segundos
+              Realiza nuestro Test Diagnóstico de Nivel en 10 minutos
             </h4>
             <p className="text-xs text-[#C4CBD4] font-light">
-              Responde 5 preguntas breves y recibe la recomendación pedagógica exacta para ti o tu familia.
+              Resuelve el test con posiciones reales y recibe la recomendación pedagógica exacta. Si lo deseas, continúa con la evaluación completa del Maestro.
             </p>
           </div>
 

@@ -25,7 +25,7 @@ export function buildOrganizationLD() {
       '@type': 'ContactPoint',
       contactType: 'customer service',
       availableLanguage: ['Spanish', 'English'],
-      telephone: '+52-999-102-0078',
+      telephone: '+52-55-2535-0012',
       email: 'contacto@ajedrezprofesional.com',
     },
     address: {

@@ -21,7 +21,7 @@ export const metadata = {
     'Conoce al cuerpo docente de Academia Alekhins. Dirección del Maestro Internacional Roberto Martín del Campo Cárdenas y entrenadores certificados.',
 };
 
-const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '529991020078';
+const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '525525350012';
 
 export default function EntrenadoresPage() {
   return (

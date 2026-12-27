@@ -16,7 +16,7 @@ import { buildCourseLD, buildBreadcrumbLD } from '@/lib/jsonld';
 
 export const revalidate = 60;
 
-const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '529991020078';
+const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '525525350012';
 
 const STATIC_PLANS: Record<string, any> = {
   'entrenamiento-personalizado': {

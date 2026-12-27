@@ -23,12 +23,11 @@ import {
   MessageCircle,
   Target,
   Flame,
-  Truck,
 } from 'lucide-react';
 
 export const revalidate = 60;
 
-const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '529991020078';
+const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '525525350012';
 
 export default async function HomePage() {
   let featuredProducts: any[] = [];
@@ -77,7 +76,7 @@ export default async function HomePage() {
                   className="btn-dorado text-xs sm:text-sm uppercase tracking-wider font-extrabold py-3.5 px-7 shadow-lg"
                 >
                   <Target className="w-4 h-4" />
-                  <span>Evaluar Mi Nivel Gratis (60s)</span>
+                  <span>Evaluar Mi Nivel Gratis (10 min)</span>
                 </Link>
                 <Link
                   href="/programas"
@@ -270,7 +269,7 @@ export default async function HomePage() {
       <SuccessProofSection />
 
       {/* =========================================================
-          4. MODALIDADES FORMATIVAS CON SWITCH DE MONEDA (MXN / USD)
+          4. MODALIDADES FORMATIVAS
       ========================================================= */}
       <ModalidadesSection />
 
@@ -282,7 +281,7 @@ export default async function HomePage() {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
               <span className="text-xs font-bold uppercase tracking-widest text-[#C5A46D] block">
-                Comercio Especializado • Envío Gratis desde $1,500 MXN
+                Comercio Especializado
               </span>
               <h2 className="font-serif-editorial text-2xl sm:text-4xl font-bold text-white mt-1">
                 Material de Competición &amp; Estudio
@@ -305,7 +304,6 @@ export default async function HomePage() {
                 p.compareAtPrice && p.compareAtPrice > p.price
                   ? Math.round(((p.compareAtPrice - p.price) / p.compareAtPrice) * 100)
                   : null;
-              const qualifiesFreeShipping = p.price >= 1500;
               const defaultVariant = p.variants?.[0];
 
               return (
@@ -332,13 +330,6 @@ export default async function HomePage() {
                           </span>
                         )}
                       </div>
-                      {qualifiesFreeShipping && (
-                        <div className="absolute bottom-2 left-2 right-2 z-10">
-                          <span className="bg-[#0F1D30]/95 border border-emerald-500/50 text-emerald-400 text-[9px] font-bold px-2 py-1 rounded flex items-center justify-center gap-1">
-                            <Truck className="w-3 h-3" /> Envío Gratis
-                          </span>
-                        </div>
-                      )}
                       <WishlistButton productId={p.id} productName={p.name} />
                     </div>
 
@@ -466,10 +457,10 @@ export default async function HomePage() {
             <div className="p-5 rounded-2xl bg-[#0F1D30] border border-[#233F65] space-y-2">
               <h4 className="font-bold text-white flex items-center gap-2">
                 <HelpCircle className="w-4 h-4 text-[#C5A46D] shrink-0" />
-                ¿Hacen envíos de material a todo México y el mundo?
+                ¿Las clases quedan grabadas si no puedo asistir?
               </h4>
               <p className="text-[#C4CBD4] leading-relaxed">
-                Sí. Nuestra tienda cotiza en tiempo real con Estafeta, FedEx, DHL y Paquetexpress mediante DrEnvío, con Envío Estándar Gratis desde $1,500 MXN.
+                Sí. Todas las sesiones grupales y análisis quedan respaldadas para que el alumno pueda repasar conceptos, variantes y ejercicios desde el entorno de estudio.
               </p>
             </div>
           </div>
@@ -505,7 +496,7 @@ export default async function HomePage() {
               className="btn-dorado text-xs sm:text-sm uppercase tracking-wider font-extrabold py-3.5 px-8 flex items-center gap-2"
             >
               <MessageCircle className="w-4 h-4" />
-              Atención Inmediata por WhatsApp (+52 999 102 0078)
+              Atención Inmediata por WhatsApp (+52 55 2535 0012)
             </a>
             <Link
               href="/evaluacion"

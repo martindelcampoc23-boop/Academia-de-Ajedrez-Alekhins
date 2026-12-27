@@ -403,7 +403,7 @@ export const COACHES: CoachProfile[] = [
       'Medalla de Plata individual en el Campeonato Mundial Sub-26 en Curitiba, Brasil (1993).',
       'Campeón Nacional Abierto de México (1994, 1995, 2005 Copa Cinco de Mayo).',
       'Bicampeón del Torneo Internacional "Carlos Torre Repetto" (1987, 1996).',
-      'Bicampeón del Torneo US Masters Senior en Charlotte, Estados Unidos (2021, 2022).',
+      'Co-Campeón Senior en ambas ediciones del Torneo US Masters en Charlotte, Estados Unidos (2021 y 2022).',
       'Entrenador de Matías Martínez Flores (3er Lugar en el Campeonato Mundial Escolar Sub-12 Panamá 2022).',
       'Entrenador de las Selecciones de Chihuahua (múltiple campeón nacional), Tabasco (Campeón Nacional 2005) y de la UNAM.'
     ],

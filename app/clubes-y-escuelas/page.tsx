@@ -18,7 +18,7 @@ import {
   MessageCircle
 } from 'lucide-react';
 
-const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '529991020078';
+const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '525525350012';
 
 export default function ClubsAndSchoolsPage() {
   const [loading, setLoading] = useState(false);

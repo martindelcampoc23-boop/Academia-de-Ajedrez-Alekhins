@@ -89,7 +89,7 @@ export function LeadMagnetSection() {
                     href="/evaluacion"
                     className="btn-navy-outline w-full text-xs uppercase font-bold py-2.5 block"
                   >
-                    Hacer Test de Nivel (60s)
+                    Hacer Test de Nivel (10 min)
                   </Link>
                 </div>
               </div>

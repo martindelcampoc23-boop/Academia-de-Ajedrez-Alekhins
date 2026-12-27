@@ -118,7 +118,7 @@ export default function CurriculumPage() {
                 <span>Entrenar con el Maestro</span>
               </Link>
               <a
-                href="https://wa.me/529991020078?text=Hola%20MI%20Roberto,%20me%20gustar%C3%ADa%20informaci%C3%B3n%20sobre%20sus%20clases"
+                href="https://wa.me/525525350012?text=Hola%20MI%20Roberto,%20me%20gustar%C3%ADa%20informaci%C3%B3n%20sobre%20sus%20clases"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-4 py-2.5 rounded-xl bg-[#0B1510] hover:bg-[#121E17] text-emerald-400 border border-emerald-600/40 text-xs font-semibold flex items-center gap-2 transition"
@@ -252,7 +252,7 @@ export default function CurriculumPage() {
             La Maestría Forjada en Más de Cuatro Décadas de Ajedrez
           </h3>
           <p className="text-xs sm:text-sm text-[#C2CCC0] leading-relaxed font-light">
-            Desde la obtención del título de Maestro Internacional en el Panamericano Juvenil de Asunción 1987 hasta los triunfos en el US Masters en Charlotte (2021 y 2022) y el Winter Invitational de Nueva York (2024), el MI Roberto Martín del Campo personifica la excelencia competitiva y la vocación pedagógica.
+            Desde la obtención del título de Maestro Internacional en el Panamericano Juvenil de Asunción 1987 hasta ser Co-Campeón Senior en las dos ediciones del US Masters en Charlotte (2021 y 2022) y destacar en el Winter Invitational de Nueva York (2024), el MI Roberto Martín del Campo personifica la excelencia competitiva y la vocación pedagógica.
           </p>
           <div className="pt-1">
             <span className="inline-flex items-center gap-2 text-xs text-[#D8B155] font-semibold">
@@ -592,13 +592,13 @@ export default function CurriculumPage() {
             Ver Planes de Estudio
           </Link>
           <a
-            href="https://wa.me/529991020078?text=Hola%20MI%20Roberto,%20deseo%20asesor%C3%ADa%20personalizada%20de%20ajedrez"
+            href="https://wa.me/525525350012?text=Hola%20MI%20Roberto,%20deseo%20asesor%C3%ADa%20personalizada%20de%20ajedrez"
             target="_blank"
             rel="noopener noreferrer"
             className="px-6 py-3.5 rounded-lg bg-emerald-900/60 hover:bg-emerald-800 border border-emerald-500/50 text-emerald-300 text-xs font-bold uppercase tracking-wider transition flex items-center gap-2"
           >
             <MessageCircle className="w-4 h-4" />
-            <span>Consultar por WhatsApp (+52 999 102 0078)</span>
+            <span>Consultar por WhatsApp (+52 55 2535 0012)</span>
           </a>
         </div>
       </div>

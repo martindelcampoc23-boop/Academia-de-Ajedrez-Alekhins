@@ -71,13 +71,13 @@ export function Footer() {
               <span>contacto@ajedrezprofesional.com</span>
             </a>
             <a
-              href="https://wa.me/529991020078"
+              href="https://wa.me/525525350012"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-2 hover:text-[#C5A46D] transition"
             >
               <Phone className="w-4 h-4 text-[#C5A46D] shrink-0" />
-              <span>+52 999 102 0078 (Atención y Asesoría Oficial)</span>
+              <span>+52 55 2535 0012 (Atención y Asesoría Oficial)</span>
             </a>
             <div className="flex items-center gap-2 text-[#9CA3AF]">
               <MapPin className="w-4 h-4 text-[#C5A46D] shrink-0" />
@@ -120,7 +120,7 @@ export function Footer() {
           {/* Social Icons */}
           <div className="flex items-center gap-3 pt-1">
             <a
-              href="https://wa.me/529991020078"
+              href="https://wa.me/525525350012"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="WhatsApp"

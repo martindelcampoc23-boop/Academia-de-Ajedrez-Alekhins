@@ -49,6 +49,8 @@ export function Header() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  const isHome = pathname === '/';
+
   const isAcademyActive =
     pathname.startsWith('/la-academia') ||
     pathname.startsWith('/roberto-martin-del-campo') ||
@@ -67,36 +69,42 @@ export function Header() {
               </span>
               <span className="text-[#4B5563]">|</span>
               <span className="truncate">Director Académico: MI Roberto Martín del Campo Cárdenas</span>
-              <span className="text-[#4B5563] hidden lg:inline">|</span>
-              <span className="text-emerald-400 font-semibold hidden lg:inline shrink-0">
-                Envío Gratis en Tienda desde $1,500 MXN
-              </span>
+              {!isHome && (
+                <>
+                  <span className="text-[#4B5563] hidden lg:inline">|</span>
+                  <span className="text-emerald-400 font-semibold hidden lg:inline shrink-0">
+                    Envío Gratis en Tienda desde $1,500 MXN
+                  </span>
+                </>
+              )}
             </div>
 
-            <div className="flex items-center gap-4 font-medium shrink-0">
-              {/* Selector de Moneda Funcional (MXN / USD) */}
-              <div className="flex items-center gap-1.5 bg-[#172B46] px-2 py-0.5 rounded border border-[#233F65]">
-                <span className="text-[10px] text-[#9CA3AF]">Moneda:</span>
-                <button
-                  type="button"
-                  onClick={() => setCurrency('MXN')}
-                  className={`px-1.5 py-0.5 rounded transition cursor-pointer ${
-                    currency === 'MXN' ? 'bg-[#C5A46D] text-[#0F1D30] font-bold' : 'hover:text-white'
-                  }`}
-                >
-                  MXN ($)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setCurrency('USD')}
-                  className={`px-1.5 py-0.5 rounded transition cursor-pointer ${
-                    currency === 'USD' ? 'bg-[#C5A46D] text-[#0F1D30] font-bold' : 'hover:text-white'
-                  }`}
-                >
-                  USD ($)
-                </button>
+            {!isHome && (
+              <div className="flex items-center gap-4 font-medium shrink-0">
+                {/* Selector de Moneda Funcional (MXN / USD) */}
+                <div className="flex items-center gap-1.5 bg-[#172B46] px-2 py-0.5 rounded border border-[#233F65]">
+                  <span className="text-[10px] text-[#9CA3AF]">Moneda:</span>
+                  <button
+                    type="button"
+                    onClick={() => setCurrency('MXN')}
+                    className={`px-1.5 py-0.5 rounded transition cursor-pointer ${
+                      currency === 'MXN' ? 'bg-[#C5A46D] text-[#0F1D30] font-bold' : 'hover:text-white'
+                    }`}
+                  >
+                    MXN ($)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCurrency('USD')}
+                    className={`px-1.5 py-0.5 rounded transition cursor-pointer ${
+                      currency === 'USD' ? 'bg-[#C5A46D] text-[#0F1D30] font-bold' : 'hover:text-white'
+                    }`}
+                  >
+                    USD ($)
+                  </button>
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
 
@@ -367,13 +375,15 @@ export function Header() {
           <div className="lg:hidden bg-[#0F1D30] border-t border-[#1C3454] px-4 py-6 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-[#1C3454] text-xs">
               <span className="text-[#C5A46D] font-bold">AJEDREZPROFESIONAL.COM</span>
-              <button
-                type="button"
-                onClick={() => setCurrency(currency === 'MXN' ? 'USD' : 'MXN')}
-                className="px-2.5 py-1 rounded bg-[#172B46] text-[#C5A46D] border border-[#233F65] font-bold cursor-pointer"
-              >
-                Moneda: {currency}
-              </button>
+              {!isHome && (
+                <button
+                  type="button"
+                  onClick={() => setCurrency(currency === 'MXN' ? 'USD' : 'MXN')}
+                  className="px-2.5 py-1 rounded bg-[#172B46] text-[#C5A46D] border border-[#233F65] font-bold cursor-pointer"
+                >
+                  Moneda: {currency}
+                </button>
+              )}
             </div>
 
             <nav className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-xs font-semibold uppercase tracking-wider">

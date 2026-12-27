@@ -39,9 +39,9 @@ export function SuccessProofSection() {
     },
     {
       badge: 'Élite Internacional',
-      title: 'Bicampeón US Masters Senior (2021–2022)',
+      title: 'Co-Campeón Senior US Masters (2021 y 2022)',
       detail:
-        'Vigencia competitiva demostrada en Charlotte, EE. UU., sumada al bicampeonato internacional "Carlos Torre Repetto" y 3 Campeonatos Nacionales Abiertos.',
+        'Co-Campeón Senior en ambos eventos en Charlotte, EE. UU., sumado al bicampeonato internacional "Carlos Torre Repetto" y 3 Campeonatos Nacionales Abiertos.',
       icon: Award,
     },
   ];
@@ -49,8 +49,8 @@ export function SuccessProofSection() {
   const steps = [
     {
       num: '01',
-      title: 'Evalúa tu Nivel en 60 Segundos',
-      desc: 'Responde 6 preguntas rápidas sobre tu experiencia, rating o edad del alumno para diagnosticar tu punto de partida.',
+      title: 'Evalúa tu Nivel en 10 Minutos',
+      desc: 'Resuelve un test con posiciones reales de tablero (o la evaluación completa con más preguntas) para diagnosticar tu punto de partida.',
       cta: 'Ir al Test Gratuito',
       href: '/evaluacion',
       icon: Target,

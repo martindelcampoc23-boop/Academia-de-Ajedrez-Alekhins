@@ -100,7 +100,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const whatsappMessage = encodeURIComponent(
     `Hola Academia Alekhins, me interesa el producto "${product.name}" (SKU: ${selectedVariant?.sku || product.sku}). ¿Tienen disponibilidad y asesoría sobre este material?`
   );
-  const whatsappUrl = `https://wa.me/529991020078?text=${whatsappMessage}`;
+  const whatsappUrl = `https://wa.me/525525350012?text=${whatsappMessage}`;
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">

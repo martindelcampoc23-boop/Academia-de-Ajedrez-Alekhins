@@ -42,7 +42,7 @@ export function FloatingBanner() {
             Diagnóstico Pedagógico Gratuito
           </p>
           <p className="text-xs text-white leading-tight mt-0.5 truncate">
-            Descubre tu nivel real y el programa ideal en 60 segundos.
+            Descubre tu nivel real y el programa ideal en 10 minutos.
           </p>
         </div>
 

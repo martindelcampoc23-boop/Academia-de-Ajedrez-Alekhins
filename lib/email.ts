@@ -128,7 +128,7 @@ export async function sendWelcomeEmail(to: string, name: string) {
     <div style="background-color: #0F1D30; border: 1px solid #233F65; border-radius: 12px; padding: 20px; margin: 24px 0;">
       <h3 style="color: #FAF8F2; font-size: 14px; margin-top: 0; margin-bottom: 12px;">Lo que puedes hacer ahora:</h3>
       <ul style="margin: 0; padding-left: 20px; font-size: 13px; color: #C4CBD4; line-height: 1.8;">
-        <li>Realizar nuestro <strong style="color: #C5A46D;">Test Diagnóstico de Nivel</strong> en 60 segundos.</li>
+        <li>Realizar nuestro <strong style="color: #C5A46D;">Test Diagnóstico de Nivel</strong> en 10 minutos.</li>
         <li>Explorar los <strong style="color: #C5A46D;">Programas Académicos</strong> para todos los niveles.</li>
         <li>Adquirir relojes DGT, tableros y libros oficiales en la <strong style="color: #C5A46D;">Tienda Especializada</strong>.</li>
       </ul>
