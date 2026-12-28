@@ -411,6 +411,50 @@ export async function sendSubscriptionConfirmationEmail(to: string, name: string
   });
 }
 
+// ─── 6. Informe de Resultado del Test de Nivel ──────────────────────────────────
+export async function sendEvaluationReportEmail(to: string, name: string, summary: string) {
+  const parts = summary
+    .split('|')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  const itemsHtml = parts
+    .map((p) => `<li style="margin-bottom: 6px; color: #FAF8F2;">${escapeHtml(p)}</li>`)
+    .join('');
+
+  const content = `
+    <span style="background-color: #0F1D30; color: #C5A46D; font-size: 10px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; padding: 4px 10px; border-radius: 20px; border: 1px solid #C5A46D;">
+      Diagnóstico de Nivel
+    </span>
+    <h2 style="color: #C5A46D; font-size: 20px; margin-top: 14px; margin-bottom: 12px; font-family: Georgia, serif;">
+      Tu Informe de Evaluación, ${escapeHtml(name)}
+    </h2>
+    <p style="font-size: 14px; line-height: 1.6; color: #FAF8F2;">
+      Gracias por completar el diagnóstico de Academia Alekhins. Aquí tienes el resumen de tu evaluación y nuestra recomendación pedagógica:
+    </p>
+    <div style="background-color: #0F1D30; border: 1px solid #233F65; border-radius: 12px; padding: 18px 22px; margin: 20px 0;">
+      <ul style="margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.7;">
+        ${itemsHtml}
+      </ul>
+    </div>
+    <p style="font-size: 13px; color: #C4CBD4; line-height: 1.6;">
+      Nuestros grupos oficiales entrenan de martes a jueves (<strong>Grupo Amateur</strong> 6:00–7:00 p. m. y <strong>Grupo Pro</strong> 7:30–8:30 p. m.) desde $399 MXN/mes, con acceso incluido a Chessgora.com.
+    </p>
+    <div style="text-align: center; margin: 26px 0 10px 0;">
+      <a href="${SITE_URL}/programas" style="background-color: #C5A46D; color: #0F1D30; font-weight: bold; text-decoration: none; padding: 13px 26px; border-radius: 8px; font-size: 13px; display: inline-block;">
+        Ver Horarios y Planes
+      </a>
+    </div>
+  `;
+
+  return sendEmail({
+    to,
+    subject: `Tu Diagnóstico de Nivel — Academia Alekhins`,
+    html: baseEmailTemplate(content),
+    replyTo: ADMIN_EMAIL,
+  });
+}
+
 // ─── 5. Correo de Restablecimiento de Contraseña ──────────────────────────────
 export async function sendPasswordResetEmail(to: string, resetUrl: string) {
   const content = `

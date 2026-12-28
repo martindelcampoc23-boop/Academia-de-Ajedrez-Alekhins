@@ -4,6 +4,59 @@ import { prisma } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
 import { sendSubscriptionConfirmationEmail, notifyAdmin } from '@/lib/email';
 
+const STATIC_PLANS: Record<string, { id: string; name: string; slug: string; price: number; duration: string; classCount: number; level: string; billingPeriod: string }> = {
+  'grupo-amateur-2d': {
+    id: 'grupo-amateur-2d',
+    name: 'Grupo Amateur — Plan 2 días/semana',
+    slug: 'grupo-amateur-2d',
+    price: 399,
+    duration: 'Mensual renovable (Martes a jueves • 6:00 a 7:00 p. m.)',
+    classCount: 8,
+    level: 'Menos de 1800 Elo',
+    billingPeriod: 'MONTHLY',
+  },
+  'grupo-amateur-4d': {
+    id: 'grupo-amateur-4d',
+    name: 'Grupo Amateur — Plan 4 días/semana',
+    slug: 'grupo-amateur-4d',
+    price: 799,
+    duration: 'Mensual renovable (3 clases mar–jue + 1 práctica semanal)',
+    classCount: 16,
+    level: 'Menos de 1800 Elo',
+    billingPeriod: 'MONTHLY',
+  },
+  'grupo-pro-2d': {
+    id: 'grupo-pro-2d',
+    name: 'Grupo Pro — Plan 2 días/semana',
+    slug: 'grupo-pro-2d',
+    price: 399,
+    duration: 'Mensual renovable (Martes a jueves • 7:30 a 8:30 p. m.)',
+    classCount: 8,
+    level: 'Más de 1800 Elo',
+    billingPeriod: 'MONTHLY',
+  },
+  'grupo-pro-4d': {
+    id: 'grupo-pro-4d',
+    name: 'Grupo Pro — Plan 4 días/semana',
+    slug: 'grupo-pro-4d',
+    price: 799,
+    duration: 'Mensual renovable (3 clases mar–jue + 1 práctica semanal)',
+    classCount: 16,
+    level: 'Más de 1800 Elo',
+    billingPeriod: 'MONTHLY',
+  },
+  'entrenamiento-personalizado': {
+    id: 'entrenamiento-personalizado',
+    name: 'Entrenamiento Personalizado 1 a 1 (Paquete 10 sesiones)',
+    slug: 'entrenamiento-personalizado',
+    price: 5000,
+    duration: '10 sesiones de 60 minutos con el MI',
+    classCount: 10,
+    level: 'Todos los niveles',
+    billingPeriod: 'ONE_TIME',
+  },
+};
+
 export async function POST(req: Request) {
   try {
     let planId = '';
@@ -25,12 +78,35 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'ID de plan de entrenamiento requerido.' }, { status: 400 });
     }
 
-    // Buscar plan en la base de datos
-    const plan = await prisma.trainingPlan.findFirst({
+    // Buscar plan en la base de datos o usar respaldo oficial
+    let plan = await prisma.trainingPlan.findFirst({
       where: {
         OR: [{ id: planId }, { slug: planId }],
       },
     });
+
+    if (!plan && STATIC_PLANS[planId]) {
+      const sp = STATIC_PLANS[planId];
+      plan = await prisma.trainingPlan.upsert({
+        where: { slug: sp.slug },
+        update: {},
+        create: {
+          name: sp.name,
+          slug: sp.slug,
+          description: sp.duration,
+          level: sp.level,
+          ageGroup: 'Todas las edades',
+          modality: 'Online en vivo (Chessgora.com)',
+          duration: sp.duration,
+          classCount: sp.classCount,
+          syllabus: 'Clases en vivo + acceso completo a Chessgora.com',
+          benefits: 'Acceso a Chessgora.com incluido sin plazos forzosos',
+          price: sp.price,
+          billingPeriod: sp.billingPeriod,
+          includes: 'Clases en vivo + Plataforma Chessgora.com',
+        },
+      });
+    }
 
     if (!plan) {
       return NextResponse.json({ error: 'Plan de entrenamiento no encontrado.' }, { status: 404 });

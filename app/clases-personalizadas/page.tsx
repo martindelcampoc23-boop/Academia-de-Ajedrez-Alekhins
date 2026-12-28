@@ -22,7 +22,7 @@ import { submitLeadAction } from '@/lib/actions';
 import { useLocaleCurrency } from '@/components/providers/LocaleCurrencyProvider';
 import { PlanCurrencyToggle } from '@/components/pricing/PlanCurrencyToggle';
 
-const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '529991020078';
+const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '525525350012';
 
 export default function ClasesPersonalizadasPage() {
   const { formatPrice, currency } = useLocaleCurrency();

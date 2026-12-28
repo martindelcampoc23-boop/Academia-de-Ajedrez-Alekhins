@@ -94,7 +94,8 @@ export const ACADEMIC_PROGRAMS: AcademicProgram[] = [
     ],
     includes: [
       'Clases grupales en vivo de 6:00 p. m. a 7:00 p. m. (martes a jueves).',
-      'Elección entre plan de 2 días ($399 MXN/mes) o 4 días ($799 MXN/mes).',
+      'Plan 2 días ($399 MXN/mes): 2 sesiones en vivo a elegir entre martes y jueves.',
+      'Plan 4 días ($799 MXN/mes): 3 clases en vivo (mar–jue) + 1 sesión semanal de práctica dirigida y análisis.',
       'Material didáctico y ejercicios semanales.',
       'Acceso completo a la plataforma Chessgora.com.',
       'Sin plazos forzosos.'
@@ -146,7 +147,8 @@ export const ACADEMIC_PROGRAMS: AcademicProgram[] = [
     ],
     includes: [
       'Clases grupales en vivo de 7:30 p. m. a 8:30 p. m. (martes a jueves).',
-      'Elección entre plan de 2 días ($399 MXN/mes) o 4 días ($799 MXN/mes).',
+      'Plan 2 días ($399 MXN/mes): 2 sesiones en vivo a elegir entre martes y jueves.',
+      'Plan 4 días ($799 MXN/mes): 3 clases en vivo (mar–jue) + 1 sesión semanal de práctica dirigida y análisis.',
       'Bases PGN y ejercicios de alto nivel.',
       'Acceso completo a la plataforma Chessgora.com.',
       'Sin plazos forzosos.'

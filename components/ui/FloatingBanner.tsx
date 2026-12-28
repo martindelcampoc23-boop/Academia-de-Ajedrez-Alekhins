@@ -24,7 +24,7 @@ export function FloatingBanner() {
   if (dismissed || !visible) return null;
 
   return (
-    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-xl transition-all duration-500 ease-out">
+    <div className="hidden md:block fixed bottom-6 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-xl transition-all duration-500 ease-out">
       <div className="relative flex items-center gap-3 sm:gap-4 px-4 sm:px-5 py-3.5 rounded-2xl border border-[#C5A46D]/70 bg-gradient-to-r from-[#0F1D30]/95 via-[#172B46]/95 to-[#0F1D30]/95 backdrop-blur-xl shadow-[0_12px_40px_rgba(0,0,0,0.7),0_0_30px_rgba(197,164,109,0.2)]">
         {/* Glow border animation */}
         <div className="absolute inset-0 rounded-2xl overflow-hidden pointer-events-none">

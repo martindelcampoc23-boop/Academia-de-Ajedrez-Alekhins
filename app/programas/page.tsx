@@ -271,21 +271,40 @@ export default function ProgramasAcademicosPage() {
                   {/* Acciones */}
                   <div className="pt-4 space-y-2">
                     {program.plans && program.plans.length > 0 ? (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        {program.plans.map((pl) => (
-                          <a
-                            key={pl.id}
-                            href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-                              `Hola, deseo inscribirme al ${program.name} (${pl.label} - $${pl.priceMxn} MXN/mes) en Academia Alekhins.`
-                            )}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="btn-dorado w-full text-center text-[11px] uppercase tracking-wider py-3 font-extrabold flex items-center justify-center gap-1.5 shadow"
-                          >
-                            <MessageCircle className="w-3.5 h-3.5" />
-                            <span>{pl.label} • ${pl.priceMxn}</span>
-                          </a>
-                        ))}
+                      <div className="space-y-2.5">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          {program.plans.map((pl) => (
+                            <a
+                              key={pl.id}
+                              href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+                                `Hola, deseo inscribirme al ${program.name} (${pl.label} - $${pl.priceMxn} MXN/mes) en Academia Alekhins.`
+                              )}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="btn-dorado w-full text-center text-[11px] uppercase tracking-wider py-3 font-extrabold flex items-center justify-center gap-1.5 shadow"
+                            >
+                              <MessageCircle className="w-3.5 h-3.5" />
+                              <span>{pl.label} • ${pl.priceMxn}</span>
+                            </a>
+                          ))}
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {program.plans.map((pl) => (
+                            <form key={`pay-${pl.id}`} action="/api/checkout/subscription" method="POST">
+                              <input
+                                type="hidden"
+                                name="planId"
+                                value={pl.id === 'amateur-2d' ? 'grupo-amateur-2d' : pl.id === 'amateur-4d' ? 'grupo-amateur-4d' : pl.id === 'pro-2d' ? 'grupo-pro-2d' : 'grupo-pro-4d'}
+                              />
+                              <button
+                                type="submit"
+                                className="btn-navy-outline w-full text-[11px] uppercase font-bold py-2.5 flex items-center justify-center gap-1.5 cursor-pointer"
+                              >
+                                <span>Pagar {pl.label.replace('Plan ', '')} con tarjeta</span>
+                              </button>
+                            </form>
+                          ))}
+                        </div>
                       </div>
                     ) : (
                       <a

@@ -11,6 +11,8 @@ import {
   CheckCircle,
   ArrowRight,
   MessageCircle,
+  CreditCard,
+  ShieldCheck,
 } from 'lucide-react';
 
 const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '525525350012';
@@ -38,8 +40,15 @@ export function ModalidadesSection() {
             Clases Personalizadas &amp; 2 Grupos Oficiales
           </h2>
           <p className="text-sm text-[#C4CBD4] leading-relaxed">
-            Elige entre atención individual 1 a 1 o nuestros 2 grupos de entrenamiento (martes a jueves), cada uno con plan de 2 o 4 días por semana y acceso a Chessgora.com.
+            Elige entre atención individual 1 a 1 o nuestros 2 grupos de entrenamiento (martes a jueves), cada uno con plan de 2 días (a elegir entre mar–jue) o 4 días (3 clases mar–jue + 1 sesión semanal de práctica y análisis) con acceso a Chessgora.com.
           </p>
+          <div className="inline-flex flex-wrap items-center justify-center gap-3 text-[11px] text-[#C5A46D] font-semibold pt-1">
+            <span className="inline-flex items-center gap-1"><ShieldCheck className="w-3.5 h-3.5" /> Cupos limitados por grupo</span>
+            <span>•</span>
+            <span>Sin plazos forzosos</span>
+            <span>•</span>
+            <span>Acceso inmediato a Chessgora.com</span>
+          </div>
         </div>
 
         {/* Grid de 3 Modalidades */}
@@ -206,7 +215,10 @@ export function ModalidadesSection() {
                 </strong>
                 <ul className="space-y-1.5 text-[#C4CBD4]">
                   <li className="flex items-center gap-2">
-                    <CheckCircle className="w-3.5 h-3.5 text-[#C5A46D] shrink-0" /> Clases en vivo de 6:00 p. m. a 7:00 p. m.
+                    <CheckCircle className="w-3.5 h-3.5 text-[#C5A46D] shrink-0" />
+                    {amateurPlan === '2d'
+                      ? '2 clases en vivo a elegir (mar–jue), 6:00 a 7:00 p. m.'
+                      : '3 clases en vivo (mar–jue) + 1 sesión de práctica y análisis.'}
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle className="w-3.5 h-3.5 text-[#C5A46D] shrink-0" /> Táctica, aperturas y estrategia sólida.
@@ -236,6 +248,16 @@ export function ModalidadesSection() {
                   INSCRIBIRME ({amateurPlan === '2d' ? '2 DÍAS • $399/MES' : '4 DÍAS • $799/MES'})
                 </span>
               </a>
+              <form action="/api/checkout/subscription" method="POST">
+                <input type="hidden" name="planId" value={`grupo-amateur-${amateurPlan}`} />
+                <button
+                  type="submit"
+                  className="btn-navy-outline w-full text-center text-[11px] uppercase font-bold py-2.5 flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <CreditCard className="w-3.5 h-3.5 text-[#C5A46D]" />
+                  <span>Pagar con tarjeta en línea</span>
+                </button>
+              </form>
               <Link
                 href="/programas#grupo-amateur"
                 className="text-center text-xs text-[#C4CBD4] hover:text-[#C5A46D] block font-semibold pt-1"
@@ -318,7 +340,10 @@ export function ModalidadesSection() {
                 </strong>
                 <ul className="space-y-1.5 text-[#C4CBD4]">
                   <li className="flex items-center gap-2">
-                    <CheckCircle className="w-3.5 h-3.5 text-[#C5A46D] shrink-0" /> Clases en vivo de 7:30 p. m. a 8:30 p. m.
+                    <CheckCircle className="w-3.5 h-3.5 text-[#C5A46D] shrink-0" />
+                    {proPlan === '2d'
+                      ? '2 clases en vivo a elegir (mar–jue), 7:30 a 8:30 p. m.'
+                      : '3 clases en vivo (mar–jue) + 1 sesión de práctica y análisis.'}
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle className="w-3.5 h-3.5 text-[#C5A46D] shrink-0" /> Cálculo avanzado y preparación de torneo.
@@ -348,6 +373,16 @@ export function ModalidadesSection() {
                   INSCRIBIRME ({proPlan === '2d' ? '2 DÍAS • $399/MES' : '4 DÍAS • $799/MES'})
                 </span>
               </a>
+              <form action="/api/checkout/subscription" method="POST">
+                <input type="hidden" name="planId" value={`grupo-pro-${proPlan}`} />
+                <button
+                  type="submit"
+                  className="btn-navy-outline w-full text-center text-[11px] uppercase font-bold py-2.5 flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <CreditCard className="w-3.5 h-3.5 text-[#C5A46D]" />
+                  <span>Pagar con tarjeta en línea</span>
+                </button>
+              </form>
               <Link
                 href="/programas#grupo-pro"
                 className="text-center text-xs text-[#C4CBD4] hover:text-[#C5A46D] block font-semibold pt-1"

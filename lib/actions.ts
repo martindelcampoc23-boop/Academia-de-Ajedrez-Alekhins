@@ -2,7 +2,12 @@
 
 import { prisma } from '@/lib/db';
 import { revalidatePath } from 'next/cache';
-import { sendOrderConfirmationEmail, sendContactConfirmationEmail, notifyAdmin } from '@/lib/email';
+import {
+  sendOrderConfirmationEmail,
+  sendContactConfirmationEmail,
+  sendEvaluationReportEmail,
+  notifyAdmin,
+} from '@/lib/email';
 
 // 1. Coupon Validation
 export async function validateCouponAction(code: string, subtotal: number) {
@@ -276,10 +281,16 @@ export async function submitLeadAction(formData: {
       });
     }
 
-    // Enviar confirmación por correo al interesado y aviso al administrador
-    sendContactConfirmationEmail(formData.email, formData.name).catch((err) =>
-      console.error('⚠️ Error enviando correo de contacto:', err)
-    );
+    // Enviar confirmación por correo al interesado (o informe completo si es evaluación) y aviso al administrador
+    if (formData.entityType === 'EVALUACION' && formData.notes) {
+      sendEvaluationReportEmail(formData.email, formData.name, formData.notes.replace('Evaluación de nivel.', '')).catch(
+        (err) => console.error('⚠️ Error enviando informe de evaluación:', err)
+      );
+    } else {
+      sendContactConfirmationEmail(formData.email, formData.name).catch((err) =>
+        console.error('⚠️ Error enviando correo de contacto:', err)
+      );
+    }
 
     notifyAdmin({
       badge: `NUEVO LEAD (${formData.entityType || 'CONTACTO'})`,
