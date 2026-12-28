@@ -68,9 +68,16 @@ export async function POST(req: NextRequest) {
   }
 
   // Carpetas permitidas (whitelist)
-  const ALLOWED_FOLDERS = ['tareas', 'partidas', 'avatars', 'misc'];
+  const ALLOWED_FOLDERS = ['tareas', 'partidas', 'avatars', 'misc', 'productos'];
   if (!ALLOWED_FOLDERS.includes(folder)) {
     return NextResponse.json({ error: 'Carpeta de destino inválida.' }, { status: 400 });
+  }
+
+  if (folder === 'productos') {
+    const role = (token as any).role as string | undefined;
+    if (!role || !['ADMIN', 'SUPERADMIN', 'OPERACIONES'].includes(role)) {
+      return NextResponse.json({ error: 'No tienes permisos para subir imágenes de productos.' }, { status: 403 });
+    }
   }
 
   // 4. Generar ruta única en Storage

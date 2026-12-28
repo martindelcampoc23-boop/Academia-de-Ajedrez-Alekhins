@@ -1,211 +1,345 @@
 import React from 'react';
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
 import { prisma } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
 import {
   ShoppingBag,
   Users,
-  BookOpen,
   DollarSign,
   Package,
   AlertTriangle,
   ArrowRight,
-  ShieldCheck,
   Crown,
-  Laptop,
-  CheckCircle2,
   TrendingUp,
-  Award
+  GraduationCap,
+  EyeOff,
+  History,
+  Plus,
 } from 'lucide-react';
 
 export const metadata = {
-  title: 'Panel de Administración & CRM | Academia Alekhins',
+  title: 'Panel de Administración | Academia Alekhins',
 };
 
 export const revalidate = 0;
+export const dynamic = 'force-dynamic';
+
+const money = (n: number) =>
+  `$${Number(n || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export default async function AdminDashboardPage() {
   const user = await getCurrentUser();
-  if (!user || !['SUPERADMIN', 'ADMIN', 'OPERACIONES'].includes(user.role)) {
-    redirect('/login?callbackUrl=/admin');
-  }
+
+  const now = new Date();
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const prevMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
 
   let ordersCount = 0;
-  let totalRevenue = 0;
-  let leadsCount = 0;
-  let productsCount = 0;
+  let revenueTotal = 0;
+  let revenueMonth = 0;
+  let revenuePrevMonth = 0;
+  let leadsNew = 0;
+  let productsTotal = 0;
+  let productsHidden = 0;
   let studentsCount = 0;
-  let lowStockVariants: any[] = [];
+  let academyMonth = 0;
+  let academyPrev = 0;
+  let activeMemberships = 0;
+  let lowStock: any[] = [];
+  let recentOrders: any[] = [];
+  let recentAudit: any[] = [];
+  let dbError = false;
+
+  const validOrders = { status: { notIn: ['CANCELLED', 'REFUNDED'] } };
 
   try {
-    const [oCount, ordersSum, lCount, pCount, sCount, lowStock] = await Promise.all([
+    const [
+      oCount,
+      revAll,
+      revMonth,
+      revPrev,
+      lCount,
+      pCount,
+      pHidden,
+      sCount,
+      manualMonth,
+      manualPrev,
+      subsMonth,
+      subsPrev,
+      activeSubs,
+      lowStockVariants,
+      lastOrders,
+      lastAudit,
+    ] = await Promise.all([
       prisma.order.count(),
-      prisma.order.aggregate({ _sum: { totalAmount: true } }),
+      prisma.order.aggregate({ where: validOrders, _sum: { totalAmount: true } }),
+      prisma.order.aggregate({ where: { ...validOrders, createdAt: { gte: monthStart } }, _sum: { totalAmount: true } }),
+      prisma.order.aggregate({
+        where: { ...validOrders, createdAt: { gte: prevMonthStart, lt: monthStart } },
+        _sum: { totalAmount: true },
+      }),
       prisma.lead.count({ where: { status: 'NEW' } }),
       prisma.product.count(),
+      prisma.product.count({ where: { isPublished: false } }),
       prisma.student.count(),
+      prisma.financeEntry.aggregate({
+        where: { type: 'INCOME', date: { gte: monthStart } },
+        _sum: { amount: true },
+      }),
+      prisma.financeEntry.aggregate({
+        where: { type: 'INCOME', date: { gte: prevMonthStart, lt: monthStart } },
+        _sum: { amount: true },
+      }),
+      prisma.subscription.findMany({ where: { createdAt: { gte: monthStart } }, include: { plan: true } }),
+      prisma.subscription.findMany({
+        where: { createdAt: { gte: prevMonthStart, lt: monthStart } },
+        include: { plan: true },
+      }),
+      prisma.subscription.count({ where: { status: { in: ['ACTIVE', 'active', 'TRIALING', 'trialing'] } } }),
       prisma.productVariant.findMany({
         where: { stock: { lte: 5 } },
         include: { product: true },
-        take: 5,
+        orderBy: { stock: 'asc' },
+        take: 6,
       }),
+      prisma.order.findMany({ orderBy: { createdAt: 'desc' }, take: 5, include: { user: { select: { name: true } } } }),
+      prisma.auditLog.findMany({ orderBy: { timestamp: 'desc' }, take: 6 }),
     ]);
+
     ordersCount = oCount;
-    totalRevenue = ordersSum._sum.totalAmount || 0;
-    leadsCount = lCount;
-    productsCount = pCount;
+    revenueTotal = revAll._sum.totalAmount || 0;
+    revenueMonth = revMonth._sum.totalAmount || 0;
+    revenuePrevMonth = revPrev._sum.totalAmount || 0;
+    leadsNew = lCount;
+    productsTotal = pCount;
+    productsHidden = pHidden;
     studentsCount = sCount;
-    lowStockVariants = lowStock;
+    academyMonth = (manualMonth._sum.amount || 0) + subsMonth.reduce((a, s) => a + s.plan.price, 0);
+    academyPrev = (manualPrev._sum.amount || 0) + subsPrev.reduce((a, s) => a + s.plan.price, 0);
+    activeMemberships = activeSubs;
+    lowStock = lowStockVariants;
+    recentOrders = lastOrders;
+    recentAudit = lastAudit;
   } catch (error) {
+    dbError = true;
     console.warn('⚠️ [AdminDashboardPage] Database query fallback:', error);
   }
 
-  const avgTicket = ordersCount > 0 ? totalRevenue / ordersCount : 0;
+  const delta = (cur: number, prev: number) => (prev > 0 ? Math.round(((cur - prev) / prev) * 100) : null);
+  const storeDelta = delta(revenueMonth, revenuePrevMonth);
+  const academyDelta = delta(academyMonth, academyPrev);
+
+  const DeltaBadge = ({ value }: { value: number | null }) =>
+    value === null ? (
+      <span className="text-[11px] text-[#9CA3AF]">Sin mes anterior para comparar</span>
+    ) : (
+      <span className={`text-[11px] font-semibold ${value >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+        {value >= 0 ? '▲' : '▼'} {Math.abs(value)}% vs mes anterior
+      </span>
+    );
+
+  const quickActions = [
+    { href: '/admin/productos', label: 'Nuevo producto', icon: Plus },
+    { href: '/admin/ingresos', label: 'Registrar ingreso', icon: GraduationCap },
+    { href: '/admin/pedidos', label: 'Ver pedidos', icon: ShoppingBag },
+    { href: '/admin/leads', label: 'Atender leads', icon: Users },
+  ];
 
   return (
-    <div className="min-h-screen bg-[#0F1D30] text-[#FAF8F2] py-12 selection:bg-[#C5A46D] selection:text-[#0F1D30]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        
-        {/* Header Admin */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between border-b border-[#233F65] pb-6 gap-4">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#172B46] border border-[#C5A46D]/40 text-[#C5A46D] text-[11px] font-bold uppercase tracking-widest mb-2">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Control Central • Academia Alekhins</span>
-            </div>
-            <h1 className="font-serif-editorial text-2xl sm:text-3xl font-bold text-white">
-              Panel Administrativo &amp; CRM Comercial
-            </h1>
-            <p className="text-xs text-[#9CA3AF]">
-              ajedrezprofesional.com • Gestión de alumnos, prospectos, catálogo y ventas
-            </p>
-          </div>
+    <div className="space-y-8">
+      {/* Encabezado */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[#233F65] pb-5">
+        <div>
+          <span className="text-[11px] uppercase tracking-widest font-bold text-[#C5A46D] block">
+            Control central • Academia Alekhins
+          </span>
+          <h1 className="font-serif-editorial text-2xl sm:text-3xl font-bold text-white">
+            Hola, {user?.name?.split(' ')[0] || 'Administrador'}
+          </h1>
+          <p className="text-xs text-[#9CA3AF]">
+            {now.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {quickActions.map((a) => {
+            const Icon = a.icon;
+            return (
+              <Link
+                key={a.href + a.label}
+                href={a.href}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#172B46] border border-[#233F65] hover:border-[#C5A46D] text-xs font-bold text-white transition"
+              >
+                <Icon className="w-3.5 h-3.5 text-[#C5A46D]" /> {a.label}
+              </Link>
+            );
+          })}
+        </div>
+      </div>
 
-          <div className="flex flex-wrap gap-2 text-xs">
-            <Link
-              href="/admin/leads"
-              className="bg-[#C5A46D] hover:bg-[#D4B785] text-[#0F1D30] font-extrabold py-2 px-3 rounded-lg flex items-center gap-1.5 shadow"
-            >
-              <Users className="w-4 h-4" />
-              <span>CRM Leads ({leadsCount} nuevos)</span>
-            </Link>
-            <Link
-              href="/admin/alumnos"
-              className="bg-[#172B46] hover:bg-[#233F65] text-[#C5A46D] border border-[#C5A46D]/40 font-bold py-2 px-3 rounded-lg flex items-center gap-1.5"
-            >
-              <Crown className="w-4 h-4" />
-              <span>Alumnos ({studentsCount})</span>
-            </Link>
-            <Link
-              href="/admin/productos"
-              className="bg-[#172B46] hover:bg-[#233F65] text-white border border-[#233F65] font-bold py-2 px-3 rounded-lg flex items-center gap-1.5"
-            >
-              <Package className="w-4 h-4" />
-              <span>Productos ({productsCount})</span>
-            </Link>
-            <Link
-              href="/admin/pedidos"
-              className="bg-[#172B46] hover:bg-[#233F65] text-white border border-[#233F65] font-bold py-2 px-3 rounded-lg flex items-center gap-1.5"
-            >
-              <ShoppingBag className="w-4 h-4" />
-              <span>Pedidos ({ordersCount})</span>
-            </Link>
-            <Link
-              href="/admin/finanzas"
-              className="bg-[#172B46] hover:bg-[#233F65] text-white border border-[#233F65] font-bold py-2 px-3 rounded-lg flex items-center gap-1.5"
-            >
-              <DollarSign className="w-4 h-4" />
-              <span>Finanzas</span>
-            </Link>
+      {dbError && (
+        <div className="p-3 rounded-xl bg-amber-950/40 border border-amber-700/50 text-xs text-amber-200">
+          No se pudo consultar la base de datos. Algunos indicadores pueden aparecer en cero.
+        </div>
+      )}
+
+      {/* KPIs */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div className="p-5 rounded-2xl bg-[#172B46] border border-[#233F65] space-y-1.5">
+          <div className="flex justify-between items-center text-[#9CA3AF]">
+            <span className="text-[11px] font-semibold uppercase tracking-wider">Ventas de tienda (mes)</span>
+            <DollarSign className="w-4 h-4 text-emerald-400" />
           </div>
+          <p className="font-serif-editorial text-2xl font-bold text-white">{money(revenueMonth)}</p>
+          <DeltaBadge value={storeDelta} />
+          <p className="text-[11px] text-[#9CA3AF]">Acumulado histórico: {money(revenueTotal)}</p>
         </div>
 
-        {/* Tarjetas KPI Principales */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div className="p-6 rounded-2xl bg-[#172B46] border border-[#233F65] space-y-2 shadow">
-            <div className="flex justify-between items-center text-[#9CA3AF]">
-              <span className="text-xs font-semibold uppercase tracking-wider">Ventas Totales</span>
-              <DollarSign className="w-5 h-5 text-emerald-400" />
-            </div>
-            <span className="font-serif-editorial text-2xl sm:text-3xl font-bold text-white block">
-              ${totalRevenue.toFixed(2)} MXN
-            </span>
-            <p className="text-[11px] text-emerald-400 font-medium">Ingresos consolidados</p>
+        <div className="p-5 rounded-2xl bg-[#172B46] border border-[#233F65] space-y-1.5">
+          <div className="flex justify-between items-center text-[#9CA3AF]">
+            <span className="text-[11px] font-semibold uppercase tracking-wider">Ingresos Academia (mes)</span>
+            <TrendingUp className="w-4 h-4 text-[#C5A46D]" />
           </div>
-
-          <div className="p-6 rounded-2xl bg-[#172B46] border border-[#233F65] space-y-2 shadow">
-            <div className="flex justify-between items-center text-[#9CA3AF]">
-              <span className="text-xs font-semibold uppercase tracking-wider">Pedidos Procesados</span>
-              <ShoppingBag className="w-5 h-5 text-[#C5A46D]" />
-            </div>
-            <span className="font-serif-editorial text-2xl sm:text-3xl font-bold text-white block">
-              {ordersCount}
-            </span>
-            <p className="text-[11px] text-[#9CA3AF]">
-              Ticket promedio: ${avgTicket.toFixed(0)} MXN
-            </p>
-          </div>
-
-          <div className="p-6 rounded-2xl bg-[#172B46] border border-[#233F65] space-y-2 shadow">
-            <div className="flex justify-between items-center text-[#9CA3AF]">
-              <span className="text-xs font-semibold uppercase tracking-wider">Prospectos (Leads)</span>
-              <Users className="w-5 h-5 text-blue-400" />
-            </div>
-            <span className="font-serif-editorial text-2xl sm:text-3xl font-bold text-white block">
-              {leadsCount}
-            </span>
-            <p className="text-[11px] text-blue-400 font-medium">Nuevas solicitudes por atender</p>
-          </div>
-
-          <div className="p-6 rounded-2xl bg-[#172B46] border border-[#233F65] space-y-2 shadow">
-            <div className="flex justify-between items-center text-[#9CA3AF]">
-              <span className="text-xs font-semibold uppercase tracking-wider">Alumnos Matriculados</span>
-              <Crown className="w-5 h-5 text-[#C5A46D]" />
-            </div>
-            <span className="font-serif-editorial text-2xl sm:text-3xl font-bold text-white block">
-              {studentsCount}
-            </span>
-            <p className="text-[11px] text-[#C5A46D] font-medium">Inscritos en programas activos</p>
-          </div>
+          <p className="font-serif-editorial text-2xl font-bold text-white">{money(academyMonth)}</p>
+          <DeltaBadge value={academyDelta} />
+          <Link href="/admin/ingresos" className="text-[11px] text-[#C5A46D] font-bold hover:underline inline-flex items-center gap-1">
+            Modificar ingresos <ArrowRight className="w-3 h-3" />
+          </Link>
         </div>
 
-        {/* Alertas de Stock Bajo */}
-        <div className="p-6 rounded-2xl bg-[#172B46] border border-[#233F65] space-y-4 shadow">
+        <div className="p-5 rounded-2xl bg-[#172B46] border border-[#233F65] space-y-1.5">
+          <div className="flex justify-between items-center text-[#9CA3AF]">
+            <span className="text-[11px] font-semibold uppercase tracking-wider">Catálogo</span>
+            <Package className="w-4 h-4 text-blue-400" />
+          </div>
+          <p className="font-serif-editorial text-2xl font-bold text-white">{productsTotal} productos</p>
+          <p className="text-[11px] text-[#9CA3AF] flex items-center gap-1">
+            <EyeOff className="w-3 h-3" /> {productsHidden} ocultos • {ordersCount} pedidos en total
+          </p>
+          <Link href="/admin/productos" className="text-[11px] text-[#C5A46D] font-bold hover:underline inline-flex items-center gap-1">
+            Administrar productos <ArrowRight className="w-3 h-3" />
+          </Link>
+        </div>
+
+        <div className="p-5 rounded-2xl bg-[#172B46] border border-[#233F65] space-y-1.5">
+          <div className="flex justify-between items-center text-[#9CA3AF]">
+            <span className="text-[11px] font-semibold uppercase tracking-wider">Alumnos y prospectos</span>
+            <Crown className="w-4 h-4 text-[#C5A46D]" />
+          </div>
+          <p className="font-serif-editorial text-2xl font-bold text-white">{studentsCount} alumnos</p>
+          <p className="text-[11px] text-[#9CA3AF]">
+            {activeMemberships} membresías activas • {leadsNew} leads nuevos
+          </p>
+          <Link href="/admin/leads" className="text-[11px] text-[#C5A46D] font-bold hover:underline inline-flex items-center gap-1">
+            Ir al CRM <ArrowRight className="w-3 h-3" />
+          </Link>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        {/* Stock bajo */}
+        <div className="p-5 rounded-2xl bg-[#172B46] border border-[#233F65] space-y-3">
           <div className="flex items-center justify-between border-b border-[#233F65] pb-3">
-            <h3 className="font-serif-editorial text-base font-bold text-white flex items-center gap-2">
-              <AlertTriangle className="w-5 h-5 text-amber-400" />
-              <span>Alertas de Inventario Bajo</span>
-            </h3>
-            <span className="text-xs text-amber-400 font-semibold">
-              {lowStockVariants.length} variantes con stock menor a 5
-            </span>
+            <h2 className="font-serif-editorial text-base font-bold text-white flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-amber-400" /> Inventario bajo
+            </h2>
+            <Link href="/admin/productos" className="text-[11px] text-[#C5A46D] font-bold hover:underline">
+              Reabastecer
+            </Link>
           </div>
-
-          {lowStockVariants.length > 0 ? (
-            <div className="space-y-2 text-xs">
-              {lowStockVariants.map((v) => (
+          {lowStock.length > 0 ? (
+            <div className="space-y-2">
+              {lowStock.map((v) => (
                 <div
                   key={v.id}
-                  className="p-3 bg-[#0F1D30] rounded-xl border border-[#233F65] flex items-center justify-between"
+                  className="p-3 bg-[#0F1D30] rounded-xl border border-[#233F65] flex items-center justify-between gap-3 text-xs"
                 >
-                  <div>
-                    <strong className="text-white block">{v.product.name}</strong>
+                  <div className="min-w-0">
+                    <strong className="text-white block truncate">{v.product.name}</strong>
                     <span className="text-[#9CA3AF] text-[11px]">
-                      Variante: {v.name} • SKU: {v.sku}
+                      {v.name} • SKU {v.sku}
                     </span>
                   </div>
-                  <span className="px-2.5 py-1 bg-amber-950/80 text-amber-300 border border-amber-800 rounded font-bold">
-                    Quedan: {v.stock} unidades
+                  <span
+                    className={`px-2.5 py-1 rounded font-bold shrink-0 border ${
+                      v.stock <= 0
+                        ? 'bg-red-950/70 text-red-300 border-red-800'
+                        : 'bg-amber-950/70 text-amber-300 border-amber-800'
+                    }`}
+                  >
+                    {v.stock <= 0 ? 'Agotado' : `${v.stock} uds.`}
                   </span>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-xs text-[#9CA3AF]">Todo el inventario de la tienda cuenta con stock saludable.</p>
+            <p className="text-xs text-[#9CA3AF]">Todo el inventario cuenta con stock saludable.</p>
           )}
         </div>
 
+        {/* Últimos pedidos */}
+        <div className="p-5 rounded-2xl bg-[#172B46] border border-[#233F65] space-y-3">
+          <div className="flex items-center justify-between border-b border-[#233F65] pb-3">
+            <h2 className="font-serif-editorial text-base font-bold text-white flex items-center gap-2">
+              <ShoppingBag className="w-4 h-4 text-[#C5A46D]" /> Últimos pedidos
+            </h2>
+            <Link href="/admin/pedidos" className="text-[11px] text-[#C5A46D] font-bold hover:underline">
+              Ver todos
+            </Link>
+          </div>
+          {recentOrders.length > 0 ? (
+            <div className="space-y-2">
+              {recentOrders.map((o) => (
+                <div
+                  key={o.id}
+                  className="p-3 bg-[#0F1D30] rounded-xl border border-[#233F65] flex items-center justify-between gap-3 text-xs"
+                >
+                  <div className="min-w-0">
+                    <strong className="text-white block truncate">
+                      {o.orderNumber} • {o.user?.name || o.guestEmail || 'Cliente'}
+                    </strong>
+                    <span className="text-[#9CA3AF] text-[11px]">
+                      {new Date(o.createdAt).toLocaleDateString('es-MX')} • {o.status}
+                    </span>
+                  </div>
+                  <span className="font-bold text-[#C5A46D] shrink-0">{money(o.totalAmount)}</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-xs text-[#9CA3AF]">Aún no hay pedidos registrados.</p>
+          )}
+        </div>
+      </div>
+
+      {/* Actividad reciente */}
+      <div className="p-5 rounded-2xl bg-[#172B46] border border-[#233F65] space-y-3">
+        <div className="flex items-center justify-between border-b border-[#233F65] pb-3">
+          <h2 className="font-serif-editorial text-base font-bold text-white flex items-center gap-2">
+            <History className="w-4 h-4 text-[#C5A46D]" /> Actividad administrativa reciente
+          </h2>
+          <Link href="/admin/actividad" className="text-[11px] text-[#C5A46D] font-bold hover:underline">
+            Ver bitácora completa
+          </Link>
+        </div>
+        {recentAudit.length > 0 ? (
+          <ul className="space-y-2 text-xs">
+            {recentAudit.map((a) => (
+              <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-[#0F1D30] border border-[#233F65]">
+                <span className="text-white">
+                  <strong className="text-[#C5A46D]">{a.action}</strong> • {a.entity}
+                  {a.details ? <span className="text-[#9CA3AF]"> — {String(a.details).slice(0, 80)}</span> : null}
+                </span>
+                <span className="text-[11px] text-[#9CA3AF]">
+                  {a.userEmail || 'sistema'} • {new Date(a.timestamp).toLocaleString('es-MX')}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-xs text-[#9CA3AF]">
+            Aquí aparecerán los cambios hechos en productos e ingresos (quién, cuándo y qué).
+          </p>
+        )}
       </div>
     </div>
   );

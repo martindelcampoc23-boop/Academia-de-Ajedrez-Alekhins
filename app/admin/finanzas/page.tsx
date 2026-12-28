@@ -416,6 +416,13 @@ export default function AdminFinanzasPage() {
           </button>
 
           <Link
+            href="/admin/ingresos"
+            className="px-3.5 py-2.5 rounded-lg bg-[#D8B155] hover:bg-[#e3c06c] text-[#0F1D30] text-xs font-bold transition"
+          >
+            Gestionar ingresos de la Academia
+          </Link>
+
+          <Link
             href="/admin"
             className="px-3.5 py-2.5 rounded-lg bg-[#1B4D3E] hover:bg-[#236653] text-[#D8B155] border border-[#D8B155]/30 text-xs font-bold transition"
           >
