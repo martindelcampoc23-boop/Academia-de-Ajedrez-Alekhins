@@ -58,7 +58,7 @@ export function SuccessProofSection() {
     {
       num: '02',
       title: 'Elige Clases 1 a 1 o Grupos Amateur / Pro',
-      desc: 'Entrenamiento personalizado 1 a 1 o nuestros grupos Amateur (-1800 Elo) y Pro (+1800 Elo), martes a jueves de 6:00 a 7:00 p. m. en planes de 2 o 4 días.',
+      desc: 'Entrenamiento personalizado 1 a 1 o nuestros grupos Amateur (-1800 Elo, 6:00 a 7:00 p. m.) y Pro (+1800 Elo, 7:30 a 8:30 p. m.) de martes a jueves en planes de 2 o 4 días.',
       cta: 'Ver Programas',
       href: '/programas',
       icon: Users,

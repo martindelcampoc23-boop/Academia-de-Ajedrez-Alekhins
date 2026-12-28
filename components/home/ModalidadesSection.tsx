@@ -38,7 +38,7 @@ export function ModalidadesSection() {
             Clases Personalizadas &amp; 2 Grupos Oficiales
           </h2>
           <p className="text-sm text-[#C4CBD4] leading-relaxed">
-            Elige entre atención individual 1 a 1 o nuestros 2 grupos de entrenamiento (martes a jueves de 6:00 p. m. a 7:00 p. m.), cada uno con plan de 2 o 4 días por semana y acceso a Chessgora.com.
+            Elige entre atención individual 1 a 1 o nuestros 2 grupos de entrenamiento (martes a jueves), cada uno con plan de 2 o 4 días por semana y acceso a Chessgora.com.
           </p>
         </div>
 
@@ -277,7 +277,7 @@ export function ModalidadesSection() {
                     <Calendar className="w-3.5 h-3.5 text-[#C5A46D]" /> Martes a jueves
                   </span>
                   <span className="flex items-center gap-1">
-                    <Clock className="w-3.5 h-3.5 text-[#C5A46D]" /> 6:00 a 7:00 p. m.
+                    <Clock className="w-3.5 h-3.5 text-[#C5A46D]" /> 7:30 a 8:30 p. m.
                   </span>
                 </div>
 
@@ -318,7 +318,7 @@ export function ModalidadesSection() {
                 </strong>
                 <ul className="space-y-1.5 text-[#C4CBD4]">
                   <li className="flex items-center gap-2">
-                    <CheckCircle className="w-3.5 h-3.5 text-[#C5A46D] shrink-0" /> Clases en vivo de 6:00 p. m. a 7:00 p. m.
+                    <CheckCircle className="w-3.5 h-3.5 text-[#C5A46D] shrink-0" /> Clases en vivo de 7:30 p. m. a 8:30 p. m.
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle className="w-3.5 h-3.5 text-[#C5A46D] shrink-0" /> Cálculo avanzado y preparación de torneo.

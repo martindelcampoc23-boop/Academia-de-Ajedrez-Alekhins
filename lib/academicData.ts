@@ -120,7 +120,7 @@ export const ACADEMIC_PROGRAMS: AcademicProgram[] = [
     duration: 'Mensual renovable',
     sessionCount: 'Plan 2 días o Plan 4 días por semana',
     modality: 'Online en vivo (Chessgora.com)',
-    schedule: 'Martes a jueves • 6:00 p. m. a 7:00 p. m.',
+    schedule: 'Martes a jueves • 7:30 p. m. a 8:30 p. m.',
     instructor: 'MI Roberto Martín del Campo Cárdenas y cuerpo técnico FIDE',
     priceMxn: 399,
     priceUsd: 24,
@@ -145,7 +145,7 @@ export const ACADEMIC_PROGRAMS: AcademicProgram[] = [
       'Análisis crítico de partidas de torneo y clásicos comentados.'
     ],
     includes: [
-      'Clases grupales en vivo de 6:00 p. m. a 7:00 p. m. (martes a jueves).',
+      'Clases grupales en vivo de 7:30 p. m. a 8:30 p. m. (martes a jueves).',
       'Elección entre plan de 2 días ($399 MXN/mes) o 4 días ($799 MXN/mes).',
       'Bases PGN y ejercicios de alto nivel.',
       'Acceso completo a la plataforma Chessgora.com.',

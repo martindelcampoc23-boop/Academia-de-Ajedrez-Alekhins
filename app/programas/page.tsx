@@ -190,7 +190,7 @@ export default function ProgramasAcademicosPage() {
                     {program.plans && program.plans.length > 0 ? (
                       <div className="border-y border-[#233F65] py-4 space-y-3">
                         <span className="text-[11px] uppercase font-bold tracking-wider text-[#C5A46D] block">
-                          Planes disponibles (Martes a jueves • 6:00 p. m. a 7:00 p. m.):
+                          Planes disponibles ({program.schedule}):
                         </span>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           {program.plans.map((pl) => (

@@ -60,13 +60,13 @@ const STATIC_PLANS: Record<string, any> = {
     price: 399,
     level: 'Jugadores con rating aprox. mayor a 1800 Elo',
     ageGroup: 'Juvenil y Adultos competitivos',
-    modality: 'Martes a jueves, 6:00 p. m. a 7:00 p. m.',
+    modality: 'Martes a jueves, 7:30 p. m. a 8:30 p. m.',
     duration: 'Plan 2 días/semana ($399 MXN/mes) o Plan 4 días/semana ($799 MXN/mes)',
     classCount: 16,
     description:
       'Grupo recomendado para jugadores con rating superior a 1800 Elo enfocado en cálculo profundo, estrategia avanzada, laboratorio de aperturas y técnica de finales magistrales.',
     syllabus:
-      'Clases grupales en vivo de 6:00 p. m. a 7:00 p. m. Cálculo profundo y jugadas candidatas. Estructuras avanzadas y profilaxis. Repertorio competitivo. Finales teóricos y prácticos. Acceso a la plataforma Chessgora.com.',
+      'Clases grupales en vivo de 7:30 p. m. a 8:30 p. m. Cálculo profundo y jugadas candidatas. Estructuras avanzadas y profilaxis. Repertorio competitivo. Finales teóricos y prácticos. Acceso a la plataforma Chessgora.com.',
     benefits: 'Elige entre 2 días ($399 MXN/mes) o 4 días ($799 MXN/mes).',
     includes: 'Clases en vivo + Plataforma Chessgora.com',
   },

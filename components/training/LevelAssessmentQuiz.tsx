@@ -632,7 +632,7 @@ function buildRecommendation(
       slug: 'grupo-pro',
       name: 'Grupo Pro (+1800 Elo)',
       reason:
-        'Recomendado para jugadores de más de 1800 Elo: cálculo profundo, estrategia avanzada y técnica de torneo, de martes a jueves de 6:00 p. m. a 7:00 p. m. (plan de 2 días $399 MXN/mes o 4 días $799 MXN/mes).',
+        'Recomendado para jugadores de más de 1800 Elo: cálculo profundo, estrategia avanzada y técnica de torneo, de martes a jueves de 7:30 p. m. a 8:30 p. m. (plan de 2 días $399 MXN/mes o 4 días $799 MXN/mes).',
     };
   }
 
