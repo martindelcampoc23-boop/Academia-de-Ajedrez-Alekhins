@@ -57,8 +57,8 @@ export function SuccessProofSection() {
     },
     {
       num: '02',
-      title: 'Elige Modalidad Grupal o 1 a 1',
-      desc: 'Iniciación infantil desde 6 años, Grupo Competitivo (<2000 Elo), Alto Rendimiento o sesiones privadas con el Maestro.',
+      title: 'Elige Clases 1 a 1 o Grupos Amateur / Pro',
+      desc: 'Entrenamiento personalizado 1 a 1 o nuestros grupos Amateur (-1800 Elo) y Pro (+1800 Elo), martes a jueves de 6:00 a 7:00 p. m. en planes de 2 o 4 días.',
       cta: 'Ver Programas',
       href: '/programas',
       icon: Users,

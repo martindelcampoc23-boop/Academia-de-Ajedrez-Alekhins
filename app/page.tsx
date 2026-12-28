@@ -430,7 +430,7 @@ export default async function HomePage() {
                 ¿A partir de qué edad se puede ingresar?
               </h4>
               <p className="text-[#C4CBD4] leading-relaxed">
-                Aceptamos alumnos desde los 6 años en nuestro Grupo de Ajedrez Inicial, así como jóvenes y adultos en todas las modalidades.
+                Aceptamos alumnos desde los 6 años en nuestro Grupo Amateur (-1800 Elo), así como jóvenes y adultos en el Grupo Pro (+1800 Elo) y Clases Personalizadas 1 a 1.
               </p>
             </div>
 

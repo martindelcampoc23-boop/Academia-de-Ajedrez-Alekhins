@@ -76,12 +76,9 @@ export default function ProgramasAcademicosPage() {
           </span>
           {[
             { id: 'TODOS', label: 'Todos los Programas' },
-            { id: 'INICIACION', label: 'Iniciación (Principiantes)' },
-            { id: 'DESARROLLO', label: 'Desarrollo' },
-            { id: 'INTERMEDIO', label: 'Intermedio' },
-            { id: 'ALTO_RENDIMIENTO', label: 'Alto Rendimiento' },
+            { id: 'AMATEUR', label: 'Grupo Amateur (-1800 Elo)' },
+            { id: 'PRO', label: 'Grupo Pro (+1800 Elo)' },
             { id: 'PERSONALIZADO', label: 'Personalizado 1 a 1' },
-            { id: 'INSTITUCIONAL', label: 'Escuelas & Clubes' },
           ].map((cat) => (
             <button
               key={cat.id}
@@ -127,7 +124,6 @@ export default function ProgramasAcademicosPage() {
               )}`;
 
               const isPersonalizado = program.category === 'PERSONALIZADO';
-              const isInstitucional = program.category === 'INSTITUCIONAL';
 
               return (
                 <div
@@ -191,32 +187,43 @@ export default function ProgramasAcademicosPage() {
                     </div>
 
                     {/* Precio / Inversión */}
-                    <div className="border-y border-[#233F65] py-4 flex items-baseline justify-between">
-                      <div>
-                        {isInstitucional ? (
-                          <div>
-                            <span className="text-2xl font-bold text-[#C5A46D]">
-                              Convenio a la Medida
-                            </span>
-                            <span className="text-xs text-[#9CA3AF] block">
-                              Cotización por matrícula estudiantil
-                            </span>
-                          </div>
-                        ) : (
-                          <div>
-                            <span className="text-3xl sm:text-4xl font-extrabold text-[#C5A46D]">
-                              {formatPrice(program.priceMxn)}
-                            </span>
-                            <span className="text-xs text-[#9CA3AF] block">
-                              / {program.billingPeriod}
-                            </span>
-                          </div>
-                        )}
+                    {program.plans && program.plans.length > 0 ? (
+                      <div className="border-y border-[#233F65] py-4 space-y-3">
+                        <span className="text-[11px] uppercase font-bold tracking-wider text-[#C5A46D] block">
+                          Planes disponibles (Martes a jueves • 6:00 p. m. a 7:00 p. m.):
+                        </span>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {program.plans.map((pl) => (
+                            <div
+                              key={pl.id}
+                              className="p-3.5 rounded-2xl bg-[#0F1D30] border border-[#C5A46D]/60 space-y-1"
+                            >
+                              <span className="text-[11px] font-bold uppercase text-[#C4CBD4] block">
+                                {pl.label}
+                              </span>
+                              <div className="text-2xl font-extrabold text-[#C5A46D]">
+                                {formatPrice(pl.priceMxn)}
+                                <span className="text-xs font-normal text-[#9CA3AF]"> / mes</span>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
                       </div>
-                      <span className="text-[11px] px-2.5 py-1 rounded bg-[#0F1D30] text-[#C4CBD4] border border-[#233F65]">
-                        {isPersonalizado ? '10 horas 1 a 1' : 'Sin plazos forzosos'}
-                      </span>
-                    </div>
+                    ) : (
+                      <div className="border-y border-[#233F65] py-4 flex items-baseline justify-between">
+                        <div>
+                          <span className="text-3xl sm:text-4xl font-extrabold text-[#C5A46D]">
+                            {formatPrice(program.priceMxn)}
+                          </span>
+                          <span className="text-xs text-[#9CA3AF] block">
+                            / {program.billingPeriod}
+                          </span>
+                        </div>
+                        <span className="text-[11px] px-2.5 py-1 rounded bg-[#0F1D30] text-[#C4CBD4] border border-[#233F65]">
+                          {isPersonalizado ? '10 horas 1 a 1' : 'Sin plazos forzosos'}
+                        </span>
+                      </div>
+                    )}
 
                     {/* Descripción */}
                     <p className="text-xs sm:text-sm text-[#E5DFD1] leading-relaxed">
@@ -263,15 +270,34 @@ export default function ProgramasAcademicosPage() {
 
                   {/* Acciones */}
                   <div className="pt-4 space-y-2">
-                    <a
-                      href={whatsappUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-dorado w-full text-center text-xs uppercase tracking-wider py-3.5 font-bold flex items-center justify-center gap-2 shadow"
-                    >
-                      <MessageCircle className="w-4 h-4" />
-                      {isInstitucional ? 'SOLICITAR COTIZACIÓN INSTITUCIONAL' : 'INSCRIBIRME AL PROGRAMA'}
-                    </a>
+                    {program.plans && program.plans.length > 0 ? (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        {program.plans.map((pl) => (
+                          <a
+                            key={pl.id}
+                            href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+                              `Hola, deseo inscribirme al ${program.name} (${pl.label} - $${pl.priceMxn} MXN/mes) en Academia Alekhins.`
+                            )}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn-dorado w-full text-center text-[11px] uppercase tracking-wider py-3 font-extrabold flex items-center justify-center gap-1.5 shadow"
+                          >
+                            <MessageCircle className="w-3.5 h-3.5" />
+                            <span>{pl.label} • ${pl.priceMxn}</span>
+                          </a>
+                        ))}
+                      </div>
+                    ) : (
+                      <a
+                        href={whatsappUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-dorado w-full text-center text-xs uppercase tracking-wider py-3.5 font-bold flex items-center justify-center gap-2 shadow"
+                      >
+                        <MessageCircle className="w-4 h-4" />
+                        INSCRIBIRME AL PROGRAMA
+                      </a>
+                    )}
 
                     <p className="text-[11px] text-[#9CA3AF] text-center">
                       Atención inmediata vía WhatsApp oficial • +52 55 2535 0012
@@ -318,7 +344,11 @@ export default function ProgramasAcademicosPage() {
                     <td className="py-4 px-4 text-[#C5A46D] font-medium">{p.modality}</td>
                     <td className="py-4 px-4 text-emerald-400 font-bold">✓ Incluido</td>
                     <td className="py-4 px-5 font-bold text-[#C5A46D]">
-                      {p.priceMxn > 0 ? formatPrice(p.priceMxn) : 'Cotización'}
+                      {p.plans && p.plans.length > 0
+                        ? `${formatPrice(p.plans[0].priceMxn)} (2d) / ${formatPrice(p.plans[1].priceMxn)} (4d)`
+                        : p.priceMxn > 0
+                        ? formatPrice(p.priceMxn)
+                        : 'Cotización'}
                     </td>
                   </tr>
                 ))}

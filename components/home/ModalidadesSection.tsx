@@ -1,30 +1,25 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import {
   Crown,
-  Users,
   Award,
+  Users,
   Clock,
   Calendar,
   CheckCircle,
-  ExternalLink,
-  Sparkles,
   ArrowRight,
   MessageCircle,
-  BookOpen
 } from 'lucide-react';
 
 const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '525525350012';
 
+type PlanChoice = '2d' | '4d';
+
 export function ModalidadesSection() {
-  const prices = {
-    personalizado10: '$5,000 MXN',
-    personalizadoIndiv: '$600 MXN',
-    competitivo: '$699 MXN',
-    inicial: '$500 MXN',
-  };
+  const [amateurPlan, setAmateurPlan] = useState<PlanChoice>('2d');
+  const [proPlan, setProPlan] = useState<PlanChoice>('2d');
 
   const getWhatsappUrl = (programa: string, precio: string) => {
     const text = `Hola Maestro Roberto Martín del Campo, deseo inscribirme al ${programa} en Academia Alekhins (${precio}).`;
@@ -34,31 +29,29 @@ export function ModalidadesSection() {
   return (
     <section id="modalidades" className="py-16 md:py-24 bg-[#172B46] border-b border-[#233F65] scroll-mt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-        
-        {/* Cabecera de la sección */}
+        {/* Cabecera */}
         <div className="text-center max-w-3xl mx-auto space-y-3">
           <span className="text-xs font-bold uppercase tracking-widest text-[#C5A46D] block">
             Modalidades de Formación
           </span>
           <h2 className="font-serif-editorial text-2xl sm:text-4xl font-bold text-white">
-            Programas Académicos Destacados
+            Clases Personalizadas &amp; 2 Grupos Oficiales
           </h2>
           <p className="text-sm text-[#C4CBD4] leading-relaxed">
-            Planes diseñados para cada etapa del ajedrecista: atención individual de maestría o grupos estructurados con acceso completo a la plataforma Chessgora.com.
+            Elige entre atención individual 1 a 1 o nuestros 2 grupos de entrenamiento (martes a jueves de 6:00 p. m. a 7:00 p. m.), cada uno con plan de 2 o 4 días por semana y acceso a Chessgora.com.
           </p>
         </div>
 
-        {/* Grid de las 3 Modalidades */}
+        {/* Grid de 3 Modalidades */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          
           {/* =========================================================
-              1. ENTRENAMIENTO PERSONALIZADO (DESTACADO)
+              1. ENTRENAMIENTO PERSONALIZADO 1 A 1
           ========================================================= */}
-          <div className="bg-[#0F1D30] rounded-3xl p-6 sm:p-8 border-2 border-[#C5A46D] flex flex-col justify-between space-y-6 shadow-2xl relative order-1 lg:order-1 hover:border-[#DFCBA0] transition-all duration-300">
+          <div className="bg-[#0F1D30] rounded-3xl p-6 sm:p-8 border-2 border-[#C5A46D] flex flex-col justify-between space-y-6 shadow-2xl relative hover:border-[#DFCBA0] transition-all duration-300">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#C5A46D] flex items-center gap-1.5">
-                  <Crown className="w-4 h-4" /> Servicio de Máxima Atención
+                  <Crown className="w-4 h-4" /> Clases 1 a 1
                 </span>
                 <span className="bg-[#C5A46D] text-[#0F1D30] text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow">
                   Recomendado
@@ -78,30 +71,25 @@ export function ModalidadesSection() {
                 Programa individual impartido directamente por el <strong>Maestro Internacional Roberto Martín del Campo Cárdenas</strong>. Preparación adaptada a tu estilo, nivel y metas competitivas.
               </p>
 
-              {/* Precios Destacados con Switch de Moneda */}
               <div className="border-t border-[#233F65] pt-4 space-y-2">
                 <div className="p-3 rounded-xl bg-[#172B46] border border-[#C5A46D]/60 space-y-0.5">
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] uppercase font-bold text-[#C5A46D]">
-                      Paquete de 10 sesiones (Recomendado)
+                      Paquete de 10 sesiones
                     </span>
                     <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#0F1D30] text-[#FAF8F2] border border-[#233F65]">
                       60 min c/u
                     </span>
                   </div>
                   <div className="flex items-baseline gap-2">
-                    <span className="text-2xl sm:text-3xl font-extrabold text-[#C5A46D]">
-                      {prices.personalizado10}
-                    </span>
-                    <span className="text-xs text-[#9CA3AF]">
-                      ($500 MXN / sesión)
-                    </span>
+                    <span className="text-2xl sm:text-3xl font-extrabold text-[#C5A46D]">$5,000 MXN</span>
+                    <span className="text-xs text-[#9CA3AF]">($500 MXN / sesión)</span>
                   </div>
                 </div>
 
                 <div className="px-3 py-2 rounded-xl bg-[#0F1D30] border border-[#233F65] flex items-center justify-between text-xs">
                   <span className="text-[#C4CBD4]">Sesión individual:</span>
-                  <strong className="text-white font-bold">{prices.personalizadoIndiv} / hora</strong>
+                  <strong className="text-white font-bold">$600 MXN / hora</strong>
                 </div>
               </div>
 
@@ -117,9 +105,6 @@ export function ModalidadesSection() {
                     <CheckCircle className="w-3.5 h-3.5 text-[#C5A46D] shrink-0" /> Plan de entrenamiento personalizado a largo plazo.
                   </li>
                   <li className="flex items-center gap-2">
-                    <CheckCircle className="w-3.5 h-3.5 text-[#C5A46D] shrink-0" /> Material didáctico y ejercicios específicos.
-                  </li>
-                  <li className="flex items-center gap-2">
                     <CheckCircle className="w-3.5 h-3.5 text-[#C5A46D] shrink-0" /> Análisis y corrección profunda de partidas.
                   </li>
                   <li className="flex items-center gap-2">
@@ -131,13 +116,13 @@ export function ModalidadesSection() {
 
             <div className="space-y-2 pt-2">
               <a
-                href={getWhatsappUrl('Entrenamiento Personalizado', prices.personalizado10)}
+                href={getWhatsappUrl('Entrenamiento Personalizado 1 a 1', '$5,000 MXN')}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-dorado w-full text-center text-xs uppercase font-extrabold py-3.5 block shadow-lg flex items-center justify-center gap-2"
+                className="btn-dorado w-full text-center text-xs uppercase font-extrabold py-3.5 flex items-center justify-center gap-2 shadow-lg"
               >
                 <MessageCircle className="w-4 h-4" />
-                <span>SOLICITAR ENTRENAMIENTO PERSONALIZADO</span>
+                <span>SOLICITAR CLASES 1 A 1</span>
               </a>
               <Link
                 href="/clases-personalizadas"
@@ -149,47 +134,69 @@ export function ModalidadesSection() {
           </div>
 
           {/* =========================================================
-              2. GRUPO DE ENTRENAMIENTO COMPETITIVO
+              2. GRUPO AMATEUR (< 1800 ELO)
           ========================================================= */}
-          <div className="bg-[#0F1D30] rounded-3xl p-6 sm:p-8 border border-[#233F65] flex flex-col justify-between space-y-6 shadow-xl hover:border-[#C5A46D] transition-all duration-300 order-2 lg:order-2">
+          <div className="bg-[#0F1D30] rounded-3xl p-6 sm:p-8 border border-[#233F65] flex flex-col justify-between space-y-6 shadow-xl hover:border-[#C5A46D] transition-all duration-300">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#C5A46D] flex items-center gap-1.5">
-                  <Award className="w-4 h-4" /> Menos de 2000 Elo
+                  <Users className="w-4 h-4" /> Menos de 1800 Elo
                 </span>
                 <span className="bg-[#172B46] text-[#C5A46D] border border-[#C5A46D]/60 text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full">
-                  4 Días / Semana
+                  Rating &lt; 1800
                 </span>
               </div>
 
               <div>
-                <h3 className="font-serif-editorial text-2xl font-bold text-white">
-                  ENTRENAMIENTO COMPETITIVO
-                </h3>
+                <h3 className="font-serif-editorial text-2xl font-bold text-white">GRUPO AMATEUR</h3>
                 <p className="text-xs text-[#C5A46D] font-semibold mt-0.5">
-                  Lleva tu ajedrez al siguiente nivel.
+                  Recomendado para jugadores con rating aprox. menor a 1800.
                 </p>
               </div>
 
               <p className="text-xs text-[#C4CBD4] leading-relaxed">
-                Entrenamiento grupal para jugadores que desean fortalecer su comprensión estratégica, cálculo de variantes y repertorio competitivo constante.
+                Entrenamiento grupal diseñado para consolidar fundamentos, visión táctica, repertorio práctico y planes de medio juego sin errores típicos.
               </p>
 
-              {/* Horario y Precio */}
-              <div className="p-3.5 rounded-2xl bg-[#172B46] border border-[#233F65] space-y-2 text-xs">
+              {/* Horario y 2 Planes */}
+              <div className="p-3.5 rounded-2xl bg-[#172B46] border border-[#233F65] space-y-3 text-xs">
                 <div className="flex items-center justify-between text-[#C4CBD4]">
                   <span className="flex items-center gap-1">
-                    <Calendar className="w-3.5 h-3.5 text-[#C5A46D]" /> Martes a viernes
+                    <Calendar className="w-3.5 h-3.5 text-[#C5A46D]" /> Martes a jueves
                   </span>
                   <span className="flex items-center gap-1">
                     <Clock className="w-3.5 h-3.5 text-[#C5A46D]" /> 6:00 a 7:00 p. m.
                   </span>
                 </div>
-                <div className="border-t border-[#233F65] pt-2 flex items-baseline gap-2">
-                  <span className="text-2xl sm:text-3xl font-extrabold text-[#C5A46D]">
-                    {prices.competitivo}
-                  </span>
-                  <span className="text-xs text-[#9CA3AF]">mensuales (sin plazos forzosos)</span>
+
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setAmateurPlan('2d')}
+                    className={`p-2.5 rounded-xl border text-left transition cursor-pointer ${
+                      amateurPlan === '2d'
+                        ? 'bg-[#0F1D30] border-[#C5A46D] ring-1 ring-[#C5A46D]'
+                        : 'bg-[#0F1D30]/60 border-[#233F65] hover:border-[#C5A46D]/50'
+                    }`}
+                  >
+                    <span className="text-[10px] uppercase font-bold text-[#C4CBD4] block">2 días / semana</span>
+                    <strong className="text-lg font-extrabold text-[#C5A46D]">$399 MXN</strong>
+                    <span className="text-[10px] text-[#9CA3AF] block">al mes</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setAmateurPlan('4d')}
+                    className={`p-2.5 rounded-xl border text-left transition cursor-pointer ${
+                      amateurPlan === '4d'
+                        ? 'bg-[#0F1D30] border-[#C5A46D] ring-1 ring-[#C5A46D]'
+                        : 'bg-[#0F1D30]/60 border-[#233F65] hover:border-[#C5A46D]/50'
+                    }`}
+                  >
+                    <span className="text-[10px] uppercase font-bold text-[#C4CBD4] block">4 días / semana</span>
+                    <strong className="text-lg font-extrabold text-[#C5A46D]">$799 MXN</strong>
+                    <span className="text-[10px] text-[#9CA3AF] block">al mes</span>
+                  </button>
                 </div>
               </div>
 
@@ -199,13 +206,13 @@ export function ModalidadesSection() {
                 </strong>
                 <ul className="space-y-1.5 text-[#C4CBD4]">
                   <li className="flex items-center gap-2">
-                    <CheckCircle className="w-3.5 h-3.5 text-[#C5A46D] shrink-0" /> Clases grupales en vivo (4 sesiones semanales).
+                    <CheckCircle className="w-3.5 h-3.5 text-[#C5A46D] shrink-0" /> Clases en vivo de 6:00 p. m. a 7:00 p. m.
                   </li>
                   <li className="flex items-center gap-2">
-                    <CheckCircle className="w-3.5 h-3.5 text-[#C5A46D] shrink-0" /> Cálculo táctico y variantes forzadas.
+                    <CheckCircle className="w-3.5 h-3.5 text-[#C5A46D] shrink-0" /> Táctica, aperturas y estrategia sólida.
                   </li>
                   <li className="flex items-center gap-2">
-                    <CheckCircle className="w-3.5 h-3.5 text-[#C5A46D] shrink-0" /> Estudio de aperturas y técnica de finales.
+                    <CheckCircle className="w-3.5 h-3.5 text-[#C5A46D] shrink-0" /> Sin plazos forzosos.
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle className="w-3.5 h-3.5 text-[#C5A46D] shrink-0" /> Acceso a la plataforma Chessgora.com.
@@ -216,65 +223,92 @@ export function ModalidadesSection() {
 
             <div className="space-y-2 pt-2">
               <a
-                href={getWhatsappUrl('Grupo de Entrenamiento Competitivo', prices.competitivo)}
+                href={getWhatsappUrl(
+                  `Grupo Amateur (Plan ${amateurPlan === '2d' ? '2 días/semana' : '4 días/semana'})`,
+                  amateurPlan === '2d' ? '$399 MXN/mes' : '$799 MXN/mes'
+                )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-dorado w-full text-center text-xs uppercase font-extrabold py-3.5 block shadow flex items-center justify-center gap-2"
+                className="btn-dorado w-full text-center text-xs uppercase font-extrabold py-3.5 flex items-center justify-center gap-2 shadow"
               >
                 <MessageCircle className="w-4 h-4" />
-                <span>INSCRIBIRME AL GRUPO COMPETITIVO</span>
+                <span>
+                  INSCRIBIRME ({amateurPlan === '2d' ? '2 DÍAS • $399/MES' : '4 DÍAS • $799/MES'})
+                </span>
               </a>
               <Link
-                href="/programas#desarrollo"
+                href="/programas#grupo-amateur"
                 className="text-center text-xs text-[#C4CBD4] hover:text-[#C5A46D] block font-semibold pt-1"
               >
-                Ver temario completo del programa →
+                Ver temario completo del Grupo Amateur →
               </Link>
             </div>
           </div>
 
           {/* =========================================================
-              3. GRUPO DE AJEDREZ INICIAL
+              3. GRUPO PRO (> 1800 ELO)
           ========================================================= */}
-          <div className="bg-[#0F1D30] rounded-3xl p-6 sm:p-8 border border-[#233F65] flex flex-col justify-between space-y-6 shadow-xl hover:border-[#C5A46D] transition-all duration-300 order-3 lg:order-3">
+          <div className="bg-[#0F1D30] rounded-3xl p-6 sm:p-8 border border-[#233F65] flex flex-col justify-between space-y-6 shadow-xl hover:border-[#C5A46D] transition-all duration-300">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#C5A46D] flex items-center gap-1.5">
-                  <Users className="w-4 h-4" /> Principiantes
+                  <Award className="w-4 h-4" /> Más de 1800 Elo
                 </span>
                 <span className="bg-[#172B46] text-[#C5A46D] border border-[#C5A46D]/60 text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full">
-                  3 Días / Semana
+                  Rating &gt; 1800
                 </span>
               </div>
 
               <div>
-                <h3 className="font-serif-editorial text-2xl font-bold text-white">
-                  GRUPO DE AJEDREZ INICIAL
-                </h3>
+                <h3 className="font-serif-editorial text-2xl font-bold text-white">GRUPO PRO</h3>
                 <p className="text-xs text-[#C5A46D] font-semibold mt-0.5">
-                  Aprende ajedrez desde cero y construye una base sólida.
+                  Recomendado para jugadores con rating aprox. mayor a 1800.
                 </p>
               </div>
 
               <p className="text-xs text-[#C4CBD4] leading-relaxed">
-                Diseñado para niños (desde 6 años), jóvenes y adultos. Metodología didáctica y progresiva impartida por pedagogos especialistas en enseñanza inicial.
+                Entrenamiento grupal de alto rendimiento orientado a cálculo profundo, profilaxis, laboratorio de aperturas y técnica de finales magistrales.
               </p>
 
-              {/* Horario y Precio */}
-              <div className="p-3.5 rounded-2xl bg-[#172B46] border border-[#233F65] space-y-2 text-xs">
+              {/* Horario y 2 Planes */}
+              <div className="p-3.5 rounded-2xl bg-[#172B46] border border-[#233F65] space-y-3 text-xs">
                 <div className="flex items-center justify-between text-[#C4CBD4]">
                   <span className="flex items-center gap-1">
-                    <Calendar className="w-3.5 h-3.5 text-[#C5A46D]" /> Lunes, miérc. y jueves
+                    <Calendar className="w-3.5 h-3.5 text-[#C5A46D]" /> Martes a jueves
                   </span>
                   <span className="flex items-center gap-1">
                     <Clock className="w-3.5 h-3.5 text-[#C5A46D]" /> 6:00 a 7:00 p. m.
                   </span>
                 </div>
-                <div className="border-t border-[#233F65] pt-2 flex items-baseline gap-2">
-                  <span className="text-2xl sm:text-3xl font-extrabold text-[#C5A46D]">
-                    {prices.inicial}
-                  </span>
-                  <span className="text-xs text-[#9CA3AF]">mensuales (sin plazos forzosos)</span>
+
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setProPlan('2d')}
+                    className={`p-2.5 rounded-xl border text-left transition cursor-pointer ${
+                      proPlan === '2d'
+                        ? 'bg-[#0F1D30] border-[#C5A46D] ring-1 ring-[#C5A46D]'
+                        : 'bg-[#0F1D30]/60 border-[#233F65] hover:border-[#C5A46D]/50'
+                    }`}
+                  >
+                    <span className="text-[10px] uppercase font-bold text-[#C4CBD4] block">2 días / semana</span>
+                    <strong className="text-lg font-extrabold text-[#C5A46D]">$399 MXN</strong>
+                    <span className="text-[10px] text-[#9CA3AF] block">al mes</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setProPlan('4d')}
+                    className={`p-2.5 rounded-xl border text-left transition cursor-pointer ${
+                      proPlan === '4d'
+                        ? 'bg-[#0F1D30] border-[#C5A46D] ring-1 ring-[#C5A46D]'
+                        : 'bg-[#0F1D30]/60 border-[#233F65] hover:border-[#C5A46D]/50'
+                    }`}
+                  >
+                    <span className="text-[10px] uppercase font-bold text-[#C4CBD4] block">4 días / semana</span>
+                    <strong className="text-lg font-extrabold text-[#C5A46D]">$799 MXN</strong>
+                    <span className="text-[10px] text-[#9CA3AF] block">al mes</span>
+                  </button>
                 </div>
               </div>
 
@@ -284,13 +318,13 @@ export function ModalidadesSection() {
                 </strong>
                 <ul className="space-y-1.5 text-[#C4CBD4]">
                   <li className="flex items-center gap-2">
-                    <CheckCircle className="w-3.5 h-3.5 text-[#C5A46D] shrink-0" /> Clases grupales en vivo (3 sesiones semanales).
+                    <CheckCircle className="w-3.5 h-3.5 text-[#C5A46D] shrink-0" /> Clases en vivo de 6:00 p. m. a 7:00 p. m.
                   </li>
                   <li className="flex items-center gap-2">
-                    <CheckCircle className="w-3.5 h-3.5 text-[#C5A46D] shrink-0" /> Fundamentos, reglas y geometría del tablero.
+                    <CheckCircle className="w-3.5 h-3.5 text-[#C5A46D] shrink-0" /> Cálculo avanzado y preparación de torneo.
                   </li>
                   <li className="flex items-center gap-2">
-                    <CheckCircle className="w-3.5 h-3.5 text-[#C5A46D] shrink-0" /> Táctica básica, combinaciones y jaque mate.
+                    <CheckCircle className="w-3.5 h-3.5 text-[#C5A46D] shrink-0" /> Sin plazos forzosos.
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle className="w-3.5 h-3.5 text-[#C5A46D] shrink-0" /> Acceso a la plataforma Chessgora.com.
@@ -301,23 +335,27 @@ export function ModalidadesSection() {
 
             <div className="space-y-2 pt-2">
               <a
-                href={getWhatsappUrl('Grupo de Ajedrez Inicial', prices.inicial)}
+                href={getWhatsappUrl(
+                  `Grupo Pro (Plan ${proPlan === '2d' ? '2 días/semana' : '4 días/semana'})`,
+                  proPlan === '2d' ? '$399 MXN/mes' : '$799 MXN/mes'
+                )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-dorado w-full text-center text-xs uppercase font-extrabold py-3.5 block shadow flex items-center justify-center gap-2"
+                className="btn-dorado w-full text-center text-xs uppercase font-extrabold py-3.5 flex items-center justify-center gap-2 shadow"
               >
                 <MessageCircle className="w-4 h-4" />
-                <span>INSCRIBIRME AL GRUPO INICIAL</span>
+                <span>
+                  INSCRIBIRME ({proPlan === '2d' ? '2 DÍAS • $399/MES' : '4 DÍAS • $799/MES'})
+                </span>
               </a>
               <Link
-                href="/programas#iniciacion"
+                href="/programas#grupo-pro"
                 className="text-center text-xs text-[#C4CBD4] hover:text-[#C5A46D] block font-semibold pt-1"
               >
-                Ver temario completo del programa →
+                Ver temario completo del Grupo Pro →
               </Link>
             </div>
           </div>
-
         </div>
 
         {/* Banner de Ayuda & Test Diagnóstico */}
@@ -342,9 +380,7 @@ export function ModalidadesSection() {
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
-
       </div>
     </section>
   );
 }
-

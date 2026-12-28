@@ -618,35 +618,21 @@ function buildRecommendation(
   }
 
   let primary: { slug: string; name: string; reason: string };
-  if (index < 0.2) {
+  if (index < 0.7) {
     primary = {
-      slug: 'iniciacion',
-      name: 'Programa de Iniciación y Fundamentos',
+      slug: 'grupo-amateur',
+      name: 'Grupo Amateur (-1800 Elo)',
       reason:
         ageBand === 0
-          ? 'Ideal para niños que comienzan: reglas, geometría del tablero, táctica básica y jaque mate con metodología lúdica.'
-          : 'Construye una base sólida: reglas, tácticas elementales, jaque mate y principios de apertura.',
-    };
-  } else if (index < 0.4) {
-    primary = {
-      slug: 'desarrollo',
-      name: 'Programa de Desarrollo y Visión Táctica',
-      reason:
-        'Ya conoces las bases. Toca fortalecer la visión táctica, los finales sencillos y el repertorio de apertura.',
-    };
-  } else if (index < 0.65) {
-    primary = {
-      slug: 'intermedio',
-      name: 'Programa Intermedio y Estrategia Posicional',
-      reason:
-        'Tu nivel permite trabajar planes estratégicos, estructuras de peones, finales de torre y cálculo de variantes.',
+          ? 'Ideal para jugadores en formación (menos de 1800 Elo): horario de martes a jueves de 6:00 p. m. a 7:00 p. m., con plan de 2 días ($399 MXN/mes) o 4 días ($799 MXN/mes).'
+          : 'Recomendado para jugadores con rating menor a 1800 Elo: martes a jueves de 6:00 p. m. a 7:00 p. m., eligiendo plan de 2 días ($399 MXN/mes) o 4 días ($799 MXN/mes).',
     };
   } else {
     primary = {
-      slug: 'alto-rendimiento',
-      name: 'Grupo de Alto Rendimiento y Maestría',
+      slug: 'grupo-pro',
+      name: 'Grupo Pro (+1800 Elo)',
       reason:
-        'Perfil competitivo: preparación de repertorio, finales técnicos, cálculo profundo y psicología de torneo.',
+        'Recomendado para jugadores de más de 1800 Elo: cálculo profundo, estrategia avanzada y técnica de torneo, de martes a jueves de 6:00 p. m. a 7:00 p. m. (plan de 2 días $399 MXN/mes o 4 días $799 MXN/mes).',
     };
   }
 
@@ -656,12 +642,6 @@ function buildRecommendation(
       slug: 'entrenamiento-personalizado',
       name: 'Entrenamiento Personalizado 1 a 1',
       reason: 'Por tu objetivo, las sesiones individuales con el MI Roberto Martín del Campo son la mejor opción.',
-    };
-  } else if (goal === 2 || goal === 3 || expTier >= 4) {
-    secondary = {
-      slug: 'preparacion-torneos',
-      name: 'Clínica de Preparación para Torneos y Competencia',
-      reason: 'Complementa tu entrenamiento con preparación específica para competir.',
     };
   }
 

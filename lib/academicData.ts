@@ -1,9 +1,17 @@
+export interface ProgramPlanOption {
+  id: string;
+  label: string;
+  frequency: string;
+  priceMxn: number;
+  priceUsd: number;
+}
+
 export interface AcademicProgram {
   id: string;
   slug: string;
   name: string;
   subtitle: string;
-  category: 'INICIACION' | 'DESARROLLO' | 'INTERMEDIO' | 'AVANZADO' | 'ALTO_RENDIMIENTO' | 'PERSONALIZADO' | 'INSTITUCIONAL';
+  category: 'AMATEUR' | 'PRO' | 'PERSONALIZADO';
   level: string;
   recommendedElo: string;
   targetAge: string;
@@ -15,6 +23,7 @@ export interface AcademicProgram {
   priceMxn: number;
   priceUsd: number;
   billingPeriod: string;
+  plans?: ProgramPlanOption[];
   featuredBadge?: string;
   description: string;
   objectives: string[];
@@ -45,201 +54,112 @@ export interface CoachProfile {
 }
 
 export const ACADEMIC_PROGRAMS: AcademicProgram[] = [
-  // 1. Iniciación
+  // 1. Grupo Amateur (< 1800 Elo)
   {
-    id: 'prog-iniciacion',
-    slug: 'iniciacion',
-    name: 'Programa de Iniciación & Fundamentos',
-    subtitle: 'Aprende las reglas, la visión espacial y los principios fundamentales del juego.',
-    category: 'INICIACION',
-    level: 'Principiantes (0 - 1000 Elo)',
-    recommendedElo: '0 a 1000 Elo',
+    id: 'prog-amateur',
+    slug: 'grupo-amateur',
+    name: 'Grupo Amateur',
+    subtitle: 'Recomendado para jugadores con rating aproximado menor a 1800 Elo.',
+    category: 'AMATEUR',
+    level: 'Menos de 1800 Elo',
+    recommendedElo: 'Menos de 1800 Elo (aprox.)',
     targetAge: 'Niños (desde 6 años), jóvenes y adultos',
     duration: 'Mensual renovable',
-    sessionCount: '12 sesiones mensuales (3 días por semana)',
-    modality: 'Online en vivo (Zoom / Chessgora)',
-    schedule: 'Lunes, miércoles y jueves • 6:00 p. m. a 7:00 p. m. (CDMX)',
-    instructor: 'Especialistas en Pedagogía Inicial • Dirección MI Roberto Martín del Campo',
-    priceMxn: 500,
-    priceUsd: 28,
-    billingPeriod: 'mes',
-    featuredBadge: 'Ideal para Empezar',
+    sessionCount: 'Plan 2 días o Plan 4 días por semana',
+    modality: 'Online en vivo (Chessgora.com)',
+    schedule: 'Martes a jueves • 6:00 p. m. a 7:00 p. m.',
+    instructor: 'Equipo Docente Alekhins • Dirección MI Roberto Martín del Campo',
+    priceMxn: 399,
+    priceUsd: 24,
+    billingPeriod: 'mes (desde)',
+    plans: [
+      { id: 'amateur-2d', label: 'Plan 2 días / semana', frequency: '2 días por semana', priceMxn: 399, priceUsd: 24 },
+      { id: 'amateur-4d', label: 'Plan 4 días / semana', frequency: '4 días por semana', priceMxn: 799, priceUsd: 45 },
+    ],
+    featuredBadge: 'Menos de 1800 Elo',
     description:
-      'Programa diseñado para quienes dan sus primeros pasos en el ajedrez. Desarrolla la concentración, el razonamiento lógico, el conocimiento de cada pieza y los mates elementales a través de una pedagogía amena y estructurada.',
+      'Grupo diseñado para jugadores que buscan consolidar sus bases, eliminar errores tácticos, estructurar su repertorio de aperturas y ganar solidez estratégica en torneos y partidas en línea.',
     objectives: [
-      'Dominar el movimiento reglamentario y la coordinación de las piezas.',
-      'Identificar amenazas inmediatas, jaques y recursos de defensa.',
-      'Aprender los mates básicos de rey y dama, rey y torre.',
-      'Comprender el control del centro y los principios básicos de apertura.'
+      'Fortalecer la visión táctica y reducir descuidos en el tablero.',
+      'Comprender planes de medio juego y estructuras de peones.',
+      'Construir un repertorio sólido con blancas y negras.',
+      'Dominar finales prácticos fundamentales.'
     ],
     syllabus: [
-      'Geometría del tablero, filas, columnas y diagonales.',
-      'Valor relativo de las piezas y conceptos de captura.',
-      'El jaque, jaque mate y el ahogado (tablas).',
-      'El enroque y la seguridad del rey.',
-      'Mates elementales y táctica básica (ataque doble y clavada).'
+      'Fundamentos tácticos y cálculo de variantes en 2 y 3 jugadas.',
+      'Principios estratégicos de desarrollo, centro y actividad de piezas.',
+      'Repertorio práctico contra 1.e4 y 1.d4.',
+      'Finales básicos de peones, piezas menores y torres.',
+      'Análisis de partidas de alumnos.'
     ],
     includes: [
-      'Clases grupales en vivo.',
-      'Reglas y fundamentos del ajedrez.',
-      'Principios básicos de apertura.',
-      'Táctica y combinaciones iniciales.',
-      'Introducción a la estrategia.',
-      'Jaque mate y finales básicos.',
-      'Material didáctico en PDF.',
-      'Actividades y ejercicios para casa.',
-      'Acceso completo a Chessgora.com.'
+      'Clases grupales en vivo de 6:00 p. m. a 7:00 p. m. (martes a jueves).',
+      'Elección entre plan de 2 días ($399 MXN/mes) o 4 días ($799 MXN/mes).',
+      'Material didáctico y ejercicios semanales.',
+      'Acceso completo a la plataforma Chessgora.com.',
+      'Sin plazos forzosos.'
     ],
     benefits: [
-      'Fomenta el hábito de estudio, la paciencia y el pensamiento abstracto.',
-      'Atención personalizada por especialistas en docencia infantil y juvenil.',
-      'Plataforma tecnológica Chessgora incluida sin costo extra.'
+      'Progreso constante con metodología estructurada.',
+      'Plataforma Chessgora.com incluida sin costo adicional.'
     ],
-    materialsIncluded: ['Guías didácticas ilustradas en PDF', 'Ejercicios de Chessgora', 'Diploma de nivel'],
-    chessgoraIncluded: true
+    materialsIncluded: ['Guías en PDF y archivos PGN', 'Ejercicios en Chessgora.com'],
+    chessgoraIncluded: true,
   },
 
-  // 2. Desarrollo
+  // 2. Grupo Pro (> 1800 Elo)
   {
-    id: 'prog-desarrollo',
-    slug: 'desarrollo',
-    name: 'Programa de Desarrollo & Visión Táctica',
-    subtitle: 'Consolida tu técnica de cálculo y supera los errores típicos de club.',
-    category: 'DESARROLLO',
-    level: 'Aficionados en progresión (1000 - 1400 Elo)',
-    recommendedElo: '1000 a 1400 Elo',
-    targetAge: 'Todas las edades',
+    id: 'prog-pro',
+    slug: 'grupo-pro',
+    name: 'Grupo Pro',
+    subtitle: 'Recomendado para jugadores competitivos con rating superior a 1800 Elo.',
+    category: 'PRO',
+    level: 'Más de 1800 Elo',
+    recommendedElo: 'Más de 1800 Elo (aprox.)',
+    targetAge: 'Juvenil y Adultos competitivos',
     duration: 'Mensual renovable',
-    sessionCount: '16 sesiones mensuales (4 días por semana)',
-    modality: 'Online en vivo + Ejercicios en plataforma',
-    schedule: 'Martes a viernes • 6:00 p. m. a 7:00 p. m. (CDMX)',
-    instructor: 'Equipo Docente Alekhins • Coordinación MI Roberto Martín del Campo',
-    priceMxn: 699,
-    priceUsd: 38,
-    billingPeriod: 'mes',
-    featuredBadge: 'Más Elegido',
+    sessionCount: 'Plan 2 días o Plan 4 días por semana',
+    modality: 'Online en vivo (Chessgora.com)',
+    schedule: 'Martes a jueves • 6:00 p. m. a 7:00 p. m.',
+    instructor: 'MI Roberto Martín del Campo Cárdenas y cuerpo técnico FIDE',
+    priceMxn: 399,
+    priceUsd: 24,
+    billingPeriod: 'mes (desde)',
+    plans: [
+      { id: 'pro-2d', label: 'Plan 2 días / semana', frequency: '2 días por semana', priceMxn: 399, priceUsd: 24 },
+      { id: 'pro-4d', label: 'Plan 4 días / semana', frequency: '4 días por semana', priceMxn: 799, priceUsd: 45 },
+    ],
+    featuredBadge: 'Más de 1800 Elo',
     description:
-      'Programa intensivo para jugadores que conocen las reglas y buscan estructurar su juego. Se centra en la erradicación de descuidos tácticos, patrones combinatorios y planes lógicos de medio juego.',
+      'Entrenamiento grupal de alto nivel para jugadores de torneo que buscan afinar el cálculo profundo, la profilaxis, el laboratorio de aperturas y la técnica de finales magistrales.',
     objectives: [
-      'Adquirir agilidad mental para detectar golpes tácticos en 2 y 3 jugadas.',
-      'Comprender la estructura de peones básica y la armonía entre piezas.',
-      'Establecer un repertorio elemental sólido para blancas y negras.'
+      'Desarrollar cálculo preciso en posiciones complejas y críticas.',
+      'Dominar desequilibrios posicionales, profilaxis y técnica de conversión.',
+      'Depurar el repertorio de aperturas con criterio magistral.',
+      'Mejorar la toma de decisiones bajo presión de reloj.'
     ],
     syllabus: [
-      'Motivos combinatorios: desviación, atracción, eliminación de la defensa.',
-      'Aperturas abiertas y semiabiertas más frecuentes.',
-      'Planes típicos de ataque al rey en el centro y con enroques opuestos.',
-      'Finales prácticos de rey y peón.'
+      'Cálculo profundo y método de jugadas candidatas.',
+      'Estructuras avanzadas de peones y maniobras estratégicas.',
+      'Finales teóricos y prácticos de nivel magistral (torres y piezas menores).',
+      'Análisis crítico de partidas de torneo y clásicos comentados.'
     ],
     includes: [
-      '16 sesiones en vivo al mes.',
-      'Entrenamiento táctico y cálculo de variantes.',
-      'Estrategia y planificación.',
-      'Estudio de repertorio.',
-      'Análisis de partidas de alumnos.',
-      'Acceso a Chessgora.com.',
-      'Actividades interactivas fuera de clase.'
+      'Clases grupales en vivo de 6:00 p. m. a 7:00 p. m. (martes a jueves).',
+      'Elección entre plan de 2 días ($399 MXN/mes) o 4 días ($799 MXN/mes).',
+      'Bases PGN y ejercicios de alto nivel.',
+      'Acceso completo a la plataforma Chessgora.com.',
+      'Sin plazos forzosos.'
     ],
     benefits: [
-      'Incremento acelerado de rating en torneos locales y plataformas online.',
-      'Corrección de vicios de juego mediante revisión continua.'
+      'Entrenamiento exigente orientado a competir y subir Elo FIDE/nacional.',
+      'Plataforma Chessgora.com incluida sin costo adicional.'
     ],
-    materialsIncluded: ['Bases PGN descargables', 'Módulos interactivos en Chessgora'],
-    chessgoraIncluded: true
+    materialsIncluded: ['Bases PGN comentadas', 'Acceso al aula virtual Chessgora.com'],
+    chessgoraIncluded: true,
   },
 
-  // 3. Intermedio
-  {
-    id: 'prog-intermedio',
-    slug: 'intermedio',
-    name: 'Programa Intermedio & Estrategia Posicional',
-    subtitle: 'Estructuras de peones, casillas débiles y maniobras de medio juego.',
-    category: 'INTERMEDIO',
-    level: 'Jugadores de club (1400 - 1700 Elo)',
-    recommendedElo: '1400 a 1700 Elo',
-    targetAge: 'Juvenil y Adultos',
-    duration: 'Mensual renovable',
-    sessionCount: '16 sesiones mensuales en vivo',
-    modality: 'Online interactivo con tableros digitales',
-    schedule: 'Martes a viernes • 7:00 p. m. a 8:00 p. m. (CDMX)',
-    instructor: 'MI Roberto Martín del Campo Cárdenas y entrenadores FIDE',
-    priceMxn: 799,
-    priceUsd: 44,
-    billingPeriod: 'mes',
-    description:
-      'Diseñado para jugadores de club que desean trascender el cálculo visual inmediato y dominar los conceptos estratégicos posicionales: profilaxis, casillas fuertes, columnas abiertas y finales de torres.',
-    objectives: [
-      'Entender los desequilibrios posicionales y la coordinación dinámica.',
-      'Construir un repertorio activo contra 1.e4 y 1.d4.',
-      'Dominar la técnica de finales de torres más frecuentes.'
-    ],
-    syllabus: [
-      'Estructuras de peones centrales: aislados, colgantes y doblados.',
-      'El principio de la peor pieza y la casilla clave.',
-      'Concepto de profilaxis de Nimzowitsch y Petrosián.',
-      'Técnica en finales de piezas menores y finales de torres (Lucena y Philidor).'
-    ],
-    includes: [
-      'Clases teóricas y prácticas en vivo.',
-      'Análisis magistral de partidas clásicas.',
-      'Acceso ilimitado a Chessgora.com.',
-      'Bases de datos PGN comentadas.'
-    ],
-    benefits: [
-      'Aprende a formular planes a largo plazo sin depender únicamente de la táctica.',
-      'Asesoría técnica para competiciones oficiales.'
-    ],
-    materialsIncluded: ['Fichas estratégicas en PDF', 'Acceso al aula virtual Chessgora'],
-    chessgoraIncluded: true
-  },
-
-  // 4. Avanzado & Alto Rendimiento
-  {
-    id: 'prog-alto-rendimiento',
-    slug: 'alto-rendimiento',
-    name: 'Grupo de Alto Rendimiento & Maestría',
-    subtitle: 'Cátedra de élite para competidores federados y aspirantes a titulación FIDE.',
-    category: 'ALTO_RENDIMIENTO',
-    level: 'Competidores avanzados (1700 - 2200 Elo)',
-    recommendedElo: '1700 a 2200 Elo',
-    targetAge: 'Competidores federados',
-    duration: 'Mensual renovable',
-    sessionCount: '16 horas mensuales + Clínicas Magistrales',
-    modality: 'Laboratorio de aperturas y análisis profundo',
-    schedule: 'Lunes a jueves • 7:30 p. m. a 8:30 p. m. (CDMX)',
-    instructor: 'MI Roberto Martín del Campo Cárdenas (4x Olímpico)',
-    priceMxn: 1200,
-    priceUsd: 65,
-    billingPeriod: 'mes',
-    featuredBadge: 'Élite Competitiva',
-    description:
-      'Programa de alto calibre para deportistas de alto rendimiento, preseleccionados estatales y aspirantes a títulos de Candidato a Maestro (CM), Maestro FIDE (MF) y Maestro Internacional (MI).',
-    objectives: [
-      'Desarrollar profundidad de cálculo y árboles de variantes de alta precisión.',
-      'Construir un repertorio magistral soportado por módulos modernos y bases ChessBase.',
-      'Gestionar la tensión psicológica y el manejo del tiempo de reloj en torneos clásicos.'
-    ],
-    syllabus: [
-      'Metodología de laboratorio de aperturas con motores modernos.',
-      'Toma de decisiones críticas en posiciones complejas e irracionales.',
-      'El final de partida a nivel de Gran Maestro: técnica de conversión.',
-      'Preparación específica contra rivales y psicología competitiva.'
-    ],
-    includes: [
-      'Cátedra magistral directa con el MI Roberto Martín del Campo.',
-      'Bases PGN exclusivas de nivel internacional.',
-      'Soporte y orientación durante torneos oficiales.',
-      'Acceso total a Chessgora.com.'
-    ],
-    benefits: [
-      'Entrenamiento con uno de los ajedrecistas más condecorados de México.',
-      'Seguimiento específico de rating FIDE y normas.'
-    ],
-    materialsIncluded: ['Bases PGN Magistrales', 'Licencia y plataforma Chessgora'],
-    chessgoraIncluded: true
-  },
-
-  // 5. Clases Personalizadas (1 a 1)
+  // 3. Clases Personalizadas (1 a 1)
   {
     id: 'prog-personalizado',
     slug: 'entrenamiento-personalizado',
@@ -250,14 +170,14 @@ export const ACADEMIC_PROGRAMS: AcademicProgram[] = [
     recommendedElo: 'Desde principiantes hasta aspirantes a titulación FIDE',
     targetAge: 'Todas las edades',
     duration: 'Paquete de 10 sesiones o sesión individual',
-    sessionCount: 'Sesiones individuales de 60 minutos (1 hora completa)',
+    sessionCount: 'Sesiones individuales de 60 minutos',
     modality: 'Online 1 a 1 interactivo y flexible',
     schedule: 'Horarios flexibles a convenir con el alumno',
     instructor: 'MI Roberto Martín del Campo Cárdenas (Titular Académico)',
     priceMxn: 5000,
     priceUsd: 275,
     billingPeriod: 'paquete de 10 sesiones ($600 MXN / $35 USD individual)',
-    featuredBadge: 'Servicio Insignia',
+    featuredBadge: 'Atención Directa MI',
     description:
       'El servicio de mayor atención individual de la Academia Alekhins. Cada alumno recibe un plan de entrenamiento individualizado impartido directamente por el Maestro Internacional Roberto Martín del Campo.',
     objectives: [
@@ -287,96 +207,8 @@ export const ACADEMIC_PROGRAMS: AcademicProgram[] = [
       'Avance hasta 3 veces más rápido que en metodologías genéricas.'
     ],
     materialsIncluded: ['Plan de trabajo personalizado', 'Archivos PGN comentados', 'Acceso a Chessgora.com'],
-    chessgoraIncluded: true
+    chessgoraIncluded: true,
   },
-
-  // 6. Preparación para Torneos
-  {
-    id: 'prog-preparacion-torneos',
-    slug: 'preparacion-torneos',
-    name: 'Clínica de Preparación para Torneos & Competencia',
-    subtitle: 'Ajuste de repertorio, preparación contra rivales y psicología competitiva.',
-    category: 'ALTO_RENDIMIENTO',
-    level: 'Competidores inscritos en torneos abiertos o nacionales',
-    recommendedElo: '1200 a 2000 Elo',
-    targetAge: 'Todas las edades',
-    duration: 'Módulo intensivo previo a eventos',
-    sessionCount: 'Ciclo de 8 sesiones enfocadas',
-    modality: 'Online intensivo',
-    schedule: 'Vespertino y fines de semana',
-    instructor: 'Cuerpo Técnico Alekhins • MI Roberto Martín del Campo',
-    priceMxn: 1800,
-    priceUsd: 98,
-    billingPeriod: 'ciclo intensivo',
-    description:
-      'Módulo diseñado específicamente para jugadores que están por disputar torneos nacionales, estatales, universitarios o abiertos internacionales FIDE.',
-    objectives: [
-      'Afinar líneas críticas de apertura y resolver dudas teóricas urgentes.',
-      'Simular partidas bajo presión de reloj.',
-      'Desarrollar rutinas de preparación psicológica y descanso.'
-    ],
-    syllabus: [
-      'Revisión y pulido del repertorio para el torneo.',
-      'Detección y explotación de debilidades de los rivales.',
-      'Técnica en apuros de tiempo y control emocional.',
-      'Revisión express entre rondas.'
-    ],
-    includes: [
-      '8 sesiones intensivas.',
-      'Simulación de partidas con reloj.',
-      'Bases de datos de rivales y variantes sorpresa.',
-      'Soporte a distancia durante las rondas.'
-    ],
-    benefits: ['Llegar al torneo con seguridad, claridad de planes y repertorio probado.'],
-    materialsIncluded: ['Dossier de aperturas para el torneo', 'Acceso a Chessgora'],
-    chessgoraIncluded: true
-  },
-
-  // 7. Formación para Escuelas y Clubes
-  {
-    id: 'prog-escuelas-clubes',
-    slug: 'formacion-escuelas-clubes',
-    name: 'Programa Institucional para Escuelas & Clubes',
-    subtitle: 'Ajedrez curricular, academias extracurriculares y equipamiento homologado.',
-    category: 'INSTITUCIONAL',
-    level: 'Colegios, Universidades, Clubes y Empresas',
-    recommendedElo: 'Todos los niveles',
-    targetAge: 'Comunidades educativas y deportivas',
-    duration: 'Ciclo escolar o semestral',
-    sessionCount: 'Planes a la medida institucional',
-    modality: 'Presencial o Virtual con plataforma digital',
-    schedule: 'Adaptable al calendario del centro educativo',
-    instructor: 'Coordinación Pedagógica Alekhins',
-    priceMxn: 0, // Cotización institucional
-    priceUsd: 0,
-    billingPeriod: 'cotización según matrícula',
-    featuredBadge: 'Convenios Institucionales',
-    description:
-      'Solución integral para centros educativos y clubes que desean implementar el ajedrez como herramienta pedagógica formativa, competitiva o extracurricular, con capacitación docente y material oficial.',
-    objectives: [
-      'Desarrollar habilidades cognitivas y valores en la comunidad estudiantil.',
-      'Formar la selección representativa del colegio para torneos intercolegiales.',
-      'Certificar docentes y proveer material de ajedrez reglamentario duradero.'
-    ],
-    syllabus: [
-      'Metodología curricular de ajedrez en el aula.',
-      'Dinámicas grupales y torneos internos.',
-      'Seguimiento pedagógico digital con Chessgora.',
-      'Capacitación y talleres para profesores.'
-    ],
-    includes: [
-      'Currículo estructurado grado por grado.',
-      'Capacitación y manuales para profesores.',
-      'Acceso institucional a Chessgora.com para todos los alumnos.',
-      'Descuentos especiales en material físico de la tienda Alekhins.'
-    ],
-    benefits: [
-      'Prestigio académico y deportivo para la institución.',
-      'Reportes de avance y participación para directivos y padres de familia.'
-    ],
-    materialsIncluded: ['Manuales docentes', 'Paquetes de tableros y piezas institucionales'],
-    chessgoraIncluded: true
-  }
 ];
 
 export const COACHES: CoachProfile[] = [
@@ -418,9 +250,8 @@ export const COACHES: CoachProfile[] = [
       'Metódico, riguroso, de alta exigencia analítica pero sumamente cercano y motivador. Aplica la disciplina clásica de la Escuela Soviética complementada con herramientas de análisis moderno y bases de datos.',
     programsTaught: [
       'Entrenamiento Personalizado 1 a 1',
-      'Grupo de Alto Rendimiento & Maestría',
-      'Programa Intermedio & Estrategia',
-      'Clínica de Preparación para Torneos'
+      'Grupo Pro (+1800 Elo)',
+      'Grupo Amateur (-1800 Elo)'
     ]
   },
   {
@@ -440,17 +271,14 @@ export const COACHES: CoachProfile[] = [
       'Metodología lúdico-progresiva que garantiza motivación y retención.'
     ],
     specialties: [
-      'Iniciación al ajedrez para niños desde 6 años.',
-      'Geometría del tablero y visión táctica elemental.',
-      'Desarrollo de paciencia, concentración y disciplina.',
-      'Uso pedagógico de herramientas interactivas en Chessgora.com.'
+      'Pedagogía infantil temprana (desde 6 años).',
+      'Estimulación cognitiva y hábitos de estudio a través del ajedrez.',
+      'Táctica básica, visión espacial y finales elementales.'
     ],
-    teachingStyle: 'Dinámico, paciente, visual y enfocado en el refuerzo positivo del alumno.',
+    teachingStyle:
+      'Dinámico, empático, visual e interactivo. Logra que los alumnos disfruten cada partida mientras adquieren disciplina de razonamiento.',
     programsTaught: [
-      'Programa de Iniciación & Fundamentos',
-      'Programa de Desarrollo & Visión Táctica',
-      'Programa Institucional para Escuelas y Clubes'
+      'Grupo Amateur (-1800 Elo)'
     ]
   }
 ];
-

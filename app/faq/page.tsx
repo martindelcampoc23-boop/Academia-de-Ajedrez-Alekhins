@@ -15,7 +15,7 @@ const FAQ_CATEGORIES = [
     questions: [
       {
         q: '¿A partir de qué edad pueden inscribirse los alumnos?',
-        a: 'Aceptamos alumnos desde los 6 años de edad en nuestro Programa de Iniciación & Fundamentos, así como jóvenes y adultos en todos los niveles y en Entrenamiento Personalizado 1 a 1.',
+        a: 'Aceptamos alumnos desde los 6 años de edad en nuestro Grupo Amateur (-1800 Elo), así como jóvenes y adultos en el Grupo Pro (+1800 Elo) y en Entrenamiento Personalizado 1 a 1.',
       },
       {
         q: '¿Qué necesito para tomar las clases en línea?',
