@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { stripe } from '@/lib/stripe';
 import { prisma } from '@/lib/db';
 import Stripe from 'stripe';
-import { sendOrderConfirmationEmail } from '@/lib/email';
+import { sendOrderConfirmationEmail, sendSubscriptionConfirmationEmail, notifyAdmin } from '@/lib/email';
 
 export const dynamic = 'force-dynamic';
 
@@ -150,7 +150,7 @@ export async function POST(req: Request) {
 
               console.log(`✅ [Stripe Webhook] Orden #${order.orderNumber} confirmada como PAGADA con éxito.`);
 
-              // Disparar correo de confirmación de pedido al cliente
+              // Disparar correo de confirmación de pedido al cliente y aviso al admin
               const recipientEmail = session.customer_details?.email || order.guestEmail;
               const customerName = session.customer_details?.name || 'Cliente Alekhins';
               if (recipientEmail) {
@@ -166,6 +166,19 @@ export async function POST(req: Request) {
                   shippingAddress: order.shippingAddress,
                 }).catch((emailErr) => console.error('⚠️ [Webhook] Error enviando correo de pedido:', emailErr));
               }
+
+              notifyAdmin({
+                badge: 'VENTA PAGADA (STRIPE)',
+                title: `Pedido #${order.orderNumber} pagado ($${order.totalAmount.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN)`,
+                replyTo: recipientEmail || undefined,
+                rows: [
+                  { label: 'Pedido', value: order.orderNumber },
+                  { label: 'Cliente', value: customerName },
+                  { label: 'Correo', value: recipientEmail || 'No especificado' },
+                  { label: 'Artículos', value: order.items.map((i) => `${i.quantity}x ${i.productName}`).join(', ') },
+                  { label: 'Total pagado', value: `$${order.totalAmount.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN` },
+                ],
+              }).catch(() => {});
             }
           } else {
             console.warn(`⚠️ [Stripe Webhook] No se encontró orden para la sesión ${session.id}`);
@@ -270,6 +283,23 @@ export async function POST(req: Request) {
               });
 
               console.log(`✅ [Stripe Webhook] Suscripción activada para usuario ${userId} en plan ${plan.name}`);
+
+              const subEmail = session.customer_email || session.customer_details?.email;
+              const subName = session.customer_details?.name || 'Alumno Alekhins';
+              if (subEmail) {
+                sendSubscriptionConfirmationEmail(subEmail, subName, plan.name, plan.price).catch(() => {});
+              }
+              notifyAdmin({
+                badge: 'NUEVA SUSCRIPCIÓN ACADEMIA',
+                title: `${subName} se inscribió a ${plan.name}`,
+                replyTo: subEmail || undefined,
+                rows: [
+                  { label: 'Alumno', value: subName },
+                  { label: 'Correo', value: subEmail || 'No especificado' },
+                  { label: 'Plan', value: plan.name },
+                  { label: 'Monto', value: `$${plan.price.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN` },
+                ],
+              }).catch(() => {});
             }
           }
         }

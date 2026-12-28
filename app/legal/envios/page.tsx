@@ -93,7 +93,7 @@ export default function ShippingReturnsLegalPage() {
             <div className="space-y-2 pt-2 text-[#A8B2A6]">
               <p><strong className="text-white">A. Pieza Faltante o Defecto de Fábrica:</strong> Te enviamos la pieza de repuesto o el producto nuevo de inmediato sin costo adicional de envío.</p>
               <p><strong className="text-white">B. Cambio por Satisfacción:</strong> Si deseas cambiar el color del tablero o el modelo de reloj, el producto debe encontrarse sin uso, en su empaque original con todos sus accesorios.</p>
-              <p><strong className="text-white">C. Proceso Rápido:</strong> Escribe a <strong className="text-white">soporte@alekhins.com</strong> con tu número de pedido y fotos del producto. Te responderemos en menos de 24 horas hábiles con la guía de devolución prepagada.</p>
+              <p><strong className="text-white">C. Proceso Rápido:</strong> Escribe a <strong className="text-white">academiaalekhins@gmail.com</strong> con tu número de pedido y fotos del producto. Te responderemos en menos de 24 horas hábiles con la guía de devolución prepagada.</p>
             </div>
           </section>
         </div>

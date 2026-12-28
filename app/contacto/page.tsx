@@ -93,8 +93,8 @@ export default function ContactoPage() {
                   </div>
                   <div>
                     <span className="font-semibold text-white block">Correo Electrónico Oficial</span>
-                    <a href="mailto:contacto@ajedrezprofesional.com" className="text-[#C5A46D] hover:underline font-medium">
-                      contacto@ajedrezprofesional.com
+                    <a href="mailto:academiaalekhins@gmail.com" className="text-[#C5A46D] hover:underline font-medium">
+                      academiaalekhins@gmail.com
                     </a>
                     <p className="text-[11px] text-[#9CA3AF]">Atención oficial • Respuesta en menos de 24 horas</p>
                   </div>

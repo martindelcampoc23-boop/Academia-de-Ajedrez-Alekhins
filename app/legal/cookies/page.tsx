@@ -75,7 +75,7 @@ export default function CookiesLegalPage() {
         <div className="p-6 rounded-xl bg-[#121E17] border border-[#2B3E34] flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="space-y-1 text-center sm:text-left">
             <p className="font-bold text-white">¿Dudas adicionales sobre privacidad o cookies?</p>
-            <p className="text-xs text-[#A8B2A6]">Escríbenos a soporte@alekhins.com</p>
+            <p className="text-xs text-[#A8B2A6]">Escríbenos a academiaalekhins@gmail.com</p>
           </div>
           <Link
             href="/legal/terminos"

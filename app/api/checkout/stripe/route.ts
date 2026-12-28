@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { stripe, isStripeMockMode } from '@/lib/stripe';
 import { prisma } from '@/lib/db';
 import { z } from 'zod';
+import { notifyAdmin } from '@/lib/email';
 
 const checkoutSchema = z.object({
   customer: z.object({
@@ -288,6 +289,20 @@ export async function POST(req: Request) {
     });
 
     console.log(`[Stripe Checkout] Sesión de Stripe creada: ${session.id} para orden #${orderNumber}`);
+
+    notifyAdmin({
+      badge: 'CHECKOUT INICIADO',
+      title: `${customer.firstName} ${customer.lastName} inició pago para #${order.orderNumber}`,
+      replyTo: customer.email,
+      rows: [
+        { label: 'Pedido', value: order.orderNumber },
+        { label: 'Cliente', value: `${customer.firstName} ${customer.lastName}` },
+        { label: 'Correo', value: customer.email },
+        { label: 'Teléfono', value: customer.phone },
+        { label: 'Artículos', value: orderItemsData.map((i) => `${i.quantity}x ${i.productName}`).join(', ') },
+        { label: 'Total', value: `$${order.totalAmount.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN` },
+      ],
+    }).catch(() => {});
 
     return NextResponse.json({
       url: session.url,

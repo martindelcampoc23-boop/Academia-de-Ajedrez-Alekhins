@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { stripe, isStripeMockMode } from '@/lib/stripe';
 import { prisma } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
+import { sendSubscriptionConfirmationEmail, notifyAdmin } from '@/lib/email';
 
 export async function POST(req: Request) {
   try {
@@ -71,6 +72,20 @@ export async function POST(req: Request) {
       }
 
       const mockSuccessUrl = `${siteUrl}/checkout/success?type=plan&plan=${plan.slug}&order=SUB-MOCK-${Date.now()}&mock=true`;
+
+      if (targetEmail) {
+        sendSubscriptionConfirmationEmail(targetEmail, currentUser?.name || 'Alumno Alekhins', plan.name, plan.price).catch(() => {});
+      }
+      notifyAdmin({
+        badge: 'INSCRIPCIÓN ACADEMIA',
+        title: `${currentUser?.name || targetEmail || 'Un usuario'} seleccionó ${plan.name}`,
+        replyTo: targetEmail || undefined,
+        rows: [
+          { label: 'Plan', value: plan.name },
+          { label: 'Correo', value: targetEmail || 'Sin correo' },
+          { label: 'Monto', value: `$${plan.price.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN` },
+        ],
+      }).catch(() => {});
 
       // Si fue submit de formulario nativo HTML, redirigir
       if (!contentType.includes('application/json')) {

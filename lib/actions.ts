@@ -2,7 +2,7 @@
 
 import { prisma } from '@/lib/db';
 import { revalidatePath } from 'next/cache';
-import { sendOrderConfirmationEmail, sendContactConfirmationEmail } from '@/lib/email';
+import { sendOrderConfirmationEmail, sendContactConfirmationEmail, notifyAdmin } from '@/lib/email';
 
 // 1. Coupon Validation
 export async function validateCouponAction(code: string, subtotal: number) {
@@ -200,7 +200,7 @@ export async function createOrderAction(formData: {
     revalidatePath('/admin');
     revalidatePath('/admin/pedidos');
 
-    // Enviar correo de confirmación de compra al cliente
+    // Enviar correo de confirmación de compra al cliente y aviso al administrador
     sendOrderConfirmationEmail({
       to: formData.customer.email,
       orderNumber: newOrder.orderNumber,
@@ -212,6 +212,21 @@ export async function createOrderAction(formData: {
       totalAmount,
       shippingAddress: shippingAddressJson,
     }).catch((err) => console.error('⚠️ Error enviando correo de pedido:', err));
+
+    notifyAdmin({
+      badge: 'NUEVA VENTA',
+      title: `Pedido #${newOrder.orderNumber} por $${totalAmount.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN`,
+      replyTo: formData.customer.email,
+      rows: [
+        { label: 'Pedido', value: newOrder.orderNumber },
+        { label: 'Cliente', value: `${formData.customer.firstName} ${formData.customer.lastName}` },
+        { label: 'Correo', value: formData.customer.email },
+        { label: 'Teléfono', value: formData.customer.phone },
+        { label: 'Artículos', value: orderItemsToCreate.map((i) => `${i.quantity}x ${i.productName}`).join(', ') },
+        { label: 'Total pagado', value: `$${totalAmount.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN` },
+        { label: 'Ciudad / Estado', value: `${formData.customer.city}, ${formData.customer.state}` },
+      ],
+    }).catch((err) => console.error('⚠️ Error notificando venta al admin:', err));
 
     return {
       success: true,
@@ -261,10 +276,26 @@ export async function submitLeadAction(formData: {
       });
     }
 
-    // Enviar confirmación por correo al interesado
+    // Enviar confirmación por correo al interesado y aviso al administrador
     sendContactConfirmationEmail(formData.email, formData.name).catch((err) =>
       console.error('⚠️ Error enviando correo de contacto:', err)
     );
+
+    notifyAdmin({
+      badge: `NUEVO LEAD (${formData.entityType || 'CONTACTO'})`,
+      title: `${formData.name} envió una solicitud`,
+      replyTo: formData.email,
+      rows: [
+        { label: 'Nombre', value: formData.name },
+        { label: 'Correo', value: formData.email },
+        { label: 'Teléfono / WhatsApp', value: formData.phone },
+        { label: 'Tipo', value: formData.entityType || 'INDIVIDUAL' },
+        ...(formData.studentAge ? [{ label: 'Edad alumno', value: formData.studentAge }] : []),
+        ...(formData.institutionName ? [{ label: 'Institución', value: formData.institutionName }] : []),
+        ...(formData.playerCount ? [{ label: 'Jugadores', value: String(formData.playerCount) }] : []),
+        { label: 'Detalle / Notas', value: formData.notes || 'Sin notas' },
+      ],
+    }).catch((err) => console.error('⚠️ Error notificando lead al admin:', err));
 
     revalidatePath('/admin/leads');
     return { success: true, message: '¡Gracias por contactarnos! Un asesor pedagógico se comunicará a la brevedad.' };

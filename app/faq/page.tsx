@@ -63,7 +63,7 @@ const FAQ_CATEGORIES = [
       },
       {
         q: '¿Emiten factura fiscal (CFDI) en México?',
-        a: 'Sí, emitimos factura fiscal CFDI para colegiaturas, pedidos de tienda y convenios escolares. Puedes solicitarla enviando tus datos fiscales a contacto@ajedrezprofesional.com.',
+        a: 'Sí, emitimos factura fiscal CFDI para colegiaturas, pedidos de tienda y convenios escolares. Puedes solicitarla enviando tus datos fiscales a academiaalekhins@gmail.com.',
       },
     ],
   },

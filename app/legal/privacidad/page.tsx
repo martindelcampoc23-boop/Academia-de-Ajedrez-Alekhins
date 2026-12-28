@@ -88,7 +88,7 @@ export default function PrivacyLegalPage() {
               Usted tiene derecho a <strong>Acceder, Rectificar, Cancelar u Oponerse</strong> (Derechos ARCO) al tratamiento de sus datos personales, así como a revocar el consentimiento otorgado.
             </p>
             <p>
-              Para ejercer estos derechos, envíe una solicitud por escrito al correo electrónico <strong className="text-white">privacidad@alekhins.com</strong> indicando su nombre completo, correo registrado y la descripción clara del derecho que desea ejercer. Recibirá respuesta en un plazo no mayor a 15 días hábiles.
+              Para ejercer estos derechos, envíe una solicitud por escrito al correo electrónico <strong className="text-white">academiaalekhins@gmail.com</strong> indicando su nombre completo, correo registrado y la descripción clara del derecho que desea ejercer. Recibirá respuesta en un plazo no mayor a 15 días hábiles.
             </p>
           </section>
 
@@ -111,7 +111,7 @@ export default function PrivacyLegalPage() {
         <div className="p-6 rounded-xl bg-[#121E17] border border-[#2B3E34] flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="space-y-1 text-center sm:text-left">
             <p className="font-bold text-white">Oficina de Privacidad y Datos Personales</p>
-            <p className="text-xs text-[#A8B2A6]">Correo oficial: privacidad@alekhins.com • Ciudad de México</p>
+            <p className="text-xs text-[#A8B2A6]">Correo oficial: academiaalekhins@gmail.com • Ciudad de México</p>
           </div>
           <Link
             href="/legal/terminos"

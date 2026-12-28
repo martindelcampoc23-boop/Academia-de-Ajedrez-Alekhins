@@ -64,8 +64,8 @@ export default function TermsLegalPage() {
               Para cualquier notificación legal, aclaración, factura o soporte, los canales oficiales de contacto son:
             </p>
             <ul className="list-disc pl-5 space-y-1 text-[#A8B2A6]">
-              <li>Correo electrónico general: <strong className="text-white">contacto@alekhins.com</strong></li>
-              <li>Atención a alumnos y tienda: <strong className="text-white">soporte@alekhins.com</strong></li>
+              <li>Correo electrónico general: <strong className="text-white">academiaalekhins@gmail.com</strong></li>
+              <li>Atención a alumnos y tienda: <strong className="text-white">academiaalekhins@gmail.com</strong></li>
               <li>Línea directa y WhatsApp: <strong className="text-white">+52 55 2535 0012</strong></li>
             </ul>
           </section>

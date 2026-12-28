@@ -64,11 +64,11 @@ export function Footer() {
 
           <div className="space-y-2 text-xs text-[#FAF8F2]">
             <a
-              href="mailto:contacto@ajedrezprofesional.com"
+              href="mailto:academiaalekhins@gmail.com"
               className="flex items-center gap-2 hover:text-[#C5A46D] transition"
             >
               <Mail className="w-4 h-4 text-[#C5A46D] shrink-0" />
-              <span>contacto@ajedrezprofesional.com</span>
+              <span>academiaalekhins@gmail.com</span>
             </a>
             <a
               href="https://wa.me/525525350012"

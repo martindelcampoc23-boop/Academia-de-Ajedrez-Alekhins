@@ -7,6 +7,7 @@ import { WishlistButton } from '@/components/ui/WishlistButton';
 import { PriceDisplay } from '@/components/store/PriceDisplay';
 import { QuickAddButton } from '@/components/store/QuickAddButton';
 import { StoreFilterBar } from '@/components/store/StoreFilterBar';
+import { StoreVisitTracker } from '@/components/store/StoreVisitTracker';
 import { STORE_PRODUCTS, STORE_CATEGORIES } from '@/lib/storeData';
 
 export const metadata = {
@@ -84,6 +85,7 @@ export default async function StorePage({
 
   return (
     <div className="min-h-screen bg-[#0F1D30] text-[#FAF8F2] py-12 md:py-16 selection:bg-[#C5A46D] selection:text-[#0F1D30]">
+      <StoreVisitTracker page={selectedCategory ? `/tienda?categoria=${selectedCategory}` : '/tienda'} />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         
         {/* Header de la Tienda */}

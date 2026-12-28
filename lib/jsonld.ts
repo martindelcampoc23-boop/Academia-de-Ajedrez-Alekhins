@@ -26,7 +26,7 @@ export function buildOrganizationLD() {
       contactType: 'customer service',
       availableLanguage: ['Spanish', 'English'],
       telephone: '+52-55-2535-0012',
-      email: 'contacto@ajedrezprofesional.com',
+      email: 'academiaalekhins@gmail.com',
     },
     address: {
       '@type': 'PostalAddress',

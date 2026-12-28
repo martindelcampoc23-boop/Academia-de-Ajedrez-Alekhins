@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
-import { sendWelcomeEmail } from '@/lib/email';
+import { sendWelcomeEmail, notifyAdmin } from '@/lib/email';
 
 const registerSchema = z.object({
   name: z.string().min(2, 'El nombre debe tener al menos 2 caracteres.'),
@@ -65,10 +65,23 @@ export async function POST(req: Request) {
       },
     });
 
-    // Enviar correo de bienvenida (asíncrono, no bloquea respuesta si falla)
+    // Enviar correo de bienvenida al usuario y notificación al administrador
     sendWelcomeEmail(cleanEmail, name.trim()).catch((err) => {
       console.error('⚠️ [Register] Error al enviar correo de bienvenida:', err);
     });
+
+    notifyAdmin({
+      badge: 'NUEVO REGISTRO',
+      title: `Se registró ${name.trim()}`,
+      replyTo: cleanEmail,
+      rows: [
+        { label: 'Nombre', value: name.trim() },
+        { label: 'Correo', value: cleanEmail },
+        { label: 'Rol', value: role || 'STUDENT' },
+        { label: 'Nivel inicial', value: level || 'Principiante' },
+        { label: 'Teléfono', value: phone || 'No proporcionado' },
+      ],
+    }).catch((err) => console.error('⚠️ [Register] Error al notificar admin:', err));
 
     return NextResponse.json(
       {

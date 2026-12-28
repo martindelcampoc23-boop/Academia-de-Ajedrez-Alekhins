@@ -15,7 +15,7 @@ async function main() {
       heroCtaPrimary: 'Conoce nuestros planes',
       heroCtaSecondary: 'Comprar material de ajedrez',
       whatsappNumber: '525525350012',
-      contactEmail: 'contacto@alekhins.com',
+      contactEmail: 'academiaalekhins@gmail.com',
       footerLegalText: '© 2026 Academia de Ajedrez Alekhins. Todos los derechos reservados.'
     }
   });

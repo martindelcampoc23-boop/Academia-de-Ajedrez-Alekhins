@@ -2,6 +2,7 @@ import React from 'react';
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/db';
 import { ProductDetailClient } from '@/components/product/ProductDetailClient';
+import { StoreVisitTracker } from '@/components/store/StoreVisitTracker';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { buildProductLD, buildBreadcrumbLD } from '@/lib/jsonld';
@@ -108,6 +109,7 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-12 space-y-12">
+      <StoreVisitTracker page={`/producto/${product.slug}`} productName={product.name} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productLD) }}

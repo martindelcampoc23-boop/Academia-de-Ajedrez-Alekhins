@@ -1,52 +1,94 @@
 /**
  * lib/email.ts
- * Servicio centralizado de correos transaccionales e informativos para Academia Alekhins.
- * Soporta Resend API y registro estructurado en modo desarrollo.
+ * Servicio centralizado de correos corporativos y notificaciones administrativas para Academia Alekhins.
+ * Soporta Gmail/SMTP (nodemailer) y Resend API.
  */
+import nodemailer from 'nodemailer';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.ajedrezprofesional.com';
-const FROM_EMAIL = process.env.RESEND_FROM_EMAIL || 'Academia Alekhins <contacto@ajedrezprofesional.com>';
-const RESEND_API_KEY = process.env.RESEND_API_KEY;
+export const ADMIN_EMAIL = process.env.ADMIN_NOTIFICATION_EMAIL || 'academiaalekhins@gmail.com';
+const FROM_EMAIL =
+  process.env.RESEND_FROM_EMAIL ||
+  (process.env.SMTP_USER ? `Academia Alekhins <${process.env.SMTP_USER}>` : `Academia Alekhins <${ADMIN_EMAIL}>`);
 
 interface SendEmailParams {
   to: string;
   subject: string;
   html: string;
+  replyTo?: string;
 }
 
-export async function sendEmail({ to, subject, html }: SendEmailParams): Promise<{ success: boolean; id?: string; error?: string }> {
+function getSmtpTransport() {
+  const user = process.env.SMTP_USER;
+  const pass = process.env.SMTP_PASS;
+  if (!user || !pass) return null;
+
+  const host = process.env.SMTP_HOST || 'smtp.gmail.com';
+  const port = Number(process.env.SMTP_PORT || 465);
+
+  return nodemailer.createTransport({
+    host,
+    port,
+    secure: port === 465,
+    auth: { user, pass },
+  });
+}
+
+export async function sendEmail({
+  to,
+  subject,
+  html,
+  replyTo,
+}: SendEmailParams): Promise<{ success: boolean; id?: string; error?: string }> {
   try {
     if (!to) {
       return { success: false, error: 'Destinatario no especificado' };
     }
 
-    if (RESEND_API_KEY) {
+    // 1. Intentar envío vía SMTP (Gmail u otro proveedor) si hay credenciales
+    const transporter = getSmtpTransport();
+    if (transporter) {
+      const info = await transporter.sendMail({
+        from: FROM_EMAIL,
+        to,
+        subject,
+        html,
+        ...(replyTo ? { replyTo } : {}),
+      });
+      console.info(`📧 [EmailService:SMTP] Correo enviado a ${to} (ID: ${info.messageId})`);
+      return { success: true, id: info.messageId };
+    }
+
+    // 2. Alternativa: Resend API si está configurada
+    const resendKey = process.env.RESEND_API_KEY;
+    if (resendKey) {
       const res = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${RESEND_API_KEY}`,
+          Authorization: `Bearer ${resendKey}`,
         },
         body: JSON.stringify({
           from: FROM_EMAIL,
           to: [to],
           subject,
           html,
+          ...(replyTo ? { reply_to: replyTo } : {}),
         }),
       });
 
       const data = await res.json();
       if (!res.ok) {
-        console.warn(`⚠️ [EmailService] Resend API respondió con error:`, data);
+        console.warn(`⚠️ [EmailService:Resend] Error:`, data);
         return { success: false, error: data.message || 'Error en servicio de correo' };
       }
 
-      console.info(`📧 [EmailService] Correo enviado exitosamente a ${to} (ID: ${data.id})`);
+      console.info(`📧 [EmailService:Resend] Correo enviado a ${to} (ID: ${data.id})`);
       return { success: true, id: data.id };
-    } else {
-      console.info(`📬 [EmailService:DEV] Correo simulado a "${to}" | Asunto: "${subject}"`);
-      return { success: true, id: `dev_mock_${Date.now()}` };
     }
+
+    console.info(`📬 [EmailService:DEV] Sin SMTP_PASS ni RESEND_API_KEY. Simulado a "${to}" | Asunto: "${subject}"`);
+    return { success: true, id: `dev_mock_${Date.now()}` };
   } catch (error: any) {
     console.error(`❌ [EmailService] Excepción al enviar correo a ${to}:`, error);
     return { success: false, error: error.message || 'Error de conexión con servicio de correo' };
@@ -95,7 +137,7 @@ function baseEmailTemplate(contentHtml: string): string {
               <tr>
                 <td align="center" style="padding: 24px; background-color: #0F1D30; border-top: 1px solid #233F65; font-size: 11px; color: #9CA3AF; line-height: 1.6;">
                   <p style="margin: 0 0 8px 0;">
-                    © ${new Date().getFullYear()} Academia Alekhins (ajedrezprofesional.com). Todos los derechos reservados.
+                    © ${new Date().getFullYear()} Academia Alekhins (ajedrezprofesional.com) • ${ADMIN_EMAIL}
                   </p>
                   <p style="margin: 0;">
                     <a href="${SITE_URL}" style="color: #C5A46D; text-decoration: none;">Sitio Web</a> • 
@@ -115,24 +157,92 @@ function baseEmailTemplate(contentHtml: string): string {
   `;
 }
 
-// ─── 1. Correo de Bienvenida / Registro ─────────────────────────────────────────
+function escapeHtml(v: unknown): string {
+  return String(v ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+// ─── 0. Notificación Administrativa Central (siempre a academiaalekhins@gmail.com) ─
+export async function notifyAdmin(params: {
+  badge: string;
+  title: string;
+  rows: { label: string; value: string }[];
+  extraHtml?: string;
+  replyTo?: string;
+}) {
+  const rowsHtml = params.rows
+    .map(
+      (r) => `
+      <tr>
+        <td style="padding: 8px 10px; border-bottom: 1px solid #233F65; font-size: 12px; color: #9CA3AF; width: 36%;">${escapeHtml(r.label)}</td>
+        <td style="padding: 8px 10px; border-bottom: 1px solid #233F65; font-size: 13px; color: #FAF8F2; font-weight: 600;">${escapeHtml(r.value)}</td>
+      </tr>
+    `
+    )
+    .join('');
+
+  const content = `
+    <div style="margin-bottom: 18px;">
+      <span style="background-color: #0F1D30; color: #C5A46D; font-size: 10px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; padding: 4px 10px; border-radius: 20px; border: 1px solid #C5A46D;">
+        ${escapeHtml(params.badge)}
+      </span>
+      <h2 style="color: #FAF8F2; font-size: 20px; margin: 12px 0 4px 0; font-family: Georgia, serif;">
+        ${escapeHtml(params.title)}
+      </h2>
+      <p style="font-size: 12px; color: #9CA3AF; margin: 0;">
+        Fecha y hora: ${new Date().toLocaleString('es-MX', { timeZone: 'America/Mexico_City' })} (CDMX)
+      </p>
+    </div>
+
+    <div style="background-color: #0F1D30; border: 1px solid #233F65; border-radius: 12px; padding: 12px 16px; margin: 16px 0;">
+      <table border="0" cellpadding="0" cellspacing="0" width="100%">
+        ${rowsHtml}
+      </table>
+    </div>
+
+    ${params.extraHtml || ''}
+
+    <div style="text-align: center; margin-top: 24px;">
+      <a href="${SITE_URL}/admin" style="background-color: #C5A46D; color: #0F1D30; font-weight: bold; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-size: 13px; display: inline-block;">
+        Abrir Panel Administrativo
+      </a>
+    </div>
+  `;
+
+  return sendEmail({
+    to: ADMIN_EMAIL,
+    subject: `[Academia Alekhins] ${params.badge}: ${params.title}`,
+    html: baseEmailTemplate(content),
+    replyTo: params.replyTo,
+  });
+}
+
+// ─── 1. Correo Corporativo de Bienvenida / Registro ─────────────────────────────
 export async function sendWelcomeEmail(to: string, name: string) {
+  const safeName = escapeHtml(name);
   const content = `
     <h2 style="color: #C5A46D; font-size: 20px; margin-top: 0; margin-bottom: 16px; font-family: Georgia, serif;">
-      ¡Te damos la bienvenida a Academia Alekhins, ${name}!
+      ¡Te damos la bienvenida a Academia Alekhins, ${safeName}!
     </h2>
     <p style="font-size: 14px; line-height: 1.7; color: #FAF8F2;">
-      Es un gran honor recibirte en nuestra comunidad ajedrecística. Tu cuenta ha sido creada exitosamente y ya tienes acceso a nuestro ecosistema de formación y tienda especializada.
+      Es un honor recibirte en nuestra institución ajedrecística, dirigida por el <strong>MI Roberto Abel Martín del Campo Cárdenas</strong>. Tu cuenta ha sido activada oficialmente.
     </p>
     
     <div style="background-color: #0F1D30; border: 1px solid #233F65; border-radius: 12px; padding: 20px; margin: 24px 0;">
-      <h3 style="color: #FAF8F2; font-size: 14px; margin-top: 0; margin-bottom: 12px;">Lo que puedes hacer ahora:</h3>
+      <h3 style="color: #FAF8F2; font-size: 14px; margin-top: 0; margin-bottom: 12px;">Tu acceso incluye:</h3>
       <ul style="margin: 0; padding-left: 20px; font-size: 13px; color: #C4CBD4; line-height: 1.8;">
-        <li>Realizar nuestro <strong style="color: #C5A46D;">Test Diagnóstico de Nivel</strong> en 10 minutos.</li>
-        <li>Explorar los <strong style="color: #C5A46D;">Programas Académicos</strong> para todos los niveles.</li>
-        <li>Adquirir relojes DGT, tableros y libros oficiales en la <strong style="color: #C5A46D;">Tienda Especializada</strong>.</li>
+        <li><strong style="color: #C5A46D;">Test Diagnóstico de Nivel (10 min):</strong> evalúa tu juego y recibe recomendación de grupo (Amateur o Pro).</li>
+        <li><strong style="color: #C5A46D;">Programas Académicos:</strong> Clases 1 a 1 o grupos Amateur (-1800 Elo) y Pro (+1800 Elo).</li>
+        <li><strong style="color: #C5A46D;">Tienda Oficial:</strong> sets Staunton, relojes DGT y literatura especializada con seguimiento de pedidos.</li>
       </ul>
     </div>
+
+    <p style="font-size: 13px; color: #C4CBD4; line-height: 1.6;">
+      Si necesitas asesoría académica o soporte, responde directamente a este correo o escríbenos a <strong style="color: #C5A46D;">${ADMIN_EMAIL}</strong>.
+    </p>
 
     <div style="text-align: center; margin: 32px 0 16px 0;">
       <a href="${SITE_URL}/mi-cuenta" style="background-color: #C5A46D; color: #0F1D30; font-weight: bold; text-decoration: none; padding: 14px 28px; border-radius: 8px; font-size: 14px; display: inline-block;">
@@ -143,8 +253,9 @@ export async function sendWelcomeEmail(to: string, name: string) {
 
   return sendEmail({
     to,
-    subject: '¡Bienvenido a Academia Alekhins!',
+    subject: '¡Bienvenido a Academia Alekhins! Tu cuenta ha sido creada',
     html: baseEmailTemplate(content),
+    replyTo: ADMIN_EMAIL,
   });
 }
 
@@ -167,7 +278,7 @@ export async function sendOrderConfirmationEmail(params: {
       (item) => `
       <tr>
         <td style="padding: 12px 0; border-bottom: 1px solid #233F65; font-size: 13px; color: #FAF8F2;">
-          <strong>${item.quantity}x</strong> ${item.productName} ${item.variantName ? `(${item.variantName})` : ''}
+          <strong>${item.quantity}x</strong> ${escapeHtml(item.productName)} ${item.variantName ? `(${escapeHtml(item.variantName)})` : ''}
         </td>
         <td align="right" style="padding: 12px 0; border-bottom: 1px solid #233F65; font-size: 13px; color: #C5A46D; font-weight: bold;">
           $${item.totalPrice.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN
@@ -183,10 +294,10 @@ export async function sendOrderConfirmationEmail(params: {
         Pago Confirmado
       </span>
       <h2 style="color: #FAF8F2; font-size: 22px; margin: 12px 0 4px 0; font-family: Georgia, serif;">
-        ¡Gracias por tu compra, ${customerName}!
+        ¡Gracias por tu compra, ${escapeHtml(customerName)}!
       </h2>
       <p style="font-size: 13px; color: #C4CBD4; margin: 0;">
-        Número de Pedido: <strong style="color: #C5A46D; font-family: monospace;">${orderNumber}</strong>
+        Número de Pedido: <strong style="color: #C5A46D; font-family: monospace;">${escapeHtml(orderNumber)}</strong>
       </p>
     </div>
 
@@ -194,7 +305,6 @@ export async function sendOrderConfirmationEmail(params: {
       Hemos recibido tu pedido correctamente. Nuestro equipo ya está preparando tu material reglamentario de ajedrez para su envío asegurado.
     </p>
 
-    <!-- Resumen de Artículos -->
     <div style="background-color: #0F1D30; border: 1px solid #233F65; border-radius: 12px; padding: 20px; margin: 24px 0;">
       <h3 style="color: #C5A46D; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; margin-top: 0; margin-bottom: 12px; border-bottom: 1px solid #233F65; padding-bottom: 8px;">
         Desglose de Artículos
@@ -203,7 +313,6 @@ export async function sendOrderConfirmationEmail(params: {
         ${itemsHtml}
       </table>
 
-      <!-- Totales -->
       <table border="0" cellpadding="0" cellspacing="0" width="100%" style="margin-top: 16px; font-size: 13px;">
         <tr>
           <td style="padding: 4px 0; color: #C4CBD4;">Subtotal:</td>
@@ -241,20 +350,21 @@ export async function sendOrderConfirmationEmail(params: {
     to,
     subject: `Confirmación de Pedido #${orderNumber} — Academia Alekhins`,
     html: baseEmailTemplate(content),
+    replyTo: ADMIN_EMAIL,
   });
 }
 
-// ─── 3. Correo de Confirmación de Contacto / Lead ──────────────────────────────
+// ─── 3. Correo de Confirmación de Contacto / Lead / Evaluación ──────────────────
 export async function sendContactConfirmationEmail(to: string, name: string) {
   const content = `
     <h2 style="color: #C5A46D; font-size: 20px; margin-top: 0; margin-bottom: 16px; font-family: Georgia, serif;">
-      ¡Hola ${name}, recibimos tu solicitud!
+      ¡Hola ${escapeHtml(name)}, recibimos tu solicitud!
     </h2>
     <p style="font-size: 14px; line-height: 1.7; color: #FAF8F2;">
       Muchas gracias por comunicarte con Academia Alekhins. Tu mensaje ha sido canalizado con nuestro equipo académico y de admisiones.
     </p>
     <p style="font-size: 14px; line-height: 1.7; color: #C4CBD4;">
-      Un asesor se pondrá en contacto contigo en menos de 24 horas hábiles para resolver tus dudas y recomendarte el programa o material ideal para tus metas.
+      Un asesor se pondrá en contacto contigo en menos de 24 horas hábiles para resolver tus dudas y recomendarte el grupo o material ideal.
     </p>
     
     <div style="text-align: center; margin: 28px 0 12px 0;">
@@ -268,5 +378,62 @@ export async function sendContactConfirmationEmail(to: string, name: string) {
     to,
     subject: 'Hemos recibido tu solicitud — Academia Alekhins',
     html: baseEmailTemplate(content),
+    replyTo: ADMIN_EMAIL,
+  });
+}
+
+// ─── 4. Correo Corporativo de Confirmación de Inscripción / Membresía ─────────
+export async function sendSubscriptionConfirmationEmail(to: string, name: string, planName: string, price: number) {
+  const content = `
+    <h2 style="color: #C5A46D; font-size: 20px; margin-top: 0; margin-bottom: 16px; font-family: Georgia, serif;">
+      ¡Inscripción confirmada en ${escapeHtml(planName)}!
+    </h2>
+    <p style="font-size: 14px; line-height: 1.7; color: #FAF8F2;">
+      Hola ${escapeHtml(name)}, tu inscripción en Academia Alekhins ha sido activada exitosamente.
+    </p>
+    <div style="background-color: #0F1D30; border: 1px solid #233F65; border-radius: 12px; padding: 18px; margin: 20px 0; font-size: 13px; color: #C4CBD4;">
+      <p style="margin: 0 0 8px 0;"><strong style="color: #C5A46D;">Programa:</strong> ${escapeHtml(planName)}</p>
+      <p style="margin: 0 0 8px 0;"><strong style="color: #C5A46D;">Inversión:</strong> $${price.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN</p>
+      <p style="margin: 0;"><strong style="color: #C5A46D;">Acceso incluido:</strong> Clases en vivo + Plataforma Chessgora.com</p>
+    </div>
+    <div style="text-align: center; margin: 24px 0 12px 0;">
+      <a href="${SITE_URL}/mi-cuenta" style="background-color: #C5A46D; color: #0F1D30; font-weight: bold; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-size: 13px; display: inline-block;">
+        Ir a Mi Cuenta
+      </a>
+    </div>
+  `;
+
+  return sendEmail({
+    to,
+    subject: `Inscripción Confirmada: ${planName} — Academia Alekhins`,
+    html: baseEmailTemplate(content),
+    replyTo: ADMIN_EMAIL,
+  });
+}
+
+// ─── 5. Correo de Restablecimiento de Contraseña ──────────────────────────────
+export async function sendPasswordResetEmail(to: string, resetUrl: string) {
+  const content = `
+    <h2 style="color: #C5A46D; font-size: 20px; margin-top: 0; margin-bottom: 16px; font-family: Georgia, serif;">
+      Restablecer tu contraseña
+    </h2>
+    <p style="font-size: 14px; line-height: 1.7; color: #FAF8F2;">
+      Recibimos una solicitud para restablecer la contraseña de tu cuenta en Academia Alekhins.
+    </p>
+    <div style="text-align: center; margin: 28px 0;">
+      <a href="${resetUrl}" style="background-color: #C5A46D; color: #0F1D30; font-weight: bold; text-decoration: none; padding: 14px 28px; border-radius: 8px; font-size: 14px; display: inline-block;">
+        Restablecer Contraseña
+      </a>
+    </div>
+    <p style="font-size: 12px; color: #9CA3AF;">
+      Este enlace expirará en 1 hora. Si no solicitaste este cambio, ignora este correo.
+    </p>
+  `;
+
+  return sendEmail({
+    to,
+    subject: 'Restablecer contraseña — Academia Alekhins',
+    html: baseEmailTemplate(content),
+    replyTo: ADMIN_EMAIL,
   });
 }
