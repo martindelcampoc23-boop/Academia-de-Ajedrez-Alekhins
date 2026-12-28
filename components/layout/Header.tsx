@@ -49,7 +49,11 @@ export function Header() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const isHome = pathname === '/';
+  const isStore =
+    pathname.startsWith('/tienda') ||
+    pathname.startsWith('/producto') ||
+    pathname.startsWith('/carrito') ||
+    pathname.startsWith('/checkout');
 
   const isAcademyActive =
     pathname.startsWith('/la-academia') ||
@@ -69,7 +73,7 @@ export function Header() {
               </span>
               <span className="text-[#4B5563]">|</span>
               <span className="truncate">Director Académico: MI Roberto Martín del Campo Cárdenas</span>
-              {!isHome && (
+              {isStore && (
                 <>
                   <span className="text-[#4B5563] hidden lg:inline">|</span>
                   <span className="text-emerald-400 font-semibold hidden lg:inline shrink-0">
@@ -79,7 +83,7 @@ export function Header() {
               )}
             </div>
 
-            {!isHome && (
+            {isStore && (
               <div className="flex items-center gap-4 font-medium shrink-0">
                 {/* Selector de Moneda Funcional (MXN / USD) */}
                 <div className="flex items-center gap-1.5 bg-[#172B46] px-2 py-0.5 rounded border border-[#233F65]">
@@ -375,7 +379,7 @@ export function Header() {
           <div className="lg:hidden bg-[#0F1D30] border-t border-[#1C3454] px-4 py-6 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-[#1C3454] text-xs">
               <span className="text-[#C5A46D] font-bold">AJEDREZPROFESIONAL.COM</span>
-              {!isHome && (
+              {isStore && (
                 <button
                   type="button"
                   onClick={() => setCurrency(currency === 'MXN' ? 'USD' : 'MXN')}
