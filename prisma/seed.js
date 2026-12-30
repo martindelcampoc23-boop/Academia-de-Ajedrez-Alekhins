@@ -405,45 +405,6 @@ async function main() {
       tags: 'jacob aagaard, sam shankland, roberto martin del campo, gran maestro',
       videoUrl: '/videos/aagaard-shankland-roberto.mp4',
       isPremium: false
-    },
-    {
-      title: 'Cómo Calcular Variantes Largas sin Cometer Errores Tácticos',
-      slug: 'como-calcular-variantes-largas',
-      thumbnail: '/apertura italiana.jpg',
-      instructorName: 'MI Roberto Martín del Campo',
-      categoryId: catTactica.id,
-      level: 'Intermedio / Avanzado',
-      durationMinutes: 48,
-      description: 'En esta clase magistral, el MI Roberto Martín del Campo enseña la técnica de jugadas candidatas, árboles de decisión y visualización ciega del tablero sin equivocarse.',
-      tags: 'táctica, cálculo, combinaciones, maestría, candidatos',
-      videoUrl: 'https://www.youtube.com/watch?v=EvJB7hol9JA',
-      isPremium: false
-    },
-    {
-      title: 'Dominando la Defensa Siciliana Variante Najdorf',
-      slug: 'dominando-la-defensa-siciliana-najdorf',
-      thumbnail: '/disculpen_las_aperturas_2.jpg',
-      instructorName: 'MI Roberto Martín del Campo',
-      categoryId: catAperturas.id,
-      level: 'Avanzado',
-      durationMinutes: 62,
-      description: 'Estructuras de peones clave, ideas temáticas de ruptura d5 y f5, contraataque en el flanco de dama y planes dinámicos en el flanco de rey.',
-      tags: 'aperturas, siciliana, najdorf, e4, repertorio',
-      videoUrl: 'https://www.youtube.com/watch?v=EvJB7hol9JA',
-      isPremium: false
-    },
-    {
-      title: 'Técnica de Finales Prácticos: Torres y Peones en Competición',
-      slug: 'tecnica-finales-practicos-torres',
-      thumbnail: '/713QtLhmJiL._AC_SX679_.jpg',
-      instructorName: 'MI Roberto Martín del Campo',
-      categoryId: catFinales.id,
-      level: 'Intermedio',
-      durationMinutes: 55,
-      description: 'Cómo ganar finales con ventaja mínima y defender posiciones de tablas teóricas con el método de Philidor y la actividad del rey.',
-      tags: 'finales, torres, tarrasch, philidor, tecnica',
-      videoUrl: 'https://www.youtube.com/watch?v=EvJB7hol9JA',
-      isPremium: false
     }
   ];
 
