@@ -17,6 +17,7 @@ import {
   X,
   Zap,
   ClipboardCheck,
+  Video,
 } from 'lucide-react';
 
 const NAV_ITEMS = [
@@ -29,6 +30,7 @@ const NAV_ITEMS = [
   { href: '/admin/evaluaciones', label: 'Resultados Tests', icon: ClipboardCheck, adminOnly: true },
   { href: '/admin/leads', label: 'CRM / Leads', icon: Users },
   { href: '/admin/actividad', label: 'Bitácora', icon: History },
+  { href: '/aula-virtual', label: 'Aula Virtual', icon: Video },
   { href: '/entrenamiento-tactico', label: 'Modo Entrenamiento', icon: Zap },
 ];
 

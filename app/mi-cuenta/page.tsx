@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getCurrentUser } from '@/lib/auth';
-import { User, BookOpen, ShoppingBag, CreditCard, ShieldCheck, LogOut, Zap } from 'lucide-react';
+import { User, BookOpen, ShoppingBag, CreditCard, ShieldCheck, LogOut, Zap, Video } from 'lucide-react';
 
 export const metadata = {
   title: 'Mi Cuenta & Portal del Alumno | Academia Alekhins',
@@ -114,6 +114,19 @@ export default async function AccountPage() {
           </h3>
           <p className="text-xs text-ivory-muted">
             Puzzle Storm, Supervivencia, táctica por temas, coordenadas, historial de puntos y revisión de fallos.
+          </p>
+        </Link>
+
+        {/* Aula Virtual en Vivo */}
+        <Link href="/aula-virtual" className="card-carbon p-6 space-y-4 hover:border-champagne transition group border-emerald-500/40 bg-gradient-to-br from-emerald-950/30 to-carbon-dark">
+          <div className="w-10 h-10 rounded bg-emerald-500/15 border border-emerald-400 flex items-center justify-center text-emerald-300">
+            <Video className="w-5 h-5" />
+          </div>
+          <h3 className="font-serif-editorial text-lg font-bold text-ivory group-hover:text-champagne transition">
+            Aula Virtual
+          </h3>
+          <p className="text-xs text-ivory-muted">
+            Clases en vivo con tablero sincronizado en tiempo real, flechas, indicaciones y videollamada Jitsi.
           </p>
         </Link>
       </div>

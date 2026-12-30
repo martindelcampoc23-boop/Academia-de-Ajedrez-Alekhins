@@ -30,6 +30,7 @@ import {
   Eye,
   Check,
   Zap,
+  Video,
 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
@@ -367,6 +368,13 @@ export default function MaestroPage() {
         </div>
 
         <div className="flex items-center gap-3">
+          <Link
+            href="/aula-virtual"
+            className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition flex items-center gap-1.5"
+          >
+            <Video className="w-3.5 h-3.5" />
+            <span>Aula Virtual</span>
+          </Link>
           <Link
             href="/entrenamiento-tactico"
             className="px-4 py-2 rounded-lg bg-[#D8B155] hover:bg-[#e5c26b] text-[#0B1510] text-xs font-extrabold transition flex items-center gap-1.5"

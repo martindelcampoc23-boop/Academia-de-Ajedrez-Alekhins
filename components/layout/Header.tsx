@@ -358,6 +358,15 @@ export function Header() {
                     <span>Modo Entrenamiento</span>
                   </Link>
 
+                  <Link
+                    href="/aula-virtual"
+                    onClick={() => setUserDropdownOpen(false)}
+                    className="flex items-center gap-2 px-4 py-2.5 hover:bg-[#172B46] hover:text-[#C5A46D] transition"
+                  >
+                    <Video className="w-4 h-4 text-emerald-400" />
+                    <span>Aula Virtual</span>
+                  </Link>
+
                   {(role === 'SUPERADMIN' || role === 'ADMIN' || role === 'COACH') && (
                     <Link
                       href="/admin"
@@ -433,6 +442,9 @@ export function Header() {
               </Link>
               <Link href="/entrenamiento-tactico" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-[#C5A46D] hover:text-white inline-flex items-center gap-1.5">
                 <Zap className="w-3.5 h-3.5" /> Modo Entrenamiento
+              </Link>
+              <Link href="/aula-virtual" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-emerald-300 hover:text-white inline-flex items-center gap-1.5">
+                <Video className="w-3.5 h-3.5" /> Aula Virtual
               </Link>
               <Link href="/entrenadores" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-[#FAF8F2] hover:text-[#C5A46D]">
                 Entrenadores

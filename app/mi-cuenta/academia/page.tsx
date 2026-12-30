@@ -30,12 +30,20 @@ export default async function StudentAcademyPage() {
             Área Privada del Alumno
           </h1>
         </div>
-        <Link
-          href="/entrenamiento-tactico"
-          className="btn-champagne text-xs px-5 py-2.5 inline-flex items-center gap-2 shrink-0 self-start sm:self-auto"
-        >
-          <Zap className="w-4 h-4" /> Modo Entrenamiento
-        </Link>
+        <div className="flex flex-wrap gap-2 self-start sm:self-auto">
+          <Link
+            href="/aula-virtual"
+            className="btn-champagne text-xs px-4 py-2.5 inline-flex items-center gap-2 shrink-0"
+          >
+            <Video className="w-4 h-4" /> Aula Virtual
+          </Link>
+          <Link
+            href="/entrenamiento-tactico"
+            className="btn-outline-gold text-xs px-4 py-2.5 inline-flex items-center gap-2 shrink-0"
+          >
+            <Zap className="w-4 h-4" /> Modo Entrenamiento
+          </Link>
+        </div>
       </div>
 
       {/* Próxima Clase Live Alert */}
@@ -51,14 +59,12 @@ export default async function StudentAcademyPage() {
             Profesor: MI Roberto Martín del Campo • Jueves 20 de Agosto, 18:00 hrs (CDMX)
           </p>
         </div>
-        <a
-          href="https://zoom.us"
-          target="_blank"
-          rel="noreferrer"
-          className="btn-champagne text-xs px-5 py-2.5 shrink-0"
+        <Link
+          href="/aula-virtual"
+          className="btn-champagne text-xs px-5 py-2.5 shrink-0 inline-flex items-center gap-2"
         >
-          Unirse a Clase Zoom
-        </a>
+          <Video className="w-4 h-4" /> Entrar al Aula Virtual
+        </Link>
       </div>
 
       {/* Grid Features */}

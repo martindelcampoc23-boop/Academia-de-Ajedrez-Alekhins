@@ -17,6 +17,7 @@ import {
   Plus,
   Zap,
   ClipboardCheck,
+  Video,
 } from 'lucide-react';
 
 export const metadata = {
@@ -146,6 +147,7 @@ export default async function AdminDashboardPage() {
     { href: '/admin/pedidos', label: 'Ver pedidos', icon: ShoppingBag },
     { href: '/admin/leads', label: 'Atender leads', icon: Users },
     { href: '/admin/evaluaciones', label: 'Resultados Tests', icon: ClipboardCheck },
+    { href: '/aula-virtual', label: 'Aula Virtual', icon: Video },
     { href: '/entrenamiento-tactico', label: 'Modo Entrenamiento', icon: Zap },
   ];
 
