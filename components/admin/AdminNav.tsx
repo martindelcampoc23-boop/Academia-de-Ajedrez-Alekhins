@@ -15,6 +15,7 @@ import {
   ExternalLink,
   Menu,
   X,
+  Zap,
 } from 'lucide-react';
 
 const NAV_ITEMS = [
@@ -26,6 +27,7 @@ const NAV_ITEMS = [
   { href: '/admin/alumnos', label: 'Alumnos', icon: Crown },
   { href: '/admin/leads', label: 'CRM / Leads', icon: Users },
   { href: '/admin/actividad', label: 'Bitácora', icon: History },
+  { href: '/entrenamiento-tactico', label: 'Modo Entrenamiento', icon: Zap },
 ];
 
 export function AdminNav({ userName, role }: { userName: string; role: string }) {

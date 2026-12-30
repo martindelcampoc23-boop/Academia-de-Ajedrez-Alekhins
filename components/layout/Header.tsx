@@ -22,6 +22,7 @@ import {
   Award,
   Users,
   Building2,
+  Zap,
 } from 'lucide-react';
 
 export function Header() {
@@ -225,6 +226,18 @@ export function Header() {
             </Link>
 
             <Link
+              href="/entrenamiento-tactico"
+              className={`py-2 transition hover:text-[#C5A46D] inline-flex items-center gap-1 whitespace-nowrap ${
+                pathname.startsWith('/entrenamiento-tactico')
+                  ? 'text-[#C5A46D] font-bold border-b-2 border-[#C5A46D]'
+                  : 'text-[#E5DFD1]'
+              }`}
+            >
+              <Zap className="w-3.5 h-3.5 text-[#C5A46D]" />
+              <span>Entrenamiento</span>
+            </Link>
+
+            <Link
               href="/tienda"
               className={`py-2 transition hover:text-[#C5A46D] whitespace-nowrap ${
                 pathname.startsWith('/tienda') || pathname.startsWith('/producto')
@@ -336,6 +349,15 @@ export function Header() {
                     <span>Mi Cuenta &amp; Suscripciones</span>
                   </Link>
 
+                  <Link
+                    href="/entrenamiento-tactico"
+                    onClick={() => setUserDropdownOpen(false)}
+                    className="flex items-center gap-2 px-4 py-2.5 hover:bg-[#172B46] hover:text-[#C5A46D] transition"
+                  >
+                    <Zap className="w-4 h-4 text-[#C5A46D]" />
+                    <span>Modo Entrenamiento</span>
+                  </Link>
+
                   {(role === 'SUPERADMIN' || role === 'ADMIN' || role === 'COACH') && (
                     <Link
                       href="/admin"
@@ -408,6 +430,9 @@ export function Header() {
               </Link>
               <Link href="/evaluacion" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-[#C5A46D] hover:text-white">
                 Test Diagnóstico de Nivel
+              </Link>
+              <Link href="/entrenamiento-tactico" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-[#C5A46D] hover:text-white inline-flex items-center gap-1.5">
+                <Zap className="w-3.5 h-3.5" /> Modo Entrenamiento
               </Link>
               <Link href="/entrenadores" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-[#FAF8F2] hover:text-[#C5A46D]">
                 Entrenadores

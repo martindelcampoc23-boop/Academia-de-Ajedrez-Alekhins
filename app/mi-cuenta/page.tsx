@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getCurrentUser } from '@/lib/auth';
-import { User, BookOpen, ShoppingBag, CreditCard, ShieldCheck, LogOut } from 'lucide-react';
+import { User, BookOpen, ShoppingBag, CreditCard, ShieldCheck, LogOut, Zap } from 'lucide-react';
 
 export const metadata = {
   title: 'Mi Cuenta & Portal del Alumno | Academia Alekhins',
@@ -101,6 +101,19 @@ export default async function AccountPage() {
           </h3>
           <p className="text-xs text-ivory-muted">
             Resuelve ejercicios con tableros asignados por tu maestro y recibe retroalimentación.
+          </p>
+        </Link>
+
+        {/* Modo Entrenamiento */}
+        <Link href="/entrenamiento-tactico" className="card-carbon p-6 space-y-4 hover:border-champagne transition group border-champagne/40 bg-gradient-to-br from-walnut/30 to-carbon-dark">
+          <div className="w-10 h-10 rounded bg-champagne/15 border border-champagne flex items-center justify-center text-champagne">
+            <Zap className="w-5 h-5" />
+          </div>
+          <h3 className="font-serif-editorial text-lg font-bold text-ivory group-hover:text-champagne transition">
+            Modo Entrenamiento
+          </h3>
+          <p className="text-xs text-ivory-muted">
+            Puzzle Storm, Supervivencia, táctica por temas, coordenadas, historial de puntos y revisión de fallos.
           </p>
         </Link>
       </div>

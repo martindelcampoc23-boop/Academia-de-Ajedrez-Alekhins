@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { prisma } from '@/lib/db';
-import { BookOpen, Video, FileCode, Calendar, ArrowLeft, Download, CheckCircle } from 'lucide-react';
+import { BookOpen, Video, FileCode, Calendar, ArrowLeft, Download, CheckCircle, Zap } from 'lucide-react';
 
 export const metadata = {
   title: 'Área del Alumno | Academia Alekhins',
@@ -21,7 +21,7 @@ export default async function StudentAcademyPage() {
         <ArrowLeft className="w-3.5 h-3.5" /> Volver a Mi Cuenta
       </Link>
 
-      <div className="border-b border-stone-border pb-4 flex justify-between items-end">
+      <div className="border-b border-stone-border pb-4 flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4">
         <div>
           <span className="text-xs uppercase font-bold tracking-widest text-champagne block">
             Campus Virtual
@@ -30,6 +30,12 @@ export default async function StudentAcademyPage() {
             Área Privada del Alumno
           </h1>
         </div>
+        <Link
+          href="/entrenamiento-tactico"
+          className="btn-champagne text-xs px-5 py-2.5 inline-flex items-center gap-2 shrink-0 self-start sm:self-auto"
+        >
+          <Zap className="w-4 h-4" /> Modo Entrenamiento
+        </Link>
       </div>
 
       {/* Próxima Clase Live Alert */}

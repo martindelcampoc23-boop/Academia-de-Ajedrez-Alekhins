@@ -15,6 +15,7 @@ import {
   EyeOff,
   History,
   Plus,
+  Zap,
 } from 'lucide-react';
 
 export const metadata = {
@@ -143,6 +144,7 @@ export default async function AdminDashboardPage() {
     { href: '/admin/ingresos', label: 'Registrar ingreso', icon: GraduationCap },
     { href: '/admin/pedidos', label: 'Ver pedidos', icon: ShoppingBag },
     { href: '/admin/leads', label: 'Atender leads', icon: Users },
+    { href: '/entrenamiento-tactico', label: 'Modo Entrenamiento', icon: Zap },
   ];
 
   return (
