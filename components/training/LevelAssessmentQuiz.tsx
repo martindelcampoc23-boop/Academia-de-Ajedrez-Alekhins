@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   Timer,
@@ -575,6 +575,319 @@ const EXTRA: ChessQuestion[] = [
   },
 ];
 
+// 19 preguntas avanzadas (nivel 4) para completar exactamente 50 preguntas de ajedrez en la Evaluación Completa (12 + 19 + 19 = 50)
+const ADVANCED: ChessQuestion[] = [
+  {
+    kind: 'chess',
+    id: 'a-smothered',
+    category: 'Táctica',
+    level: 4,
+    prompt: 'Juegan blancas. ¿Cómo se remata con el clásico «mate ahogado»?',
+    fen: '5r1k/6pp/7N/8/8/1Q6/6PP/6K1 w - - 0 1',
+    options: [
+      '1.Dg8+ Txg8 2.Cf7#',
+      '1.Cf7+ Txf7 2.Dxf7',
+      '1.Db8 Txb8 2.Cf7+',
+      '1.Df7 Txf7 2.Cxf7+',
+    ],
+    correct: 0,
+    explanation:
+      'Sacrificio clásico de dama: tras 1.Dg8+! la única legal es 1...Txg8, encerrando al propio rey negro y permitiendo 2.Cf7#.',
+  },
+  {
+    kind: 'chess',
+    id: 'a-anastasia',
+    category: 'Táctica',
+    level: 4,
+    prompt: 'Juegan blancas. Encuentra el remate forzado (Mate de Anastasia).',
+    fen: 'r4rk1/4Nppp/8/7Q/8/R7/6PP/6K1 w - - 0 1',
+    options: [
+      '1.Th3 h6 2.Df5',
+      '1.Dxh7+ Rxh7 2.Th3#',
+      '1.Cg6 fxg6 2.Dd5+',
+      '1.Dh6 gxh6 2.Tg3+',
+    ],
+    correct: 1,
+    explanation:
+      'El caballo en e7 controla g8 y g6. Tras 1.Dxh7+! Rxh7 (única), la torre entra con 2.Th3# dando el clásico Mate de Anastasia.',
+  },
+  {
+    kind: 'chess',
+    id: 'a-boden',
+    category: 'Táctica',
+    level: 4,
+    prompt: 'Juegan blancas. ¿Qué sacrificio ejecuta el «Mate de Boden»?',
+    fen: '2kr3r/pp3ppp/2n5/8/5B2/2Q5/PPP2PPP/2KR1B2 w - - 0 1',
+    options: [
+      '1.Txd8+ Rxd8 2.Aa6',
+      '1.Dxc6+ bxc6 2.Aa6#',
+      '1.Aa6 Dxc3?',
+      '1.Ae5 Txd1+',
+    ],
+    correct: 1,
+    explanation:
+      'En el Mate de Boden se sacrifica la dama para despejar la diagonal a6-c8: 1.Dxc6+! bxc6 (única) 2.Aa6#, con ambos alfiles cruzando al rey.',
+  },
+  {
+    kind: 'chess',
+    id: 'a-wrong-bishop',
+    category: 'Finales',
+    level: 4,
+    prompt: 'Juegan negras. El peón de h6 quiere coronar en h8 (casilla oscura) con alfil de casillas claras. ¿Cuál es el resultado teórico?',
+    fen: '7k/8/7P/6K1/8/8/4B3/8 b - - 0 1',
+    options: [
+      'Ganan las blancas con 1...Rg8 2.Ac4+',
+      'Tablas teóricas: el rey negro no puede ser desalojado de la esquina h8',
+      'Ganan las blancas forzando zugzwang en g6',
+      'Ganan las negras por ahogado forzado',
+    ],
+    correct: 1,
+    explanation:
+      'Regla de oro del final: peón de torre (a o h) con alfil del color contrario a la casilla de coronación (h8 es oscura y el alfil de e2 es de casillas claras) es tablas teóricas si el rey defensor controla la esquina.',
+  },
+  {
+    kind: 'chess',
+    id: 'a-vancura',
+    category: 'Finales',
+    level: 4,
+    prompt: 'En el final de torre y peón de torre en sexta fila contra torre (posición de Vancura), ¿cuál es el método defensivo correcto?',
+    options: [
+      'Colocar el rey defensor delante del peón en octava',
+      'Mantener la torre en la sexta fila atacando el peón lateralmente desde el lado largo (f6/g6)',
+      'Dar jaques infinitos desde la primera fila',
+      'Avanzar el rey hacia el centro lejos de la esquina',
+    ],
+    correct: 1,
+    explanation:
+      'En la posición de Vancura (con el rey defensor cortado), la torre en la sexta fila hostiga al peón desde lejos e impide que el rey atacante encuentre refugio contra los jaques.',
+  },
+  {
+    kind: 'chess',
+    id: 'a-triangulacion',
+    category: 'Finales',
+    level: 4,
+    prompt: 'En un final de reyes y peones con casillas conjugadas, ¿para qué se emplea la técnica de «triangulación»?',
+    options: [
+      'Para acercar el rey al centro en tres tiempos exactos',
+      'Para regresar a la misma casilla habiendo cedido el turno (poner en zugzwang) al rival',
+      'Para crear un peón pasado protegido en tres jugadas',
+      'Para forzar tablas por triple repetición',
+    ],
+    correct: 1,
+    explanation:
+      'Cuando ambos reyes se vigilan mediante casillas correspondientes, triangular permite perder un tiempo con el rey y obligar al rival a ceder el paso en zugzwang.',
+  },
+  {
+    kind: 'chess',
+    id: 'a-fortaleza',
+    category: 'Finales',
+    level: 4,
+    prompt: '¿Qué define una «fortaleza» en el final de ajedrez?',
+    options: [
+      'Una estructura donde el rey nunca puede recibir jaque',
+      'Una posición defensiva con desventaja material en la que el bando fuerte no puede progresar ni romper el bloqueo',
+      'El enroque con fianchetto intacto y torre en e1',
+      'Dos torres dobladas en séptima fila',
+    ],
+    correct: 1,
+    explanation:
+      'Una fortaleza (por ejemplo dama contra torre y peón protegido, o torre contra alfil con bloqueo) garantiza tablas pese a tener menos material.',
+  },
+  {
+    kind: 'chess',
+    id: 'a-dos-caballos',
+    category: 'Finales',
+    level: 4,
+    prompt: 'Respecto al final de Rey y dos caballos contra Rey y peón (estudio de Troitzky), ¿qué afirmación es correcta?',
+    options: [
+      'Nunca se puede ganar ni siquiera con peón rival',
+      'Contra un rey solo no es mate forzado, pero un peón rival bloqueado detrás de la línea de Troitzky elimina el ahogado y permite ganar',
+      'Siempre es tablas por falta de material',
+      'Solo se gana si el peón rival ya llegó a la séptima fila',
+    ],
+    correct: 1,
+    explanation:
+      'Rey y dos caballos vs rey es tablas con juego exacto, pero si el rival conserva un peón bloqueado detrás de la línea de Troitzky, se evita el ahogado y el bando fuerte puede forzar mate.',
+  },
+  {
+    kind: 'chess',
+    id: 'a-intermezzo',
+    category: 'Cálculo',
+    level: 4,
+    prompt: '¿En qué consiste una jugada intermedia («zwischenzug») durante el cálculo?',
+    options: [
+      'En retrasar una recaptura obvia para intercalar primero una amenaza más fuerte (como un jaque o ataque a la dama)',
+      'En cambiar todas las piezas menores antes de abrir el centro',
+      'En repetir jugadas para ganar tiempo en el reloj',
+      'En ofrecer tablas después de una simplificación',
+    ],
+    correct: 0,
+    explanation:
+      'El zwischenzug es una de las fuentes más frecuentes de errores tácticos: obliga al rival a responder primero a la amenaza intercalada, alterando por completo el balance material.',
+  },
+  {
+    kind: 'chess',
+    id: 'a-interferencia',
+    category: 'Táctica',
+    level: 4,
+    prompt: '¿Qué caracteriza al motivo táctico de «interferencia»?',
+    options: [
+      'Mover el rey fuera de la columna abierta',
+      'Colocar una pieza entre dos piezas enemigas que se defienden o coordinan sobre la misma línea para cortar su comunicación',
+      'Clavar un peón contra la dama',
+      'Sacrificar un peón para abrir la columna h',
+    ],
+    correct: 1,
+    explanation:
+      'Al interrumpir una fila, columna o diagonal común (por ejemplo con un sacrificio en la intersección), las dos piezas rivales dejan de protegerse mutuamente.',
+  },
+  {
+    kind: 'chess',
+    id: 'a-atraccion',
+    category: 'Táctica',
+    level: 4,
+    prompt: '¿Cuál es la diferencia esencial entre «atracción (señuelo)» y «desviación»?',
+    options: [
+      'Son exactamente lo mismo en cualquier posición',
+      'La atracción lleva una pieza rival (a menudo el rey) a una casilla mala específica; la desviación la aparta de una tarea defensiva',
+      'La desviación solo ocurre con peones y la atracción solo con caballos',
+      'La atracción solo se da en la apertura',
+    ],
+    correct: 1,
+    explanation:
+      'En la desviación se busca alejar al defensor de lo que protege; en la atracción se obliga a una pieza a ocupar una casilla fatal (para un mate, horquilla o clavada).',
+  },
+  {
+    kind: 'chess',
+    id: 'a-sac-calidad-pos',
+    category: 'Estrategia',
+    level: 4,
+    prompt: '¿Qué justifica un sacrificio posicional de calidad (torre por alfil o caballo) sin ganancia táctica inmediata?',
+    options: [
+      'Tener miedo a perder en el reloj',
+      'Eliminar un defensor clave y obtener compensación duradera: dominio de un color de casillas, peón pasado protegido o ataque prolongado',
+      'Simplificar rápidamente hacia un final de peones',
+      'Solo se juega si conduce a mate en dos',
+    ],
+    correct: 1,
+    explanation:
+      'Clásico recurso de Petrosian, Botvinnik y Alekhine: ceder la torre a cambio de una pieza menor crítica genera una ventaja estratégica de largo plazo.',
+  },
+  {
+    kind: 'chess',
+    id: 'a-profilaxis',
+    category: 'Estrategia',
+    level: 4,
+    prompt: 'En estrategia avanzada, ¿qué es la «profilaxis» (escuela de Nimzowitsch y Karpov)?',
+    options: [
+      'Atacar el enroque rival con todos los peones sin importar la defensa',
+      'Anticiparse a los planes e ideas del oponente para neutralizarlos antes de que se concreten',
+      'Memorizar veinte jugadas de apertura sin comprender las ideas',
+      'Evitar cualquier contacto entre piezas',
+    ],
+    correct: 1,
+    explanation:
+      'El pensamiento profiláctico consiste en preguntarse continuamente «¿qué quiere jugar mi rival si yo pasara el turno?» y frustrar su mejor idea.',
+  },
+  {
+    kind: 'chess',
+    id: 'a-peones-colgantes',
+    category: 'Estrategia',
+    level: 4,
+    prompt: 'En el medio juego, ¿cuál es la valoración correcta de los «peones colgantes» (por ejemplo c4 y d4 sin peones en b y e)?',
+    options: [
+      'Siempre están perdidos y no ofrecen compensación',
+      'Son una estructura dinámica: controlan casillas centrales y apoyan ataques, pero si se bloquean se vuelven débiles y vulnerables',
+      'Equivalen automáticamente a tener un peón de más',
+      'Impiden desarrollar los alfiles',
+    ],
+    correct: 1,
+    explanation:
+      'El bando con peones colgantes busca dinamismo, ruptura central y actividad de piezas; el rival intenta cambiar piezas y fijarlos en casillas de bloqueo.',
+  },
+  {
+    kind: 'chess',
+    id: 'a-mayoria-flanco',
+    category: 'Estrategia',
+    level: 4,
+    prompt: 'Cuando ambos reyes están en el flanco de rey, ¿por qué suele ser peligrosa una mayoría sana de peones del rival en el flanco de dama (ej. 3 contra 2)?',
+    options: [
+      'Porque facilita un mate directo en h7',
+      'Porque puede convertirse en un peón pasado lejano que distraiga al rey defensor en el final',
+      'Porque bloquea las torres propias',
+      'Porque obliga al enroque largo',
+    ],
+    correct: 1,
+    explanation:
+      'Un peón pasado distante en el ala opuesta a los reyes obliga al rey contrario a alejarse, permitiendo al bando fuerte invadir y ganar los peones del otro flanco.',
+  },
+  {
+    kind: 'chess',
+    id: 'a-najdorf-e5',
+    category: 'Aperturas',
+    level: 4,
+    prompt: 'En la Defensa Siciliana Najdorf (1.e4 c5 2.Cf3 d6 3.d4 cxd4 4.Cxd4 Cf6 5.Cc3 a6), ¿cuál es uno de los propósitos clave de 5...a6?',
+    options: [
+      'Preparar el enroque largo inmediato',
+      'Evitar Ab5+/Cb5 y preparar la expansión ...b5 o el contragolpe central ...e5 con flexibilidad',
+      'Encerrar al alfil blanco de casillas claras',
+      'Forzar el cambio de damas en d8',
+    ],
+    correct: 1,
+    explanation:
+      'La jugada 5...a6 controla b5 (impidiendo saltos molestos de caballo o jaques de alfil), prepara ...b5 y habilita ...e5 sin quedar vulnerables en b5.',
+  },
+  {
+    kind: 'chess',
+    id: 'a-ruy-cerrada',
+    category: 'Aperturas',
+    level: 4,
+    prompt: 'En la Apertura Española Cerrada (Ruy López), ¿cuál es el propósito de la clásica maniobra blanca Cb1-d2-f1-g3 (o e3)?',
+    options: [
+      'Cambiar el caballo por el alfil negro de a7',
+      'Reubicar el caballo hacia el flanco de rey para presionar f5/h5 y apoyar el avance central d4 sin estorbar al peón c3',
+      'Preparar ...c4 con las blancas',
+      'Bloquear el propio alfil de c1 definitivamente',
+    ],
+    correct: 1,
+    explanation:
+      'En la Española Cerrada el peón ocupa c3 (dando sostén a d4 y refugio al alfil), por lo que el caballo de b1 realiza la célebre ruta d2-f1 hacia el centro o el ala de rey.',
+  },
+  {
+    kind: 'chess',
+    id: 'a-india-rey',
+    category: 'Aperturas',
+    level: 4,
+    prompt: 'En la Defensa India de Rey clásica con centro cerrado (d5-e4 blancas vs d6-e5 negras), ¿cuál es el choque estratégico típico?',
+    options: [
+      'Blancas atacan por la columna h y negras en el flanco de dama',
+      'Blancas progresan en el flanco de dama con la ruptura c4-c5; negras contraatacan en el flanco de rey con ...f5',
+      'Ambos bandos buscan tablas rápidas cambiando todo en el centro',
+      'Las negras intentan siempre jugar ...b5 antes de enrocar',
+    ],
+    correct: 1,
+    explanation:
+      'Con las cadenas cerradas apuntando en direcciones opuestas, cada bando ataca donde tiene ventaja de espacio: blancas con c5 en el ala de dama y negras con ...f5-f4 en el ala de rey.',
+  },
+  {
+    kind: 'chess',
+    id: 'a-carokann',
+    category: 'Aperturas',
+    level: 4,
+    prompt: 'En la Defensa Caro-Kann del Avance (1.e4 c6 2.d4 d5 3.e5), ¿cuál es la gran ventaja estructural de desarrollar ...Af5 antes de jugar ...e6?',
+    options: [
+      'Permite enrocar en dos jugadas',
+      'Evita que el alfil de casillas claras quede encerrado detrás de la propia cadena de peones (diferencia clave frente a la Defensa Francesa)',
+      'Gana un peón central por fuerza',
+      'Obliga a las blancas a jugar Ad3 y cambiar damas',
+    ],
+    correct: 1,
+    explanation:
+      'Mientras que en la Francesa (1.e4 e6) el alfil de c8 suele quedar pasivo, la Caro-Kann resuelve su desarrollo activo por f5 antes de cerrar con ...e6.',
+  },
+];
+
+const COMPLETE_CHESS = [...QUICK, ...EXTRA, ...ADVANCED];
 const QUICK_COUNT = PROFILE.length + QUICK.length;
 
 const AGE_LABELS = ['6 a 9 años', '10 a 13 años', '14 a 17 años', '18 a 39 años', '40 años o más'];
@@ -663,9 +976,11 @@ export function LevelAssessmentQuiz() {
   const [leadPhone, setLeadPhone] = useState('');
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
+  const [savedTestId, setSavedTestId] = useState<string | null>(null);
+  const savedRunRef = useRef(false);
 
   const sequence: Item[] = useMemo(
-    () => (mode === 'quick' ? [...PROFILE, ...QUICK] : [...PROFILE, ...QUICK, ...EXTRA]),
+    () => (mode === 'quick' ? [...PROFILE, ...QUICK] : [...PROFILE, ...COMPLETE_CHESS]),
     [mode]
   );
 
@@ -691,15 +1006,20 @@ export function LevelAssessmentQuiz() {
     setIdx(0);
     setElapsed(0);
     setSent(false);
+    setSavedTestId(null);
+    savedRunRef.current = false;
     setStage('quiz');
     scrollTop();
   };
 
   const continueToComplete = () => {
-    const full: Item[] = [...PROFILE, ...QUICK, ...EXTRA];
+    const full: Item[] = [...PROFILE, ...COMPLETE_CHESS];
     const firstPending = full.findIndex((q) => answers[q.id] === undefined);
     setMode('complete');
     setIdx(firstPending === -1 ? 0 : firstPending);
+    setSent(false);
+    setSavedTestId(null);
+    savedRunRef.current = false;
     setStage('quiz');
     scrollTop();
   };
@@ -708,7 +1028,7 @@ export function LevelAssessmentQuiz() {
   const answeredCurrent = current ? answers[current.id] !== undefined : false;
   const total = sequence.length;
   const progress = Math.round((idx / total) * 100);
-  const estMinutes = mode === 'quick' ? 10 : 30;
+  const estMinutes = mode === 'quick' ? 10 : 45;
 
   const choose = (optionIndex: number) => {
     if (!current) return;
@@ -760,21 +1080,76 @@ export function LevelAssessmentQuiz() {
     const strengths = byCategory.filter((c) => c.total >= 2 && c.ok / c.total >= 0.75).map((c) => c.cat);
     const weaknesses = byCategory.filter((c) => c.total >= 2 && c.ok / c.total <= 0.4).map((c) => c.cat);
 
+    const profileSummary: Record<string, string> = {};
+    for (const pq of PROFILE) {
+      if (answers[pq.id] !== undefined && pq.options[answers[pq.id]]) {
+        profileSummary[pq.id] = pq.options[answers[pq.id]].label;
+      }
+    }
+
+    const answerDetails = answered.map((q) => ({
+      id: q.id,
+      category: q.category,
+      level: q.level,
+      prompt: q.prompt,
+      chosen: q.options[answers[q.id]] || '—',
+      correct: q.options[q.correct] || '—',
+      isCorrect: answers[q.id] === q.correct,
+    }));
+
     return {
       correctCount,
       answeredCount: answered.length,
+      totalChessQuestions: chess.length,
       byCategory,
       recommendation,
       strengths,
       weaknesses,
       ageBand,
+      profileSummary,
+      answerDetails,
     };
   }, [answers, sequence]);
+
+  // Persistir automáticamente el resultado al llegar a la pantalla de resultado (visible para Admin/Superadmin)
+  useEffect(() => {
+    if (stage !== 'result' || savedRunRef.current) return;
+    savedRunRef.current = true;
+    const pctVal =
+      results.answeredCount > 0 ? Math.round((results.correctCount / results.answeredCount) * 100) : 0;
+
+    fetch('/api/evaluaciones', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mode,
+        correctCount: results.correctCount,
+        answeredCount: results.answeredCount,
+        totalChessQuestions: results.totalChessQuestions,
+        percentage: pctVal,
+        elapsedSec: elapsed,
+        levelLabel: results.recommendation.levelLabel,
+        eloRange: results.recommendation.eloRange,
+        recommendedProgram: results.recommendation.name,
+        secondaryProgram: results.recommendation.secondary?.name,
+        strengths: results.strengths,
+        weaknesses: results.weaknesses,
+        byCategory: results.byCategory,
+        profile: results.profileSummary,
+        answers: results.answerDetails,
+      }),
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.testId) setSavedTestId(data.testId);
+      })
+      .catch(() => {});
+  }, [stage, mode, elapsed, results]);
 
   const buildSummary = () => {
     const r = results;
     return [
-      `Modo: ${mode === 'quick' ? 'Test rápido (10 min)' : 'Evaluación completa'}`,
+      `Modo: ${mode === 'quick' ? 'Test rápido (10 min)' : 'Evaluación completa (50 preguntas)'}`,
       `Aciertos: ${r.correctCount}/${r.answeredCount}`,
       `Nivel estimado: ${r.recommendation.levelLabel}`,
       `Programa sugerido: ${r.recommendation.name}`,
@@ -792,14 +1167,28 @@ export function LevelAssessmentQuiz() {
     if (!leadEmail.trim() || !leadName.trim()) return;
     setSending(true);
     try {
-      await submitLeadAction({
-        name: leadName.trim(),
-        email: leadEmail.trim(),
-        phone: leadPhone.trim() || 'Por definir',
-        entityType: 'EVALUACION',
-        studentAge: AGE_LABELS[results.ageBand] || undefined,
-        notes: `Evaluación de nivel. ${buildSummary()}`,
-      });
+      await Promise.all([
+        submitLeadAction({
+          name: leadName.trim(),
+          email: leadEmail.trim(),
+          phone: leadPhone.trim() || 'Por definir',
+          entityType: 'EVALUACION',
+          studentAge: AGE_LABELS[results.ageBand] || undefined,
+          notes: `Evaluación de nivel. ${buildSummary()}`,
+        }),
+        savedTestId
+          ? fetch('/api/evaluaciones', {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                testId: savedTestId,
+                leadName: leadName.trim(),
+                leadEmail: leadEmail.trim(),
+                leadPhone: leadPhone.trim() || undefined,
+              }),
+            })
+          : Promise.resolve(),
+      ]);
       setSent(true);
     } catch {
       setSent(true);
@@ -865,20 +1254,18 @@ export function LevelAssessmentQuiz() {
                 Análisis a fondo
               </span>
             </div>
-            <h2 className="font-serif-editorial text-2xl font-bold text-white">Evaluación del Maestro</h2>
+            <h2 className="font-serif-editorial text-2xl font-bold text-white">Evaluación del Maestro (50 preguntas)</h2>
             <p className="text-sm text-[#C4CBD4] leading-relaxed">
-              Una evaluación más profunda con {QUICK.length + EXTRA.length} preguntas de ajedrez en seis áreas: reglas,
-              táctica, aperturas, estrategia, finales y cálculo. Incluye un informe con tus fortalezas y puntos a
-              reforzar.
+              Evaluación profunda con <strong>{COMPLETE_CHESS.length} preguntas de ajedrez</strong> en seis áreas: reglas,
+              táctica, aperturas, estrategia, finales y cálculo. Incluye preguntas de nivel avanzado (mates forzados,
+              Vancura, triangulación, Najdorf, profilaxis y sacrificio posicional).
             </p>
             <ul className="space-y-1.5 text-xs text-[#FAF8F2]">
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-[#C5A46D]" /> {PROFILE.length + QUICK.length + EXTRA.length}{' '}
-                preguntas (~30 min)
+                <CheckCircle2 className="w-4 h-4 text-[#C5A46D]" /> {COMPLETE_CHESS.length} preguntas de ajedrez (+{PROFILE.length} de perfil, ~45 min)
               </li>
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-[#C5A46D]" /> Preguntas de nivel avanzado (finales de torre,
-                cálculo)
+                <CheckCircle2 className="w-4 h-4 text-[#C5A46D]" /> 19 retos avanzados (diagramas de mate y finales teóricos)
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-[#C5A46D]" /> Informe por áreas y rango de Elo estimado
@@ -1141,8 +1528,8 @@ export function LevelAssessmentQuiz() {
               Continúa con la evaluación completa del Maestro
             </h3>
             <p className="text-xs text-[#C4CBD4] leading-relaxed">
-              Responde {EXTRA.length} preguntas más (finales de torre, estrategia, cálculo y aperturas) y recibe un
-              informe detallado por áreas. Tus respuestas actuales se conservan.
+              Responde {EXTRA.length + ADVANCED.length} preguntas más (finales teóricos, estrategia avanzada, mates
+              forzados, cálculo y aperturas) para completar las 50 preguntas de ajedrez. Tus respuestas actuales se conservan.
             </p>
           </div>
           <button

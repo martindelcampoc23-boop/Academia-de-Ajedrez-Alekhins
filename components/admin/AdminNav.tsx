@@ -16,6 +16,7 @@ import {
   Menu,
   X,
   Zap,
+  ClipboardCheck,
 } from 'lucide-react';
 
 const NAV_ITEMS = [
@@ -25,6 +26,7 @@ const NAV_ITEMS = [
   { href: '/admin/ingresos', label: 'Ingresos Academia', icon: GraduationCap },
   { href: '/admin/finanzas', label: 'Finanzas', icon: DollarSign },
   { href: '/admin/alumnos', label: 'Alumnos', icon: Crown },
+  { href: '/admin/evaluaciones', label: 'Resultados Tests', icon: ClipboardCheck, adminOnly: true },
   { href: '/admin/leads', label: 'CRM / Leads', icon: Users },
   { href: '/admin/actividad', label: 'Bitácora', icon: History },
   { href: '/entrenamiento-tactico', label: 'Modo Entrenamiento', icon: Zap },
@@ -37,9 +39,13 @@ export function AdminNav({ userName, role }: { userName: string; role: string })
   const isActive = (href: string, exact?: boolean) =>
     exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
 
+  const visibleItems = NAV_ITEMS.filter(
+    (item) => !item.adminOnly || role === 'SUPERADMIN' || role === 'ADMIN'
+  );
+
   const links = (
     <nav className="space-y-1" aria-label="Navegación del panel administrativo">
-      {NAV_ITEMS.map((item) => {
+      {visibleItems.map((item) => {
         const Icon = item.icon;
         const active = isActive(item.href, item.exact);
         return (
