@@ -64,7 +64,7 @@ const VIDEOS_CATALOG: VideoItem[] = [
     id: 'v-aagaard-shankland-roberto',
     title: 'GM Jacob Aagaard y GM Sam Shankland Analizan una Posición del MI Roberto Martín del Campo',
     slug: 'aagaard-shankland-analizan-posicion-roberto-martin-del-campo',
-    thumbnail: '/maestro-roberto-partida.jpg',
+    thumbnail: '/videos/aagaard-shankland-poster.jpg',
     instructorName: 'GM Jacob Aagaard & GM Sam Shankland • MI Roberto Martín del Campo',
     categoryId: 'clases-magistrales',
     category: { name: 'Clases Magistrales & En Vivo', slug: 'clases-magistrales' },

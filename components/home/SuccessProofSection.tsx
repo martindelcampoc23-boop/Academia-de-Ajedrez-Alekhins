@@ -223,7 +223,7 @@ export function SuccessProofSection() {
                     controls
                     playsInline
                     preload="metadata"
-                    poster="/maestro-roberto-partida.jpg"
+                    poster="/videos/aagaard-shankland-poster.jpg"
                     className="w-full h-full object-contain"
                   >
                     <source src="/videos/aagaard-shankland-roberto.mp4" type="video/mp4" />

@@ -396,7 +396,7 @@ async function main() {
     {
       title: 'GM Jacob Aagaard y GM Sam Shankland Analizan una Posición del MI Roberto Martín del Campo',
       slug: 'aagaard-shankland-analizan-posicion-roberto-martin-del-campo',
-      thumbnail: '/maestro-roberto-partida.jpg',
+      thumbnail: '/videos/aagaard-shankland-poster.jpg',
       instructorName: 'GM Jacob Aagaard & GM Sam Shankland • MI Roberto Martín del Campo',
       categoryId: catClases.id,
       level: 'Todos los Niveles',
