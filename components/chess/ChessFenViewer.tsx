@@ -100,6 +100,7 @@ export function ChessFenViewer({ fen, size = 'md', caption }: ChessFenViewerProp
                       title={info.name}
                       draggable={false}
                       className="w-[88%] h-[88%] object-contain select-none pointer-events-none drop-shadow-[0_1px_1px_rgba(0,0,0,0.35)]"
+                      style={{ userSelect: 'none', WebkitUserSelect: 'none', WebkitUserDrag: 'none' } as React.CSSProperties}
                     />
                   )}
                 </div>
