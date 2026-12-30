@@ -233,7 +233,11 @@ export default function ModoEntrenamientoPage() {
     setCurrentFen(c.fen());
     setOrientation(c.turn() === 'b' ? 'b' : 'w');
     setMoveStep(0);
-    setLastMove(null);
+    setLastMove(
+      puzzle.setupFrom && puzzle.setupTo
+        ? { from: puzzle.setupFrom, to: puzzle.setupTo }
+        : null
+    );
     setFeedback(null);
     setHintSq(null);
     setShowExplanation(false);
@@ -539,7 +543,10 @@ export default function ModoEntrenamientoPage() {
   const reviewState = useMemo(() => {
     if (!reviewPuzzle) return { fen: 'start', lastMove: null as { from: string; to: string } | null };
     const c = new Chess(reviewPuzzle.fen);
-    let lm: { from: string; to: string } | null = null;
+    let lm: { from: string; to: string } | null =
+      reviewPuzzle.setupFrom && reviewPuzzle.setupTo
+        ? { from: reviewPuzzle.setupFrom, to: reviewPuzzle.setupTo }
+        : null;
     for (let i = 0; i < Math.min(reviewStep, reviewPuzzle.moves.length); i++) {
       const mv = reviewPuzzle.moves[i];
       const r = c.move({ from: mv.slice(0, 2), to: mv.slice(2, 4), promotion: mv[4] || 'q' });
@@ -581,7 +588,7 @@ export default function ModoEntrenamientoPage() {
               Modo Entrenamiento de Ajedrez
             </h1>
             <p className="text-xs sm:text-sm text-[#C4CBD4] mt-1">
-              Puzzle Storm estilo Lichess, Supervivencia (3 vidas), Práctica por Temas, Coordenadas e Historial de fallos.
+              Base oficial de {CHESS_PUZZLES.length} ejercicios reales de Lichess (627–2322 Elo) • Puzzle Storm, Supervivencia, Temas, Coordenadas e Historial.
             </p>
           </div>
 
@@ -872,9 +879,21 @@ export default function ModoEntrenamientoPage() {
                   {/* Info del puzzle */}
                   <div className="p-4 rounded-2xl bg-[#0F1D30] border border-[#233F65] space-y-2">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-[#9CA3AF]">Dificultad estimada</span>
+                      <span className="text-[#9CA3AF]">Dificultad Lichess</span>
                       <span className="font-mono font-bold text-[#C5A46D]">{activePuzzle.rating} Elo</span>
                     </div>
+                    {activePuzzle.setupSan && (
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-[#9CA3AF]">Última jugada del rival</span>
+                        <span className="font-mono font-bold text-white">{activePuzzle.setupSan}</span>
+                      </div>
+                    )}
+                    {activePuzzle.lichessId && (
+                      <div className="flex items-center justify-between text-[11px] pt-1 border-t border-[#233F65]">
+                        <span className="text-[#9CA3AF]">Fuente</span>
+                        <span className="text-[#C5A46D] font-mono">Lichess #{activePuzzle.lichessId}</span>
+                      </div>
+                    )}
                     {mode === 'theme' && (
                       <div className="flex flex-wrap gap-1.5 pt-1">
                         {activePuzzle.themes.map((t) => (
@@ -1197,8 +1216,18 @@ export default function ModoEntrenamientoPage() {
                   <strong className="text-[#C5A46D] uppercase text-[11px] block">Solución y explicación</strong>
                   <p className="text-[#FAF8F2] leading-relaxed">{reviewPuzzle.explanation}</p>
                   <p className="font-mono text-[#C5A46D] pt-1">
-                    Jugadas: {reviewPuzzle.moves.join(' → ')}
+                    Jugadas: {(reviewPuzzle.movesEs && reviewPuzzle.movesEs.length > 0 ? reviewPuzzle.movesEs : reviewPuzzle.moves).join(' → ')}
                   </p>
+                  {reviewPuzzle.gameUrl && (
+                    <a
+                      href={reviewPuzzle.gameUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-block text-[11px] text-[#C5A46D] hover:underline pt-1"
+                    >
+                      Ver partida original en Lichess ↗
+                    </a>
+                  )}
                 </div>
 
                 <div className="flex items-center gap-2">

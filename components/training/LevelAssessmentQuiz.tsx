@@ -167,10 +167,10 @@ const QUICK: ChessQuestion[] = [
     level: 1,
     prompt: 'Juegan blancas. ¿Cuál es la mejor jugada?',
     fen: 'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4',
-    options: ['Qxe5+', 'Bxf7+', 'Qxf7#', 'Qh4'],
+    options: ['Dxe5+', 'Axf7+', 'Dxf7#', 'Dh4'],
     correct: 2,
     explanation:
-      'Qxf7 es jaque mate (el famoso «mate del pastor»): la dama está protegida por el alfil de c4 y el rey no tiene casillas de escape.',
+      'Dxf7# es jaque mate (el famoso «mate del pastor»): la dama está protegida por el alfil de c4 y el rey no tiene casillas de escape.',
   },
   {
     kind: 'chess',
@@ -179,7 +179,7 @@ const QUICK: ChessQuestion[] = [
     level: 1,
     prompt: 'Juegan blancas. ¿Cómo se gana de inmediato?',
     fen: '6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1',
-    options: ['Rd1', 'Re8#', 'Kf1', 'Re7'],
+    options: ['Td1', 'Te8#', 'Rf1', 'Te7'],
     correct: 1,
     explanation:
       'Mate de la última fila: el rey negro está encerrado por sus propios peones y no puede escapar del jaque de la torre.',
@@ -191,9 +191,9 @@ const QUICK: ChessQuestion[] = [
     level: 2,
     prompt: 'Juegan blancas. ¿Qué jugada gana material?',
     fen: 'r3k3/8/8/3N4/8/8/8/4K3 w - - 0 1',
-    options: ['Nf6+', 'Nb6', 'Nc7+', 'Ne3'],
+    options: ['Cf6+', 'Cb6', 'Cc7+', 'Ce3'],
     correct: 2,
-    explanation: 'Nc7+ es una horquilla: ataca al rey y a la torre de a8 al mismo tiempo, y las blancas ganan la torre.',
+    explanation: 'Cc7+ es una horquilla: ataca al rey y a la torre de a8 al mismo tiempo, y las blancas ganan la torre.',
   },
   {
     kind: 'chess',

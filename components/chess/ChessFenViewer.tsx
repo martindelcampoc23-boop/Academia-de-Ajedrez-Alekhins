@@ -8,19 +8,19 @@ interface ChessFenViewerProps {
   caption?: string;
 }
 
-const PIECE_SYMBOLS: Record<string, { char: string; color: string; name: string }> = {
-  K: { char: '♔', color: '#FFFFFF', name: 'Rey Blanco' },
-  Q: { char: '♕', color: '#FFFFFF', name: 'Dama Blanca' },
-  R: { char: '♖', color: '#FFFFFF', name: 'Torre Blanca' },
-  B: { char: '♗', color: '#FFFFFF', name: 'Alfil Blanco' },
-  N: { char: '♘', color: '#FFFFFF', name: 'Caballo Blanco' },
-  P: { char: '♙', color: '#FFFFFF', name: 'Peón Blanco' },
-  k: { char: '♚', color: '#0F1D30', name: 'Rey Negro' },
-  q: { char: '♛', color: '#0F1D30', name: 'Dama Negra' },
-  r: { char: '♜', color: '#0F1D30', name: 'Torre Negra' },
-  b: { char: '♝', color: '#0F1D30', name: 'Alfil Negro' },
-  n: { char: '♞', color: '#0F1D30', name: 'Caballo Negro' },
-  p: { char: '♟', color: '#0F1D30', name: 'Peón Negro' },
+const PIECE_INFO: Record<string, { file: string; name: string }> = {
+  K: { file: 'wK', name: 'Rey Blanco' },
+  Q: { file: 'wQ', name: 'Dama Blanca' },
+  R: { file: 'wR', name: 'Torre Blanca' },
+  B: { file: 'wB', name: 'Alfil Blanco' },
+  N: { file: 'wN', name: 'Caballo Blanco' },
+  P: { file: 'wP', name: 'Peón Blanco' },
+  k: { file: 'bK', name: 'Rey Negro' },
+  q: { file: 'bQ', name: 'Dama Negra' },
+  r: { file: 'bR', name: 'Torre Negra' },
+  b: { file: 'bB', name: 'Alfil Negro' },
+  n: { file: 'bN', name: 'Caballo Negro' },
+  p: { file: 'bP', name: 'Peón Negro' },
 };
 
 export function ChessFenViewer({ fen, size = 'md', caption }: ChessFenViewerProps) {
@@ -48,14 +48,13 @@ export function ChessFenViewer({ fen, size = 'md', caption }: ChessFenViewerProp
     board.push(currentRow);
   }
 
-  const cellSize = size === 'sm' ? 'w-6 h-6 text-sm' : size === 'lg' ? 'w-12 h-12 text-2xl' : 'w-9 h-9 text-xl';
-  const boardWidth = size === 'sm' ? 'max-w-[220px]' : size === 'lg' ? 'max-w-[420px]' : 'max-w-[320px]';
+  const boardWidth = size === 'sm' ? 'max-w-[220px]' : size === 'lg' ? 'max-w-[440px]' : 'max-w-[340px]';
 
   return (
-    <div className={`space-y-2 ${boardWidth}`}>
+    <div className={`space-y-2 w-full ${boardWidth}`}>
       <div className="flex items-center justify-between text-[11px] font-mono text-[#C5A46D] px-1">
         <span className="font-bold flex items-center gap-1.5">
-          <span className={`w-2 h-2 rounded-full ${fenParts[1] === 'w' ? 'bg-white' : 'bg-[#0F1D30] border border-[#C5A46D]'}`} />
+          <span className={`w-2.5 h-2.5 rounded-full ${fenParts[1] === 'w' ? 'bg-white' : 'bg-[#0F1D30] border border-[#C5A46D]'}`} />
           {turn}
         </span>
         <span className="text-[10px] text-[#C4CBD4] uppercase tracking-wider">Posición FEN</span>
@@ -66,19 +65,19 @@ export function ChessFenViewer({ fen, size = 'md', caption }: ChessFenViewerProp
           {board.map((row, rIdx) =>
             row.map((piece, cIdx) => {
               const isDark = (rIdx + cIdx) % 2 === 1;
-              const pieceInfo = piece ? PIECE_SYMBOLS[piece] : null;
+              const info = piece ? PIECE_INFO[piece] : null;
 
               return (
                 <div
                   key={`${rIdx}-${cIdx}`}
-                  className={`flex items-center justify-center font-bold select-none relative transition-colors ${
-                    isDark ? 'bg-[#233F65] text-[#FAF8F2]' : 'bg-[#EADECA] text-[#172B46]'
+                  className={`flex items-center justify-center select-none relative transition-colors ${
+                    isDark ? 'bg-[#233F65]' : 'bg-[#EADECA]'
                   }`}
                 >
                   {cIdx === 0 && (
                     <span
-                      className={`absolute top-0.5 left-0.5 text-[8px] font-mono leading-none opacity-65 font-bold ${
-                        isDark ? 'text-[#C5A46D]' : 'text-[#172B46]'
+                      className={`absolute top-0.5 left-0.5 text-[8px] font-mono leading-none opacity-70 font-bold pointer-events-none z-10 ${
+                        isDark ? 'text-[#EADECA]' : 'text-[#172B46]'
                       }`}
                     >
                       {8 - rIdx}
@@ -86,28 +85,22 @@ export function ChessFenViewer({ fen, size = 'md', caption }: ChessFenViewerProp
                   )}
                   {rIdx === 7 && (
                     <span
-                      className={`absolute bottom-0.5 right-0.5 text-[8px] font-mono leading-none opacity-65 font-bold ${
-                        isDark ? 'text-[#C5A46D]' : 'text-[#172B46]'
+                      className={`absolute bottom-0.5 right-0.5 text-[8px] font-mono leading-none opacity-70 font-bold pointer-events-none z-10 ${
+                        isDark ? 'text-[#EADECA]' : 'text-[#172B46]'
                       }`}
                     >
                       {String.fromCharCode(97 + cIdx)}
                     </span>
                   )}
 
-                  {pieceInfo && (
-                    <span
-                      title={pieceInfo.name}
-                      style={{
-                        color: pieceInfo.color,
-                        textShadow:
-                          pieceInfo.color === '#FFFFFF'
-                            ? '0 1px 3px rgba(0,0,0,0.9), 0 0 1px #000'
-                            : '0 0 2px rgba(255,255,255,0.75)',
-                      }}
-                      className={`${cellSize} flex items-center justify-center cursor-default transform hover:scale-110 transition-transform leading-none font-serif select-none`}
-                    >
-                      {pieceInfo.char}
-                    </span>
+                  {info && (
+                    <img
+                      src={`/pieces/cburnett/${info.file}.svg`}
+                      alt={info.name}
+                      title={info.name}
+                      draggable={false}
+                      className="w-[88%] h-[88%] object-contain select-none pointer-events-none drop-shadow-[0_1px_1px_rgba(0,0,0,0.35)]"
+                    />
                   )}
                 </div>
               );

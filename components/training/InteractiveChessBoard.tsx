@@ -3,19 +3,19 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { Chess, type Square } from 'chess.js';
 
-const PIECE_UNICODE: Record<string, { char: string; isWhite: boolean }> = {
-  wp: { char: '♙', isWhite: true },
-  wn: { char: '♘', isWhite: true },
-  wb: { char: '♗', isWhite: true },
-  wr: { char: '♖', isWhite: true },
-  wq: { char: '♕', isWhite: true },
-  wk: { char: '♔', isWhite: true },
-  bp: { char: '♟', isWhite: false },
-  bn: { char: '♞', isWhite: false },
-  bb: { char: '♝', isWhite: false },
-  br: { char: '♜', isWhite: false },
-  bq: { char: '♛', isWhite: false },
-  bk: { char: '♚', isWhite: false },
+const PIECE_FILE: Record<string, { file: string; name: string }> = {
+  wp: { file: 'wP', name: 'Peón Blanco' },
+  wn: { file: 'wN', name: 'Caballo Blanco' },
+  wb: { file: 'wB', name: 'Alfil Blanco' },
+  wr: { file: 'wR', name: 'Torre Blanca' },
+  wq: { file: 'wQ', name: 'Dama Blanca' },
+  wk: { file: 'wK', name: 'Rey Blanco' },
+  bp: { file: 'bP', name: 'Peón Negro' },
+  bn: { file: 'bN', name: 'Caballo Negro' },
+  bb: { file: 'bB', name: 'Alfil Negro' },
+  br: { file: 'bR', name: 'Torre Negra' },
+  bq: { file: 'bQ', name: 'Dama Negra' },
+  bk: { file: 'bK', name: 'Rey Negro' },
 };
 
 interface InteractiveChessBoardProps {
@@ -129,7 +129,7 @@ export function InteractiveChessBoard({
             const isDark = (origRankIdx + origFileIdx) % 2 === 1;
             const cell = board[origRankIdx]?.[origFileIdx];
             const pieceKey = cell ? `${cell.color}${cell.type}` : null;
-            const pieceInfo = pieceKey ? PIECE_UNICODE[pieceKey] : null;
+            const pieceInfo = pieceKey ? PIECE_FILE[pieceKey] : null;
 
             const isSelected = selected === sq;
             const isLegal = legalTargets.has(sq);
@@ -171,8 +171,8 @@ export function InteractiveChessBoard({
               >
                 {showCoords && fIdx === 0 && (
                   <span
-                    className={`absolute top-0.5 left-1 text-[9px] font-mono font-bold leading-none ${
-                      isDark ? 'text-[#EADECA]/75' : 'text-[#172B46]/75'
+                    className={`absolute top-0.5 left-1 text-[9px] font-mono font-bold leading-none pointer-events-none z-10 ${
+                      isDark ? 'text-[#EADECA]/80' : 'text-[#172B46]/80'
                     }`}
                   >
                     {r}
@@ -180,8 +180,8 @@ export function InteractiveChessBoard({
                 )}
                 {showCoords && rIdx === 7 && (
                   <span
-                    className={`absolute bottom-0.5 right-1 text-[9px] font-mono font-bold leading-none ${
-                      isDark ? 'text-[#EADECA]/75' : 'text-[#172B46]/75'
+                    className={`absolute bottom-0.5 right-1 text-[9px] font-mono font-bold leading-none pointer-events-none z-10 ${
+                      isDark ? 'text-[#EADECA]/80' : 'text-[#172B46]/80'
                     }`}
                   >
                     {f}
@@ -190,25 +190,20 @@ export function InteractiveChessBoard({
 
                 {/* Indicador de jugada legal */}
                 {isLegal && !cell && (
-                  <span className="w-3 h-3 rounded-full bg-[#0F1D30]/40 pointer-events-none" />
+                  <span className="w-3.5 h-3.5 rounded-full bg-[#0F1D30]/35 pointer-events-none z-20" />
                 )}
                 {isLegal && cell && (
-                  <span className="absolute inset-1 rounded-full border-[3px] border-[#0F1D30]/45 pointer-events-none" />
+                  <span className="absolute inset-0.5 rounded-full border-[4px] border-[#0F1D30]/35 pointer-events-none z-20" />
                 )}
 
-                {/* Pieza */}
+                {/* Pieza estilo Lichess (cburnett) */}
                 {!hidePieces && pieceInfo && (
-                  <span
-                    style={{
-                      color: pieceInfo.isWhite ? '#FFFFFF' : '#0B1524',
-                      textShadow: pieceInfo.isWhite
-                        ? '0 1px 3px rgba(0,0,0,0.95), 0 0 1px #000'
-                        : '0 0 2px rgba(255,255,255,0.6)',
-                    }}
-                    className="text-[28px] sm:text-[38px] leading-none font-serif select-none pointer-events-none"
-                  >
-                    {pieceInfo.char}
-                  </span>
+                  <img
+                    src={`/pieces/cburnett/${pieceInfo.file}.svg`}
+                    alt={pieceInfo.name}
+                    draggable={false}
+                    className="w-[88%] h-[88%] object-contain select-none pointer-events-none drop-shadow-[0_1px_1.5px_rgba(0,0,0,0.35)]"
+                  />
                 )}
               </div>
             );
