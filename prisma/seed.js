@@ -394,6 +394,19 @@ async function main() {
       isPremium: false
     },
     {
+      title: 'GM Jacob Aagaard y GM Sam Shankland Analizan una Posición del MI Roberto Martín del Campo',
+      slug: 'aagaard-shankland-analizan-posicion-roberto-martin-del-campo',
+      thumbnail: '/maestro-roberto-partida.jpg',
+      instructorName: 'GM Jacob Aagaard & GM Sam Shankland • MI Roberto Martín del Campo',
+      categoryId: catClases.id,
+      level: 'Todos los Niveles',
+      durationMinutes: 2,
+      description: 'Los Grandes Maestros Jacob Aagaard y Sam Shankland analizan una brillante posición del MI Roberto Martín del Campo Cárdenas.',
+      tags: 'jacob aagaard, sam shankland, roberto martin del campo, gran maestro',
+      videoUrl: '/videos/aagaard-shankland-roberto.mp4',
+      isPremium: false
+    },
+    {
       title: 'Cómo Calcular Variantes Largas sin Cometer Errores Tácticos',
       slug: 'como-calcular-variantes-largas',
       thumbnail: '/apertura italiana.jpg',

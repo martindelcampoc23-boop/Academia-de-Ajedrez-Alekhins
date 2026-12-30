@@ -168,32 +168,21 @@ export function SuccessProofSection() {
             })}
           </div>
 
-          {/* Preview: Partida del MI analizada por GothamChess */}
-          <div className="rounded-3xl bg-[#172B46] text-[#FAF8F2] p-6 sm:p-10 border-2 border-[#C5A46D] shadow-2xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-5 relative aspect-video rounded-2xl overflow-hidden border border-[#C5A46D]/60 bg-black">
-              <video
-                controls
-                playsInline
-                preload="metadata"
-                poster="/maestro-roberto-tablero.jpg"
-                className="w-full h-full object-contain"
-              >
-                <source src="/videos/gothamchess-roberto.mp4" type="video/mp4" />
-                Tu navegador no soporta la reproducción de video HTML5.
-              </video>
-            </div>
-
-            <div className="lg:col-span-7 space-y-4">
-              <span className="text-xs font-bold uppercase tracking-widest text-[#C5A46D] block">
-                Reconocimiento Internacional • GothamChess
-              </span>
-              <h3 className="font-serif-editorial text-2xl sm:text-3xl font-bold text-white leading-tight">
-                Una de las Mejores Partidas del Maestro Analizada por Levy Rozman (GothamChess)
-              </h3>
-              <p className="text-xs sm:text-sm text-[#C4CBD4] leading-relaxed font-light">
-                El streamer de ajedrez más visto del mundo analiza jugada a jugada una de las partidas más brillantes del MI Roberto Martín del Campo Cárdenas.
-              </p>
-              <div className="flex flex-wrap gap-3 pt-1">
+          {/* Preview: Partidas del MI analizadas por GothamChess y GM Aagaard & GM Shankland */}
+          <div className="rounded-3xl bg-[#172B46] text-[#FAF8F2] p-6 sm:p-10 border-2 border-[#C5A46D] shadow-2xl space-y-8">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div className="space-y-2 max-w-2xl">
+                <span className="text-xs font-bold uppercase tracking-widest text-[#C5A46D] block">
+                  Reconocimiento Internacional • Élite Mundial
+                </span>
+                <h3 className="font-serif-editorial text-2xl sm:text-3xl font-bold text-white leading-tight">
+                  Partidas del Maestro Analizadas por Grandes Maestros y GothamChess
+                </h3>
+                <p className="text-xs sm:text-sm text-[#C4CBD4] leading-relaxed font-light">
+                  Descubre por qué figuras mundiales como Levy Rozman (GothamChess), el GM Jacob Aagaard y el GM Sam Shankland estudian y comentan las partidas del MI Roberto Martín del Campo Cárdenas.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-3 shrink-0">
                 <Link
                   href="/videos"
                   className="btn-dorado text-xs uppercase font-extrabold py-3 px-6 inline-flex items-center gap-2"
@@ -201,12 +190,54 @@ export function SuccessProofSection() {
                   <Play className="w-4 h-4 fill-current" />
                   <span>Ir a la Videoteca</span>
                 </Link>
-                <Link
-                  href="/articulos"
-                  className="btn-navy-outline text-xs uppercase font-bold py-3 px-5"
-                >
-                  Leer Artículos Técnicos
-                </Link>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="rounded-2xl bg-[#0F1D30] border border-[#233F65] overflow-hidden">
+                <div className="aspect-video bg-black">
+                  <video
+                    controls
+                    playsInline
+                    preload="metadata"
+                    poster="/maestro-roberto-tablero.jpg"
+                    className="w-full h-full object-contain"
+                  >
+                    <source src="/videos/gothamchess-roberto.mp4" type="video/mp4" />
+                    Tu navegador no soporta la reproducción de video HTML5.
+                  </video>
+                </div>
+                <div className="p-4 space-y-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#C5A46D] block">
+                    Levy Rozman (GothamChess)
+                  </span>
+                  <h4 className="font-serif-editorial text-base font-bold text-white">
+                    Una de las Mejores Partidas del MI Roberto Martín del Campo
+                  </h4>
+                </div>
+              </div>
+
+              <div className="rounded-2xl bg-[#0F1D30] border border-[#233F65] overflow-hidden">
+                <div className="aspect-video bg-black">
+                  <video
+                    controls
+                    playsInline
+                    preload="metadata"
+                    poster="/maestro-roberto-partida.jpg"
+                    className="w-full h-full object-contain"
+                  >
+                    <source src="/videos/aagaard-shankland-roberto.mp4" type="video/mp4" />
+                    Tu navegador no soporta la reproducción de video HTML5.
+                  </video>
+                </div>
+                <div className="p-4 space-y-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#C5A46D] block">
+                    GM Jacob Aagaard &amp; GM Sam Shankland
+                  </span>
+                  <h4 className="font-serif-editorial text-base font-bold text-white">
+                    Análisis de Posición del MI Roberto Martín del Campo
+                  </h4>
+                </div>
               </div>
             </div>
           </div>
