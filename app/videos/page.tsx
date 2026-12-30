@@ -45,19 +45,19 @@ const VIDEOS_CATALOG: VideoItem[] = [
     isPremium: false,
   },
   {
-    id: 'v-masterclass-4h',
-    title: 'Masterclass Pública de Ajedrez: Cátedra de 4 Horas con el MI Roberto Martín del Campo',
-    slug: 'masterclass-publica-4-horas-mi-roberto-martin-del-campo',
-    thumbnail: 'https://img.youtube.com/vi/EvJB7hol9JA/maxresdefault.jpg',
-    instructorName: 'MI Roberto Martín del Campo',
+    id: 'v-gothamchess-roberto',
+    title: 'Una de las Mejores Partidas del MI Roberto Martín del Campo — Analizada por GothamChess (Levy Rozman)',
+    slug: 'partida-roberto-martin-del-campo-analizada-por-gothamchess',
+    thumbnail: '/maestro-roberto-tablero.jpg',
+    instructorName: 'Levy Rozman (GothamChess) • Partida del MI Roberto Martín del Campo',
     categoryId: 'clases-magistrales',
     category: { name: 'Clases Magistrales & En Vivo', slug: 'clases-magistrales' },
-    level: 'Todos los Niveles (Iniciación a Maestría)',
-    durationMinutes: 245,
+    level: 'Todos los Niveles',
+    durationMinutes: 2,
     description:
-      'Cátedra abierta de más de 4 horas impartida por el Maestro Internacional Roberto Martín del Campo. Análisis magistral de posiciones complejas, cálculo de variantes críticas, comprensión de estructuras de peones y sesión interactiva en vivo.',
-    tags: 'masterclass, en vivo, clase pública, roberto martin del campo, tactica, 4 horas',
-    videoUrl: 'https://www.youtube.com/watch?v=EvJB7hol9JA&t=12613s',
+      'El creador y streamer de ajedrez más grande del mundo, Levy Rozman (GothamChess), analiza una de las partidas más brillantes del Maestro Internacional Roberto Martín del Campo Cárdenas.',
+    tags: 'gothamchess, levi rozman, roberto martin del campo, partida magistral, analisis',
+    videoUrl: '/videos/gothamchess-roberto.mp4',
     isPremium: false,
   },
   {
@@ -188,7 +188,7 @@ export default function VideosPage() {
                   onClick={() => setActiveVideo(featuredVideo)}
                   className="text-xs text-[#C5A46D] hover:underline font-semibold cursor-pointer"
                 >
-                  ← Volver a la Masterclass 4h
+                  ← Volver al video destacado
                 </button>
               )}
             </div>

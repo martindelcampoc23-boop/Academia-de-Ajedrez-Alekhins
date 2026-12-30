@@ -381,16 +381,16 @@ async function main() {
 
   const videosData = [
     {
-      title: 'Masterclass Pública de Ajedrez: Cátedra de 4 Horas con el MI Roberto Martín del Campo',
-      slug: 'masterclass-publica-4-horas-mi-roberto-martin-del-campo',
-      thumbnail: 'https://img.youtube.com/vi/EvJB7hol9JA/maxresdefault.jpg',
-      instructorName: 'MI Roberto Martín del Campo',
+      title: 'Partida del MI Roberto Martín del Campo Analizada por GothamChess (Levy Rozman)',
+      slug: 'partida-roberto-martin-del-campo-analizada-por-gothamchess',
+      thumbnail: '/maestro-roberto-tablero.jpg',
+      instructorName: 'Levy Rozman (GothamChess) • MI Roberto Martín del Campo',
       categoryId: catClases.id,
       level: 'Todos los Niveles',
-      durationMinutes: 245,
-      description: 'Clase pública magistral de más de 4 horas impartida por el Maestro Internacional Roberto Martín del Campo. Análisis profundo de partidas, táctica de alto calibre, conceptos posicionales y sesión interactiva en vivo.',
-      tags: 'masterclass, en vivo, clase pública, roberto martin del campo, tactica, estrategia, 4 horas',
-      videoUrl: 'https://www.youtube.com/watch?v=EvJB7hol9JA',
+      durationMinutes: 2,
+      description: 'Levy Rozman (GothamChess), el streamer de ajedrez más visto del mundo, analiza una de las partidas más brillantes del MI Roberto Martín del Campo Cárdenas.',
+      tags: 'gothamchess, levi rozman, roberto martin del campo, partida magistral',
+      videoUrl: '/videos/gothamchess-roberto.mp4',
       isPremium: false
     },
     {

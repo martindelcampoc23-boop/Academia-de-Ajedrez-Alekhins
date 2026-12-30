@@ -178,7 +178,7 @@ La solución pasa por equilibrar tu semana: 40% cálculo y táctica diaria, 30% 
     publishedAt: '2026-11-12',
     fen: 'r1b2rk1/pp1nqppp/2p1pn2/3p4/2PP4/2NBPN2/PPQ2PPP/R3K2R w KQ - 2 10',
     fenCaption: 'Posición de medio juego cerrado: selecciona 3 jugadas candidatas antes de calcular variantes.',
-    ctaLabel: 'Ver Masterclass Gratuita de 4 Horas',
+    ctaLabel: 'Ver Partida Analizada por GothamChess',
     ctaHref: '/videos',
     content: `Inspirado en los grandes clásicos de la Escuela Soviética, el cálculo ordenado comienza siempre seleccionando un grupo breve de "jugadas candidatas" antes de profundizar en cualquier línea.
 

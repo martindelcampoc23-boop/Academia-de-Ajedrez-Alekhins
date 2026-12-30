@@ -108,7 +108,7 @@ export default function CurriculumPage() {
                 className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-red-950 via-red-900 to-amber-950 border border-red-500/60 hover:border-red-400 text-white text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-lg transition hover:scale-[1.02]"
               >
                 <Video className="w-4 h-4 text-red-400 animate-pulse" />
-                <span>Ver Videos & Clase Pública (4 Horas)</span>
+                <span>Ver Videos &amp; Partida Analizada por GothamChess</span>
               </Link>
               <Link
                 href="/entrenamiento"

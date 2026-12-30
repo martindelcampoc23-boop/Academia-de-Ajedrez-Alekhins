@@ -168,37 +168,30 @@ export function SuccessProofSection() {
             })}
           </div>
 
-          {/* Preview de Cátedra Real: Masterclass de 4 Horas */}
+          {/* Preview: Partida del MI analizada por GothamChess */}
           <div className="rounded-3xl bg-[#172B46] text-[#FAF8F2] p-6 sm:p-10 border-2 border-[#C5A46D] shadow-2xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-5 relative aspect-video rounded-2xl overflow-hidden border border-[#C5A46D]/60 bg-[#0F1D30] group">
-              <img
-                src="https://img.youtube.com/vi/EvJB7hol9JA/maxresdefault.jpg"
-                alt="Masterclass Pública de 4 Horas con el MI Roberto Martín del Campo"
-                className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-              />
-              <div className="absolute inset-0 bg-[#0F1D30]/40 flex items-center justify-center">
-                <Link
-                  href="/videos"
-                  aria-label="Ver Masterclass de 4 horas"
-                  className="w-16 h-16 rounded-full bg-[#C5A46D] hover:bg-[#D4B785] text-[#0F1D30] flex items-center justify-center shadow-2xl transition transform group-hover:scale-110"
-                >
-                  <Play className="w-7 h-7 fill-current ml-0.5" />
-                </Link>
-              </div>
-              <span className="absolute bottom-3 left-3 px-2.5 py-1 rounded bg-[#0F1D30]/90 border border-[#C5A46D]/60 text-[10px] font-bold text-[#C5A46D] flex items-center gap-1">
-                <Clock className="w-3 h-3" /> 4 Horas de Cátedra Abierta
-              </span>
+            <div className="lg:col-span-5 relative aspect-video rounded-2xl overflow-hidden border border-[#C5A46D]/60 bg-black">
+              <video
+                controls
+                playsInline
+                preload="metadata"
+                poster="/maestro-roberto-tablero.jpg"
+                className="w-full h-full object-contain"
+              >
+                <source src="/videos/gothamchess-roberto.mp4" type="video/mp4" />
+                Tu navegador no soporta la reproducción de video HTML5.
+              </video>
             </div>
 
             <div className="lg:col-span-7 space-y-4">
               <span className="text-xs font-bold uppercase tracking-widest text-[#C5A46D] block">
-                Conoce Nuestro Método Antes de Inscribirte
+                Reconocimiento Internacional • GothamChess
               </span>
               <h3 className="font-serif-editorial text-2xl sm:text-3xl font-bold text-white leading-tight">
-                Mira Cómo Enseña el Maestro en Nuestra Masterclass Pública
+                Una de las Mejores Partidas del Maestro Analizada por Levy Rozman (GothamChess)
               </h3>
               <p className="text-xs sm:text-sm text-[#C4CBD4] leading-relaxed font-light">
-                Accede gratis a más de 4 horas de análisis magistral de posiciones complejas, cálculo de variantes críticas y comprensión de estructuras de peones impartidas en vivo por el MI Roberto Martín del Campo.
+                El streamer de ajedrez más visto del mundo analiza jugada a jugada una de las partidas más brillantes del MI Roberto Martín del Campo Cárdenas.
               </p>
               <div className="flex flex-wrap gap-3 pt-1">
                 <Link
@@ -206,7 +199,7 @@ export function SuccessProofSection() {
                   className="btn-dorado text-xs uppercase font-extrabold py-3 px-6 inline-flex items-center gap-2"
                 >
                   <Play className="w-4 h-4 fill-current" />
-                  <span>Ver Videoteca &amp; Masterclass Gratis</span>
+                  <span>Ir a la Videoteca</span>
                 </Link>
                 <Link
                   href="/articulos"

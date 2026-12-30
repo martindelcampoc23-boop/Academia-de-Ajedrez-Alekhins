@@ -146,15 +146,13 @@ export function Footer() {
             >
               <Instagram className="w-4 h-4" />
             </a>
-            <a
-              href="https://www.youtube.com/watch?v=EvJB7hol9JA"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="YouTube Masterclass Academia Alekhins"
+            <Link
+              href="/videos"
+              aria-label="Videoteca Academia Alekhins"
               className="w-8 h-8 rounded-full bg-[#172B46] border border-[#233F65] flex items-center justify-center text-[#FAF8F2] hover:text-[#C5A46D] hover:border-[#C5A46D] transition"
             >
               <Youtube className="w-4 h-4" />
-            </a>
+            </Link>
           </div>
         </div>
 
