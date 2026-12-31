@@ -24,6 +24,8 @@ import {
   FileCode,
   ArrowLeft,
   Radio,
+  Swords,
+  Crown,
 } from 'lucide-react';
 import {
   AulaChessBoard,
@@ -32,6 +34,7 @@ import {
   type BoardCircle,
 } from '@/components/aula/AulaChessBoard';
 import { JitsiMeetPanel, type JitsiServer } from '@/components/aula/JitsiMeetPanel';
+import { TacticalDuelPanel } from '@/components/aula/TacticalDuelPanel';
 
 const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '525525350012';
@@ -95,6 +98,7 @@ export function AulaVirtualClient({
   const [localOrientation, setLocalOrientation] = useState<'w' | 'b'>('w');
   const [syncStatus, setSyncStatus] = useState<'connecting' | 'live' | 'error'>('connecting');
   const [layout, setLayout] = useState<'split' | 'board' | 'video'>('split');
+  const [activeTab, setActiveTab] = useState<'class' | 'duel'>('class');
 
   // Herramientas de pizarra
   const [drawMode, setDrawMode] = useState(false);
@@ -320,77 +324,117 @@ export function AulaVirtualClient({
   }
 
   return (
-    <div className="min-h-screen bg-[#0F1D30] text-[#FAF8F2] py-6 md:py-8 selection:bg-[#C5A46D] selection:text-[#0F1D30]">
+    <div
+      className="min-h-screen bg-[#0B1626] text-[#FAF8F2] py-6 md:py-8 selection:bg-[#C5A46D] selection:text-[#0F1D30]"
+      style={{
+        backgroundImage:
+          'linear-gradient(45deg, rgba(197,164,109,0.03) 25%, transparent 25%), linear-gradient(-45deg, rgba(197,164,109,0.03) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, rgba(197,164,109,0.03) 75%), linear-gradient(-45deg, transparent 75%, rgba(197,164,109,0.03) 75%)',
+        backgroundSize: '48px 48px',
+        backgroundPosition: '0 0, 0 24px, 24px -24px, -24px 0',
+      }}
+    >
       <div className="max-w-[1550px] mx-auto px-3 sm:px-6 space-y-5">
-        {/* Header superior */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#233F65] pb-4">
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-widest">
-              <span className="text-[#C5A46D] inline-flex items-center gap-1.5">
-                <Video className="w-3.5 h-3.5" /> Aula Virtual en Vivo • Academia Alekhins
-              </span>
-              <span
-                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] border ${
-                  syncStatus === 'live'
-                    ? 'bg-emerald-950/70 border-emerald-700/60 text-emerald-300'
-                    : syncStatus === 'connecting'
-                    ? 'bg-amber-950/70 border-amber-700/60 text-amber-300'
-                    : 'bg-red-950/70 border-red-700/60 text-red-300'
-                }`}
-              >
-                <Radio className={`w-3 h-3 ${syncStatus === 'live' ? 'animate-pulse' : ''}`} />
-                {syncStatus === 'live'
-                  ? 'Sincronizado'
-                  : syncStatus === 'connecting'
-                  ? 'Conectando...'
-                  : 'Sin conexión'}
-              </span>
+        {/* Header elegante estilo Academia de Ajedrez */}
+        <div className="rounded-3xl bg-gradient-to-r from-[#0F1D30] via-[#172B46] to-[#0F1D30] border border-[#C5A46D]/45 p-5 shadow-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex items-start gap-3.5">
+            <div className="w-12 h-12 rounded-2xl bg-[#C5A46D]/15 border-2 border-[#C5A46D] flex items-center justify-center text-[#C5A46D] shrink-0 shadow-lg">
+              <Crown className="w-6 h-6" />
             </div>
-            <h1 className="font-serif-editorial text-2xl sm:text-3xl font-bold text-white">
-              {room?.title || 'Aula Virtual'}
-            </h1>
-            <p className="text-xs text-[#9CA3AF]">
-              Conectado como <strong className="text-white">{userName}</strong> ({isTeacher ? 'Maestro / Admin' : userRole})
-              {room?.updatedBy && ` • Último cambio por ${room.updatedBy}`}
-            </p>
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-widest">
+                <span className="text-[#C5A46D] inline-flex items-center gap-1.5">
+                  Aula Virtual • Academia Alekhins
+                </span>
+                <span
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] border ${
+                    syncStatus === 'live'
+                      ? 'bg-emerald-950/70 border-emerald-700/60 text-emerald-300'
+                      : syncStatus === 'connecting'
+                      ? 'bg-amber-950/70 border-amber-700/60 text-amber-300'
+                      : 'bg-red-950/70 border-red-700/60 text-red-300'
+                  }`}
+                >
+                  <Radio className={`w-3 h-3 ${syncStatus === 'live' ? 'animate-pulse' : ''}`} />
+                  {syncStatus === 'live'
+                    ? 'En vivo'
+                    : syncStatus === 'connecting'
+                    ? 'Conectando...'
+                    : 'Sin conexión'}
+                </span>
+              </div>
+              <h1 className="font-serif-editorial text-2xl sm:text-3xl font-bold text-white leading-tight">
+                {room?.title || 'Aula Virtual'}
+              </h1>
+              <p className="text-xs text-[#C4CBD4]">
+                Conectado como <strong className="text-white">{userName}</strong> ({isTeacher ? 'Maestro / Admin' : userRole})
+                {room?.updatedBy && ` • Último movimiento por ${room.updatedBy}`}
+              </p>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {/* Switcher de diseño */}
-            <div className="inline-flex rounded-xl bg-[#172B46] border border-[#233F65] p-1 text-[11px] font-bold">
+            {/* Switcher Clase en Vivo vs Duelo Táctico */}
+            <div className="inline-flex rounded-xl bg-[#0F1D30] border border-[#C5A46D]/50 p-1 text-xs font-extrabold">
               <button
                 type="button"
-                onClick={() => setLayout('split')}
-                className={`px-2.5 py-1.5 rounded-lg inline-flex items-center gap-1 cursor-pointer ${
-                  layout === 'split' ? 'bg-[#C5A46D] text-[#0F1D30]' : 'text-[#C4CBD4] hover:text-white'
+                onClick={() => setActiveTab('class')}
+                className={`px-3.5 py-2 rounded-lg inline-flex items-center gap-1.5 cursor-pointer transition ${
+                  activeTab === 'class'
+                    ? 'bg-[#C5A46D] text-[#0F1D30] shadow'
+                    : 'text-[#FAF8F2] hover:text-[#C5A46D]'
                 }`}
               >
-                <Columns2 className="w-3.5 h-3.5" /> Dividida
+                <Video className="w-4 h-4" /> Clase en Vivo
               </button>
               <button
                 type="button"
-                onClick={() => setLayout('board')}
-                className={`px-2.5 py-1.5 rounded-lg inline-flex items-center gap-1 cursor-pointer ${
-                  layout === 'board' ? 'bg-[#C5A46D] text-[#0F1D30]' : 'text-[#C4CBD4] hover:text-white'
+                onClick={() => setActiveTab('duel')}
+                className={`px-3.5 py-2 rounded-lg inline-flex items-center gap-1.5 cursor-pointer transition ${
+                  activeTab === 'duel'
+                    ? 'bg-gradient-to-r from-[#C5A46D] to-[#E8C988] text-[#0F1D30] shadow'
+                    : 'text-[#C5A46D] hover:text-white'
                 }`}
               >
-                <Maximize2 className="w-3.5 h-3.5" /> Tablero
-              </button>
-              <button
-                type="button"
-                onClick={() => setLayout('video')}
-                className={`px-2.5 py-1.5 rounded-lg inline-flex items-center gap-1 cursor-pointer ${
-                  layout === 'video' ? 'bg-[#C5A46D] text-[#0F1D30]' : 'text-[#C4CBD4] hover:text-white'
-                }`}
-              >
-                <Video className="w-3.5 h-3.5" /> Video
+                <Swords className="w-4 h-4" /> Duelo Táctico
               </button>
             </div>
+
+            {activeTab === 'class' && (
+              <div className="inline-flex rounded-xl bg-[#0F1D30] border border-[#233F65] p-1 text-[11px] font-bold">
+                <button
+                  type="button"
+                  onClick={() => setLayout('split')}
+                  className={`px-2.5 py-1.5 rounded-lg inline-flex items-center gap-1 cursor-pointer ${
+                    layout === 'split' ? 'bg-[#1C3454] text-[#C5A46D]' : 'text-[#C4CBD4] hover:text-white'
+                  }`}
+                >
+                  <Columns2 className="w-3.5 h-3.5" /> Dividida
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLayout('board')}
+                  className={`px-2.5 py-1.5 rounded-lg inline-flex items-center gap-1 cursor-pointer ${
+                    layout === 'board' ? 'bg-[#1C3454] text-[#C5A46D]' : 'text-[#C4CBD4] hover:text-white'
+                  }`}
+                >
+                  <Maximize2 className="w-3.5 h-3.5" /> Tablero
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLayout('video')}
+                  className={`px-2.5 py-1.5 rounded-lg inline-flex items-center gap-1 cursor-pointer ${
+                    layout === 'video' ? 'bg-[#1C3454] text-[#C5A46D]' : 'text-[#C4CBD4] hover:text-white'
+                  }`}
+                >
+                  <Video className="w-3.5 h-3.5" /> Video
+                </button>
+              </div>
+            )}
 
             <button
               type="button"
               onClick={copyInviteLink}
-              className="px-3 py-2 rounded-xl bg-[#172B46] border border-[#233F65] hover:border-[#C5A46D] text-xs font-bold text-[#FAF8F2] inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-2 rounded-xl bg-[#0F1D30] border border-[#233F65] hover:border-[#C5A46D] text-xs font-bold text-[#FAF8F2] inline-flex items-center gap-1.5 cursor-pointer"
             >
               {copiedInvite ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-[#C5A46D]" />}
               <span>Invitar</span>
@@ -408,7 +452,7 @@ export function AulaVirtualClient({
 
             <Link
               href={isTeacher ? '/maestro' : '/mi-cuenta'}
-              className="px-3 py-2 rounded-xl bg-[#172B46] border border-[#233F65] hover:border-[#C5A46D] text-xs font-bold text-white inline-flex items-center gap-1"
+              className="px-3 py-2 rounded-xl bg-[#0F1D30] border border-[#233F65] hover:border-[#C5A46D] text-xs font-bold text-white inline-flex items-center gap-1"
             >
               <ArrowLeft className="w-3.5 h-3.5" /> Salir
             </Link>
@@ -463,7 +507,31 @@ export function AulaVirtualClient({
           </div>
         )}
 
-        {/* Área principal: Tablero + Jitsi */}
+        {/* Área principal: Duelo Táctico OR Clase en Vivo (Tablero + Jitsi) */}
+        {activeTab === 'duel' ? (
+          <div className="space-y-6">
+            <TacticalDuelPanel
+              roomCode={roomCode}
+              userName={userName}
+              isTeacher={isTeacher}
+            />
+            <details className="rounded-2xl bg-[#172B46] border border-[#233F65] overflow-hidden">
+              <summary className="px-5 py-3 text-xs font-bold text-[#C5A46D] cursor-pointer hover:bg-[#1C3454] flex items-center gap-2">
+                <Video className="w-4 h-4" /> Mostrar / ocultar videollamada Jitsi durante el Duelo
+              </summary>
+              <div className="p-3 border-t border-[#233F65]">
+                <JitsiMeetPanel
+                  roomCode={roomCode}
+                  displayName={userName}
+                  server={room?.jitsiServer || 'meet.ffmuc.net'}
+                  isTeacher={isTeacher}
+                  onServerChange={(srv) => pushUpdate({ jitsiServer: srv })}
+                  heightClass="h-[420px]"
+                />
+              </div>
+            </details>
+          </div>
+        ) : (
         <div
           className={`grid grid-cols-1 gap-6 items-start ${
             layout === 'split' ? 'xl:grid-cols-12' : 'xl:grid-cols-1'
@@ -709,6 +777,7 @@ export function AulaVirtualClient({
             </div>
           )}
         </div>
+        )}
       </div>
     </div>
   );
