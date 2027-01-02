@@ -49,10 +49,15 @@ interface AulaChessBoardProps {
   drawColor: AnnotationColor;
   lastMove: { from: string; to: string } | null;
   arrows: BoardArrow[];
+  /** Flechas locales exclusivas del maestro (ej. sugerencia Stockfish 17). No se envían a alumnos. */
+  localArrows?: BoardArrow[];
   circles: BoardCircle[];
   onMove: (from: Square, to: Square, promotion?: string) => void;
   onArrowsChange: (next: BoardArrow[]) => void;
   onCirclesChange: (next: BoardCircle[]) => void;
+  /** Barra de evaluación opcional para el maestro (-100 a +100% blancas) */
+  evalBarPct?: number | null;
+  evalLabel?: string | null;
 }
 
 interface DragPieceState {
@@ -90,10 +95,13 @@ export function AulaChessBoard({
   drawColor,
   lastMove,
   arrows,
+  localArrows = [],
   circles,
   onMove,
   onArrowsChange,
   onCirclesChange,
+  evalBarPct = null,
+  evalLabel = null,
 }: AulaChessBoardProps) {
   const boardRef = useRef<HTMLDivElement | null>(null);
   const [selected, setSelected] = useState<Square | null>(null);
@@ -190,7 +198,6 @@ export function AulaChessBoard({
     if (!loc?.square) return;
     const sq = loc.square;
 
-    // Clic derecho OR modo dibujo táctil = dibujar flechas/círculos en tiempo real
     const isDrawingGesture = e.button === 2 || (drawMode && e.button === 0);
     if (isDrawingGesture) {
       e.preventDefault();
@@ -302,210 +309,244 @@ export function AulaChessBoard({
   };
 
   const allArrows = useMemo(() => {
+    const merged: BoardArrow[] = [...localArrows, ...arrows];
     if (drawDraft && drawDraft.current !== drawDraft.start) {
-      return [...arrows, { from: drawDraft.start, to: drawDraft.current, color: drawDraft.color }];
+      merged.push({ from: drawDraft.start, to: drawDraft.current, color: drawDraft.color });
     }
-    return arrows;
-  }, [arrows, drawDraft]);
+    return merged;
+  }, [arrows, localArrows, drawDraft]);
 
   return (
     <div
-      className="relative w-full max-w-[600px] mx-auto rounded-2xl border-2 border-[#C5A46D]/80 bg-[#0F1D30] p-1.5 shadow-2xl select-none"
+      className="w-full max-w-[450px] mx-auto select-none"
       style={{ WebkitTapHighlightColor: 'transparent', userSelect: 'none' }}
     >
-      <div
-        ref={boardRef}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={() => {
-          setDrag(null);
-          setDrawDraft(null);
-        }}
-        onPointerLeave={() => {
-          if (!drag) setHoverSq(null);
-        }}
-        onContextMenu={(e) => e.preventDefault()}
-        className={`relative grid grid-cols-8 grid-rows-8 w-full aspect-square rounded-xl select-none touch-none outline-none ${
-          drawMode
-            ? 'cursor-crosshair'
-            : drag?.moved
-            ? 'cursor-grabbing'
-            : canMove
-            ? 'cursor-pointer'
-            : 'cursor-default'
-        }`}
-        style={{ touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none' }}
-      >
-        {ranks.map((r, rIdx) =>
-          files.map((f, fIdx) => {
-            const sq = `${f}${r}` as Square;
-            const origRankIdx = 8 - parseInt(r, 10);
-            const origFileIdx = FILES.indexOf(f);
-            const isDark = (origRankIdx + origFileIdx) % 2 === 1;
-            const cell = board[origRankIdx]?.[origFileIdx];
-            const pieceKey = cell ? `${cell.color}${cell.type}` : null;
-            const pieceInfo = pieceKey ? PIECE_FILE[pieceKey] : null;
-
-            const isSelected = activeOrigin === sq && !drag?.moved ? true : drag?.from === sq;
-            const isLegal = legalTargets.has(sq);
-            const isHoveredTarget = (drag?.hoverSquare === sq || hoverSq === sq) && isLegal;
-            const isLast = lastMove && (lastMove.from === sq || lastMove.to === sq);
-            const isKingCheck = inCheckTurn && cell?.type === 'k' && cell?.color === inCheckTurn;
-            const isBeingDragged = drag?.from === sq && drag.moved;
-            const circleMark = circles.find((c) => c.square === sq);
-
-            let bgClass = isDark ? 'bg-[#29466E]' : 'bg-[#EADECA]';
-            if (isLast) bgClass = isDark ? 'bg-[#4D7557]' : 'bg-[#D9DC88]';
-            if (isSelected && !drawMode) bgClass = isDark ? 'bg-[#7A6A3E]' : 'bg-[#DEC584]';
-
-            return (
-              <div
-                key={sq}
-                className={`relative flex items-center justify-center select-none ${bgClass} ${
-                  rIdx === 0 && fIdx === 0 ? 'rounded-tl-xl' : ''
-                } ${rIdx === 0 && fIdx === 7 ? 'rounded-tr-xl' : ''} ${
-                  rIdx === 7 && fIdx === 0 ? 'rounded-bl-xl' : ''
-                } ${rIdx === 7 && fIdx === 7 ? 'rounded-br-xl' : ''}`}
+      <div className="flex items-stretch gap-2">
+        {/* Barra de evaluación vertical (solo visible para el maestro con Stockfish activo) */}
+        {evalBarPct !== null && (
+          <div
+            className="relative w-5 rounded-lg overflow-hidden border border-[#C5A46D]/60 bg-[#0B1626] flex flex-col justify-end shrink-0"
+            title={`Evaluación Stockfish 17: ${evalLabel || ''}`}
+          >
+            <div
+              className="w-full bg-[#FAF8F2] transition-all duration-300"
+              style={{
+                height: `${orientation === 'w' ? evalBarPct : 100 - evalBarPct}%`,
+              }}
+            />
+            {evalLabel && (
+              <span
+                className={`absolute inset-x-0 text-center text-[8px] font-mono font-black leading-none py-1 ${
+                  (orientation === 'w' ? evalBarPct : 100 - evalBarPct) >= 50
+                    ? 'bottom-0 text-[#0F1D30]'
+                    : 'top-0 text-[#FAF8F2]'
+                }`}
               >
-                {isKingCheck && (
-                  <div
-                    className="absolute inset-0 pointer-events-none z-0"
-                    style={{
-                      background:
-                        'radial-gradient(ellipse at center, rgba(255,0,0,0.95) 0%, rgba(231,0,0,0.85) 28%, rgba(169,0,0,0.35) 65%, rgba(158,0,0,0) 92%)',
-                    }}
-                  />
-                )}
-
-                {isHoveredTarget && (
-                  <div className="absolute inset-0 bg-[#14551E]/35 pointer-events-none z-10" />
-                )}
-
-                {circleMark && (
-                  <div
-                    className="absolute inset-[4%] rounded-full border-[4px] pointer-events-none z-30"
-                    style={{ borderColor: COLOR_HEX[circleMark.color], opacity: 0.88 }}
-                  />
-                )}
-
-                {fIdx === 0 && (
-                  <span
-                    className={`absolute top-0.5 left-1 text-[10px] font-mono font-bold leading-none pointer-events-none z-10 ${
-                      isDark ? 'text-[#EADECA]/85' : 'text-[#172B46]/85'
-                    }`}
-                  >
-                    {r}
-                  </span>
-                )}
-                {rIdx === 7 && (
-                  <span
-                    className={`absolute bottom-0.5 right-1 text-[10px] font-mono font-bold leading-none pointer-events-none z-10 ${
-                      isDark ? 'text-[#EADECA]/85' : 'text-[#172B46]/85'
-                    }`}
-                  >
-                    {f}
-                  </span>
-                )}
-
-                {isLegal && !cell && !isHoveredTarget && (
-                  <span
-                    className="w-[28%] h-[28%] rounded-full pointer-events-none z-20"
-                    style={{ background: 'rgba(20, 85, 30, 0.42)' }}
-                  />
-                )}
-                {isLegal && cell && !isHoveredTarget && (
-                  <span
-                    className="absolute inset-0 pointer-events-none z-20"
-                    style={{
-                      background: 'radial-gradient(transparent 78%, rgba(20, 85, 30, 0.48) 80%)',
-                    }}
-                  />
-                )}
-
-                {pieceInfo && (
-                  <img
-                    src={`/pieces/cburnett/${pieceInfo.file}.svg`}
-                    alt={pieceInfo.name}
-                    draggable={false}
-                    className={`w-[88%] h-[88%] object-contain select-none pointer-events-none relative z-10 ${
-                      isBeingDragged ? 'opacity-30' : 'opacity-100'
-                    }`}
-                    style={
-                      {
-                        filter: isBeingDragged ? 'none' : 'drop-shadow(0 1px 1.5px rgba(0,0,0,0.32))',
-                        userSelect: 'none',
-                        WebkitUserDrag: 'none',
-                      } as React.CSSProperties
-                    }
-                  />
-                )}
-              </div>
-            );
-          })
+                {evalLabel}
+              </span>
+            )}
+          </div>
         )}
 
-        {/* Flechas sincronizadas en tiempo real */}
-        {allArrows.length > 0 && (
-          <svg viewBox="0 0 8 8" className="absolute inset-0 w-full h-full pointer-events-none z-30">
-            <defs>
-              {(['green', 'red', 'blue', 'amber'] as AnnotationColor[]).map((c) => (
-                <marker
-                  key={c}
-                  id={`aula-arrow-${c}`}
-                  orient="auto"
-                  overflow="visible"
-                  markerWidth="4"
-                  markerHeight="4"
-                  refX="2.05"
-                  refY="2"
-                >
-                  <path d="M0,0 V4 L3,2 Z" fill={COLOR_HEX[c]} fillOpacity="0.86" />
-                </marker>
+        {/* Contenedor del tablero con coordenadas por FUERA */}
+        <div className="flex-1 min-w-0 rounded-2xl border-2 border-[#C5A46D]/80 bg-[#0F1D30] pt-2 pr-2 pb-1 pl-1 shadow-2xl">
+          <div className="flex items-stretch">
+            {/* Coordenadas de fila (8..1) POR FUERA a la izquierda */}
+            <div className="w-4 sm:w-5 flex flex-col justify-around items-center pr-0.5 text-[10px] font-mono font-bold text-[#C5A46D] select-none shrink-0">
+              {ranks.map((r) => (
+                <span key={r} className="leading-none">
+                  {r}
+                </span>
               ))}
-            </defs>
-            {allArrows.map((a, idx) => {
-              const p1 = squareCenter(a.from);
-              const p2 = squareCenter(a.to);
-              const dx = p2.x - p1.x;
-              const dy = p2.y - p1.y;
-              const len = Math.hypot(dx, dy) || 1;
-              const endX = p2.x - (dx / len) * 0.25;
-              const endY = p2.y - (dy / len) * 0.25;
-              return (
-                <line
-                  key={`${a.from}-${a.to}-${a.color}-${idx}`}
-                  x1={p1.x}
-                  y1={p1.y}
-                  x2={endX}
-                  y2={endY}
-                  stroke={COLOR_HEX[a.color]}
-                  strokeWidth="0.16"
-                  strokeOpacity="0.84"
-                  strokeLinecap="round"
-                  markerEnd={`url(#aula-arrow-${a.color})`}
-                />
-              );
-            })}
-          </svg>
-        )}
+            </div>
 
-        {/* Pieza flotante arrastrada */}
-        {drag && drag.moved && (
-          <img
-            src={`/pieces/cburnett/${drag.pieceFile}.svg`}
-            alt={drag.pieceName}
-            draggable={false}
-            className="absolute top-0 left-0 pointer-events-none z-50 will-change-transform"
-            style={{
-              width: `${drag.squareSize * 1.12}px`,
-              height: `${drag.squareSize * 1.12}px`,
-              transform: `translate3d(${drag.x - drag.squareSize * 0.56}px, ${drag.y - drag.squareSize * 0.56}px, 0)`,
-              filter: 'drop-shadow(0 8px 14px rgba(0,0,0,0.48))',
-              userSelect: 'none',
-            }}
-          />
-        )}
+            {/* Cuadrícula 8x8 */}
+            <div
+              ref={boardRef}
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerUp}
+              onPointerCancel={() => {
+                setDrag(null);
+                setDrawDraft(null);
+              }}
+              onPointerLeave={() => {
+                if (!drag) setHoverSq(null);
+              }}
+              onContextMenu={(e) => e.preventDefault()}
+              className={`relative flex-1 grid grid-cols-8 grid-rows-8 aspect-square rounded-lg select-none touch-none outline-none border border-[#233F65] ${
+                drawMode
+                  ? 'cursor-crosshair'
+                  : drag?.moved
+                  ? 'cursor-grabbing'
+                  : canMove
+                  ? 'cursor-pointer'
+                  : 'cursor-default'
+              }`}
+              style={{ touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none' }}
+            >
+              {ranks.map((r, rIdx) =>
+                files.map((f, fIdx) => {
+                  const sq = `${f}${r}` as Square;
+                  const origRankIdx = 8 - parseInt(r, 10);
+                  const origFileIdx = FILES.indexOf(f);
+                  const isDark = (origRankIdx + origFileIdx) % 2 === 1;
+                  const cell = board[origRankIdx]?.[origFileIdx];
+                  const pieceKey = cell ? `${cell.color}${cell.type}` : null;
+                  const pieceInfo = pieceKey ? PIECE_FILE[pieceKey] : null;
+
+                  const isSelected = activeOrigin === sq && !drag?.moved ? true : drag?.from === sq;
+                  const isLegal = legalTargets.has(sq);
+                  const isHoveredTarget = (drag?.hoverSquare === sq || hoverSq === sq) && isLegal;
+                  const isLast = lastMove && (lastMove.from === sq || lastMove.to === sq);
+                  const isKingCheck = inCheckTurn && cell?.type === 'k' && cell?.color === inCheckTurn;
+                  const isBeingDragged = drag?.from === sq && drag.moved;
+                  const circleMark = circles.find((c) => c.square === sq);
+
+                  let bgClass = isDark ? 'bg-[#29466E]' : 'bg-[#EADECA]';
+                  if (isLast) bgClass = isDark ? 'bg-[#4D7557]' : 'bg-[#D9DC88]';
+                  if (isSelected && !drawMode) bgClass = isDark ? 'bg-[#7A6A3E]' : 'bg-[#DEC584]';
+
+                  return (
+                    <div
+                      key={sq}
+                      className={`relative flex items-center justify-center select-none ${bgClass} ${
+                        rIdx === 0 && fIdx === 0 ? 'rounded-tl-lg' : ''
+                      } ${rIdx === 0 && fIdx === 7 ? 'rounded-tr-lg' : ''} ${
+                        rIdx === 7 && fIdx === 0 ? 'rounded-bl-lg' : ''
+                      } ${rIdx === 7 && fIdx === 7 ? 'rounded-br-lg' : ''}`}
+                    >
+                      {isKingCheck && (
+                        <div
+                          className="absolute inset-0 pointer-events-none z-0"
+                          style={{
+                            background:
+                              'radial-gradient(ellipse at center, rgba(255,0,0,0.95) 0%, rgba(231,0,0,0.85) 28%, rgba(169,0,0,0.35) 65%, rgba(158,0,0,0) 92%)',
+                          }}
+                        />
+                      )}
+
+                      {isHoveredTarget && (
+                        <div className="absolute inset-0 bg-[#14551E]/35 pointer-events-none z-10" />
+                      )}
+
+                      {circleMark && (
+                        <div
+                          className="absolute inset-[4%] rounded-full border-[3.5px] pointer-events-none z-30"
+                          style={{ borderColor: COLOR_HEX[circleMark.color], opacity: 0.88 }}
+                        />
+                      )}
+
+                      {isLegal && !cell && !isHoveredTarget && (
+                        <span
+                          className="w-[28%] h-[28%] rounded-full pointer-events-none z-20"
+                          style={{ background: 'rgba(20, 85, 30, 0.42)' }}
+                        />
+                      )}
+                      {isLegal && cell && !isHoveredTarget && (
+                        <span
+                          className="absolute inset-0 pointer-events-none z-20"
+                          style={{
+                            background: 'radial-gradient(transparent 78%, rgba(20, 85, 30, 0.48) 80%)',
+                          }}
+                        />
+                      )}
+
+                      {pieceInfo && (
+                        <img
+                          src={`/pieces/cburnett/${pieceInfo.file}.svg`}
+                          alt={pieceInfo.name}
+                          draggable={false}
+                          className={`w-[88%] h-[88%] object-contain select-none pointer-events-none relative z-10 ${
+                            isBeingDragged ? 'opacity-30' : 'opacity-100'
+                          }`}
+                          style={
+                            {
+                              filter: isBeingDragged ? 'none' : 'drop-shadow(0 1px 1.5px rgba(0,0,0,0.32))',
+                              userSelect: 'none',
+                              WebkitUserDrag: 'none',
+                            } as React.CSSProperties
+                          }
+                        />
+                      )}
+                    </div>
+                  );
+                })
+              )}
+
+              {/* Flechas sincronizadas + flecha local de Stockfish 17 */}
+              {allArrows.length > 0 && (
+                <svg viewBox="0 0 8 8" className="absolute inset-0 w-full h-full pointer-events-none z-30">
+                  <defs>
+                    {(['green', 'red', 'blue', 'amber'] as AnnotationColor[]).map((c) => (
+                      <marker
+                        key={c}
+                        id={`aula-arrow-${c}`}
+                        orient="auto"
+                        overflow="visible"
+                        markerWidth="4"
+                        markerHeight="4"
+                        refX="2.05"
+                        refY="2"
+                      >
+                        <path d="M0,0 V4 L3,2 Z" fill={COLOR_HEX[c]} fillOpacity="0.86" />
+                      </marker>
+                    ))}
+                  </defs>
+                  {allArrows.map((a, idx) => {
+                    const p1 = squareCenter(a.from);
+                    const p2 = squareCenter(a.to);
+                    const dx = p2.x - p1.x;
+                    const dy = p2.y - p1.y;
+                    const len = Math.hypot(dx, dy) || 1;
+                    const endX = p2.x - (dx / len) * 0.25;
+                    const endY = p2.y - (dy / len) * 0.25;
+                    return (
+                      <line
+                        key={`${a.from}-${a.to}-${a.color}-${idx}`}
+                        x1={p1.x}
+                        y1={p1.y}
+                        x2={endX}
+                        y2={endY}
+                        stroke={COLOR_HEX[a.color]}
+                        strokeWidth="0.16"
+                        strokeOpacity="0.82"
+                        strokeLinecap="round"
+                        markerEnd={`url(#aula-arrow-${a.color})`}
+                      />
+                    );
+                  })}
+                </svg>
+              )}
+
+              {/* Pieza flotante arrastrada */}
+              {drag && drag.moved && (
+                <img
+                  src={`/pieces/cburnett/${drag.pieceFile}.svg`}
+                  alt={drag.pieceName}
+                  draggable={false}
+                  className="absolute top-0 left-0 pointer-events-none z-50 will-change-transform"
+                  style={{
+                    width: `${drag.squareSize * 1.12}px`,
+                    height: `${drag.squareSize * 1.12}px`,
+                    transform: `translate3d(${drag.x - drag.squareSize * 0.56}px, ${drag.y - drag.squareSize * 0.56}px, 0)`,
+                    filter: 'drop-shadow(0 8px 14px rgba(0,0,0,0.48))',
+                    userSelect: 'none',
+                  }}
+                />
+              )}
+            </div>
+          </div>
+
+          {/* Coordenadas de columna (a..h) POR FUERA abajo */}
+          <div className="flex pl-4 sm:pl-5 pt-1 text-[10px] font-mono font-bold text-[#C5A46D] select-none">
+            {files.map((f) => (
+              <span key={f} className="flex-1 text-center leading-none">
+                {f}
+              </span>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );

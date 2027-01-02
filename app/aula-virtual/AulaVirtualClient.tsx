@@ -42,6 +42,7 @@ import {
   UserX,
   UserCheck,
   Download,
+  Sliders,
 } from 'lucide-react';
 import {
   AulaChessBoard,
@@ -53,6 +54,8 @@ import { JitsiMeetPanel, type JitsiServer } from '@/components/aula/JitsiMeetPan
 import { TacticalDuelPanel } from '@/components/aula/TacticalDuelPanel';
 import { AulaLobby } from '@/components/aula/AulaLobby';
 import { AulaLibraryDrawer } from '@/components/aula/AulaLibraryDrawer';
+import { BoardEditorModal } from '@/components/aula/BoardEditorModal';
+import { StockfishTeacherPanel } from '@/components/aula/StockfishTeacherPanel';
 import type { ParsedPgnGame } from '@/lib/pgnUtils';
 
 const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -141,8 +144,14 @@ export function AulaVirtualClient({
   const [layout, setLayout] = useState<'split' | 'board' | 'video'>('split');
   const [activeTab, setActiveTab] = useState<'class' | 'duel'>('class');
   const [libraryOpen, setLibraryOpen] = useState(false);
+  const [editorOpen, setEditorOpen] = useState(false);
   const [autoPlay, setAutoPlay] = useState(false);
   const [loadedBaseFen, setLoadedBaseFen] = useState<string>(START_FEN);
+
+  // Stockfish 17 local-only para el maestro
+  const [engineBarPct, setEngineBarPct] = useState<number | null>(null);
+  const [engineLabel, setEngineLabel] = useState<string | null>(null);
+  const [engineArrow, setEngineArrow] = useState<BoardArrow | null>(null);
 
   // Herramientas de pizarra
   const [drawMode, setDrawMode] = useState(false);
@@ -638,6 +647,38 @@ export function AulaVirtualClient({
       ? room.activeMoveIndex
       : (room?.moveHistory.length || 0) - 1;
 
+  // Navegar y reproducir jugadas con las flechas del teclado (← → ↑ ↓ Home End)
+  useEffect(() => {
+    if (inLobby || activeTab !== 'class' || editorOpen || libraryOpen) return;
+    if (!room || room.moveHistory.length === 0 || !canModifyBoard) return;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName?.toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setAutoPlay(false);
+        jumpToPly(currentPlyIdx - 1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        setAutoPlay(false);
+        jumpToPly(currentPlyIdx + 1);
+      } else if (e.key === 'ArrowUp' || e.key === 'Home') {
+        e.preventDefault();
+        setAutoPlay(false);
+        jumpToPly(-1);
+      } else if (e.key === 'ArrowDown' || e.key === 'End') {
+        e.preventDefault();
+        setAutoPlay(false);
+        jumpToPly(room.moveHistory.length - 1);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [inLobby, activeTab, editorOpen, libraryOpen, room, canModifyBoard, currentPlyIdx, jumpToPly]);
+
   // Mostrar Preámbulo / Agenda antes de entrar a una sala
   if (inLobby) {
     return (
@@ -1036,6 +1077,14 @@ export function AulaVirtualClient({
                     <>
                       <button
                         type="button"
+                        onClick={() => setEditorOpen(true)}
+                        title="Editar posición estilo Lichess"
+                        className="px-2.5 py-1.5 rounded-lg bg-[#0F1D30] border border-[#C5A46D]/70 hover:bg-[#C5A46D] hover:text-[#0F1D30] text-[#C5A46D] font-bold inline-flex items-center gap-1 cursor-pointer transition"
+                      >
+                        <Sliders className="w-3.5 h-3.5" /> Editar
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => setShowFenBox((s) => !s)}
                         title="Cargar posición FEN"
                         className="px-2 py-1.5 rounded-lg bg-[#0F1D30] border border-[#233F65] hover:border-[#C5A46D] text-[#C5A46D] font-bold inline-flex items-center gap-1 cursor-pointer"
@@ -1121,7 +1170,7 @@ export function AulaVirtualClient({
                 </div>
               )}
 
-              {/* Tablero principal */}
+              {/* Tablero principal compacto con coordenadas por fuera */}
               <AulaChessBoard
                 fen={room?.fen || START_FEN}
                 orientation={localOrientation}
@@ -1130,11 +1179,26 @@ export function AulaVirtualClient({
                 drawColor={drawColor}
                 lastMove={room?.lastMove || null}
                 arrows={room?.arrows || []}
+                localArrows={isTeacher && engineArrow ? [engineArrow] : []}
                 circles={room?.circles || []}
                 onMove={handleMove}
                 onArrowsChange={(next) => pushUpdate({ arrows: next })}
                 onCirclesChange={(next) => pushUpdate({ circles: next })}
+                evalBarPct={isTeacher ? engineBarPct : null}
+                evalLabel={isTeacher ? engineLabel : null}
               />
+
+              {/* Stockfish 17.1 NNUE — EXCLUSIVO para el maestro */}
+              {isTeacher && (
+                <StockfishTeacherPanel
+                  fen={room?.fen || START_FEN}
+                  onEvalChange={(barPct, label, arrow) => {
+                    setEngineBarPct(barPct);
+                    setEngineLabel(label);
+                    setEngineArrow(arrow);
+                  }}
+                />
+              )}
 
               {/* Controles de reproducción de PGN sincronizados */}
               {room && room.moveHistory.length > 0 && (
@@ -1210,7 +1274,8 @@ export function AulaVirtualClient({
               )}
 
               <p className="text-[11px] text-[#9CA3AF] text-center">
-                Tip: Arrastra piezas suavemente o da clic-clic. Para <strong className="text-[#C5A46D]">flechas y círculos en tiempo real</strong> usa clic derecho (<kbd className="px-1 bg-[#172B46] rounded">Shift</kbd> rojo, <kbd className="px-1 bg-[#172B46] rounded">Alt</kbd> azul) o activa el botón <strong>Flechas</strong> en celular/tablet.
+                Usa <kbd className="px-1.5 py-0.5 bg-[#172B46] text-[#C5A46D] rounded font-mono">←</kbd>{' '}
+                <kbd className="px-1.5 py-0.5 bg-[#172B46] text-[#C5A46D] rounded font-mono">→</kbd> para reproducir jugadas · Clic derecho (<kbd className="px-1 bg-[#172B46] rounded">Shift</kbd> rojo, <kbd className="px-1 bg-[#172B46] rounded">Alt</kbd> azul) para flechas.
               </p>
 
               {/* Indicaciones en tiempo real + Historial de jugadas */}
@@ -1258,10 +1323,18 @@ export function AulaVirtualClient({
                 </div>
 
                 <div className="p-4 rounded-2xl bg-[#172B46] border border-[#233F65] space-y-2">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#C5A46D]">
-                    Jugadas de la clase (Notación Español)
-                  </h3>
-                  <div className="p-3 rounded-xl bg-[#0F1D30] border border-[#233F65] h-[88px] overflow-y-auto font-mono text-xs space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#C5A46D]">
+                      Anotación de la partida (Español)
+                    </h3>
+                    <span className="text-[10px] text-[#9CA3AF] font-mono">
+                      {room?.moveHistory.length || 0} jug.
+                    </span>
+                  </div>
+                  {room?.activePgnTitle && (
+                    <p className="text-[11px] font-semibold text-white truncate">{room.activePgnTitle}</p>
+                  )}
+                  <div className="p-3 rounded-xl bg-[#0F1D30] border border-[#233F65] h-[185px] overflow-y-auto font-mono text-xs space-y-1">
                     {movePairs.length === 0 ? (
                       <p className="text-[#9CA3AF] font-sans italic">Aún no hay jugadas en esta posición.</p>
                     ) : (
@@ -1385,6 +1458,27 @@ export function AulaVirtualClient({
         </div>
         )}
       </div>
+
+      {/* Modal de Editor de Posición estilo Lichess */}
+      <BoardEditorModal
+        open={editorOpen}
+        initialFen={room?.fen || START_FEN}
+        onClose={() => setEditorOpen(false)}
+        onApply={(newFen) => {
+          setAutoPlay(false);
+          setLoadedBaseFen(newFen);
+          pushUpdate({
+            fen: newFen,
+            lastMove: null,
+            moveHistory: [],
+            activePgnTitle: 'Posición editada',
+            activeMoveIndex: -1,
+            arrows: [],
+            circles: [],
+          });
+          showNotice('✅ Nueva posición publicada para toda la clase.');
+        }}
+      />
 
       {/* Modal de Biblioteca PGN / Bases de Partidas / PDFs en la nube */}
       <AulaLibraryDrawer
