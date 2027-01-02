@@ -37,6 +37,11 @@ import {
   ExternalLink,
   X,
   Calendar,
+  Circle,
+  Square as SquareIcon,
+  UserX,
+  UserCheck,
+  Download,
 } from 'lucide-react';
 import {
   AulaChessBoard,
@@ -91,14 +96,29 @@ interface RoomState {
   notes: string;
   allowStudentsMove: boolean;
   jitsiServer: JitsiServer;
+  customMeetingUrl?: string | null;
+  recordingActive?: boolean;
+  recordingStartedAt?: string | null;
+  readOnlyUserIds?: string[];
+  kickedUserIds?: string[];
   version: number;
   updatedBy: string;
   updatedAt: string;
 }
 
+interface LiveParticipant {
+  userId: string;
+  name: string;
+  email?: string;
+  role: string;
+  joinedAt: string;
+  lastSeenAt: string;
+}
+
 interface AulaVirtualClientProps {
   initialRoomCode: string;
   initialShowLobby?: boolean;
+  userId: string;
   userName: string;
   userRole: string;
   isTeacher: boolean;
@@ -107,6 +127,7 @@ interface AulaVirtualClientProps {
 export function AulaVirtualClient({
   initialRoomCode,
   initialShowLobby = false,
+  userId,
   userName,
   userRole,
   isTeacher,
@@ -135,6 +156,19 @@ export function AulaVirtualClient({
   const versionRef = useRef(0);
   const pushInFlightRef = useRef(0);
   const notesFocusedRef = useRef(false);
+
+  // Presencia en vivo y gestión de alumnos
+  const [liveParticipants, setLiveParticipants] = useState<LiveParticipant[]>([]);
+
+  // Grabación inteligente en la nube + video local opcional
+  const [recPositions, setRecPositions] = useState<{ fen: string; label?: string; timestamp: string }[]>([]);
+  const [recAttendees, setRecAttendees] = useState<Record<string, { userId: string; name: string; role: string; joinedAt?: string }>>({});
+  const [recPgnTitles, setRecPgnTitles] = useState<string[]>([]);
+  const [recPdfs, setRecPdfs] = useState<{ title: string; url: string }[]>([]);
+  const [savingReport, setSavingReport] = useState(false);
+  const [localVideoRec, setLocalVideoRec] = useState(false);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const recordedChunksRef = useRef<Blob[]>([]);
 
   const showNotice = (msg: string) => {
     setToast(msg);
@@ -225,7 +259,196 @@ export function AulaVirtualClient({
     [roomCode, applyServerState]
   );
 
-  const canModifyBoard = Boolean(isTeacher || room?.allowStudentsMove);
+  // Heartbeat de presencia en vivo (alumnos y maestros conectados a esta sala)
+  useEffect(() => {
+    if (inLobby) return;
+    let active = true;
+
+    const sendHeartbeat = async () => {
+      try {
+        const res = await fetch('/api/aula-virtual/presence', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code: roomCode }),
+        });
+        if (res.ok && active) {
+          const data = await res.json();
+          if (Array.isArray(data.participants)) {
+            setLiveParticipants(data.participants);
+          }
+        }
+      } catch {}
+    };
+
+    sendHeartbeat();
+    const t = setInterval(sendHeartbeat, 6000);
+    return () => {
+      active = false;
+      clearInterval(t);
+      fetch('/api/aula-virtual/presence', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: roomCode, leave: true }),
+      }).catch(() => {});
+    };
+  }, [roomCode, inLobby]);
+
+  // Captura inteligente mientras la grabación está activa
+  useEffect(() => {
+    if (!room?.recordingActive) return;
+
+    // 1. Registrar asistentes
+    setRecAttendees((prev) => {
+      const next = { ...prev };
+      let changed = false;
+      for (const p of liveParticipants) {
+        if (!next[p.userId]) {
+          next[p.userId] = { userId: p.userId, name: p.name, role: p.role, joinedAt: p.joinedAt };
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+
+    // 2. Registrar posición FEN única
+    if (room.fen) {
+      setRecPositions((prev) => {
+        if (prev.some((x) => x.fen === room.fen)) return prev;
+        return [
+          ...prev,
+          {
+            fen: room.fen,
+            label: room.activePgnTitle || `Posición #${prev.length + 1}`,
+            timestamp: new Date().toISOString(),
+          },
+        ].slice(-50);
+      });
+    }
+
+    // 3. Registrar PGN cargado
+    if (room.activePgnTitle) {
+      const pgnLabel = room.activePgnTitle;
+      setRecPgnTitles((prev) => (prev.includes(pgnLabel) ? prev : [...prev, pgnLabel]));
+    }
+
+    // 4. Registrar PDF compartido
+    if (room.activePdf) {
+      const pdfObj = room.activePdf;
+      setRecPdfs((prev) =>
+        prev.some((p) => p.url === pdfObj.url) ? prev : [...prev, { title: pdfObj.title, url: pdfObj.url }]
+      );
+    }
+  }, [room?.recordingActive, room?.fen, room?.activePgnTitle, room?.activePdf, liveParticipants]);
+
+  const isKicked = !isTeacher && Boolean(room?.kickedUserIds?.includes(userId));
+  const isPersonalReadOnly = !isTeacher && Boolean(room?.readOnlyUserIds?.includes(userId));
+  const canModifyBoard = Boolean(isTeacher || (room?.allowStudentsMove && !isPersonalReadOnly && !isKicked));
+
+  const startSmartRecording = () => {
+    setRecPositions(
+      room?.fen ? [{ fen: room.fen, label: room.activePgnTitle || 'Inicio de grabación', timestamp: new Date().toISOString() }] : []
+    );
+    const seedAtt: Record<string, { userId: string; name: string; role: string; joinedAt?: string }> = {};
+    for (const p of liveParticipants) {
+      seedAtt[p.userId] = { userId: p.userId, name: p.name, role: p.role, joinedAt: p.joinedAt };
+    }
+    setRecAttendees(seedAtt);
+    setRecPgnTitles(room?.activePgnTitle ? [room.activePgnTitle] : []);
+    setRecPdfs(room?.activePdf ? [{ title: room.activePdf.title, url: room.activePdf.url }] : []);
+    pushUpdate({ recordingActive: true, recordingStartedAt: new Date().toISOString() });
+    showNotice('🔴 Grabación inteligente activada: registrando posiciones, asistencia y duelos.');
+  };
+
+  const stopSmartRecordingAndReport = async () => {
+    if (!room) return;
+    setSavingReport(true);
+    const startedAt = room.recordingStartedAt || new Date().toISOString();
+    const endedAt = new Date().toISOString();
+    const durationMin = Math.max(1, Math.round((new Date(endedAt).getTime() - new Date(startedAt).getTime()) / 60000));
+
+    try {
+      const res = await fetch('/api/aula-virtual/reports', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          roomCode,
+          title: `${room.title} — ${new Date(startedAt).toLocaleDateString('es-MX')}`,
+          startedAt,
+          endedAt,
+          durationMin,
+          notes: room.notes || '',
+          attendees: Object.values(recAttendees),
+          positions: recPositions,
+          pgnTitles: recPgnTitles,
+          pdfs: recPdfs,
+          movesEs: room.moveHistory.map((m) => m.san),
+        }),
+      });
+      await pushUpdate({ recordingActive: false, recordingStartedAt: null });
+      if (res.ok) {
+        showNotice('✅ Reporte inteligente guardado en «Agenda → Reportes de Clases Grabadas».');
+      } else {
+        showNotice('Grabación detenida (no se pudo guardar el reporte).');
+      }
+    } finally {
+      setSavingReport(false);
+    }
+  };
+
+  const toggleLocalVideoRecording = async () => {
+    if (localVideoRec && mediaRecorderRef.current) {
+      mediaRecorderRef.current.stop();
+      setLocalVideoRec(false);
+      return;
+    }
+    try {
+      const displayStream = await navigator.mediaDevices.getDisplayMedia({
+        video: true,
+        audio: true,
+      });
+      const chunks: Blob[] = [];
+      recordedChunksRef.current = chunks;
+      const mr = new MediaRecorder(displayStream, { mimeType: 'video/webm' });
+      mediaRecorderRef.current = mr;
+      mr.ondataavailable = (e) => {
+        if (e.data.size > 0) chunks.push(e.data);
+      };
+      mr.onstop = () => {
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `clase-${roomCode}-${new Date().toISOString().slice(0, 10)}.webm`;
+        a.click();
+        URL.revokeObjectURL(url);
+        displayStream.getTracks().forEach((t) => t.stop());
+        setLocalVideoRec(false);
+        showNotice('Video .webm descargado en tu equipo.');
+      };
+      mr.start();
+      setLocalVideoRec(true);
+      showNotice('🎥 Grabando pantalla/audio en tu equipo (.webm).');
+    } catch {
+      showNotice('No se otorgó permiso para grabar la pantalla.');
+    }
+  };
+
+  const toggleStudentMovePerm = (targetId: string) => {
+    if (!room || !isTeacher) return;
+    const list = room.readOnlyUserIds || [];
+    const next = list.includes(targetId) ? list.filter((x) => x !== targetId) : [...list, targetId];
+    pushUpdate({ readOnlyUserIds: next });
+  };
+
+  const kickStudent = (targetId: string, targetName: string) => {
+    if (!room || !isTeacher) return;
+    if (!confirm(`¿Retirar temporalmente a ${targetName} de la sala?`)) return;
+    const list = room.kickedUserIds || [];
+    if (!list.includes(targetId)) {
+      pushUpdate({ kickedUserIds: [...list, targetId] });
+      showNotice(`${targetName} fue retirado de la sala.`);
+    }
+  };
 
   const handleMove = (from: Square, to: Square, promotion?: string) => {
     if (!room || !canModifyBoard) return;
@@ -565,6 +788,45 @@ export function AulaVirtualClient({
               <Calendar className="w-3.5 h-3.5" /> Agenda
             </button>
 
+            {isTeacher && (
+              room?.recordingActive ? (
+                <button
+                  type="button"
+                  disabled={savingReport}
+                  onClick={stopSmartRecordingAndReport}
+                  className="px-3 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer shadow animate-pulse"
+                >
+                  <SquareIcon className="w-3.5 h-3.5 fill-current" />
+                  <span>{savingReport ? 'Guardando...' : 'Finalizar y Reporte'}</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={startSmartRecording}
+                  className="px-3 py-2 rounded-xl bg-red-950/70 hover:bg-red-900 border border-red-500/70 text-red-200 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Circle className="w-3.5 h-3.5 fill-red-500 text-red-500" />
+                  <span>Grabar Clase</span>
+                </button>
+              )
+            )}
+
+            {isTeacher && (
+              <button
+                type="button"
+                onClick={toggleLocalVideoRecording}
+                title="Grabar video/audio local (.webm)"
+                className={`px-3 py-2 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer ${
+                  localVideoRec
+                    ? 'bg-red-600 border-red-400 text-white'
+                    : 'bg-[#0F1D30] border-[#233F65] text-[#C4CBD4] hover:border-[#C5A46D] hover:text-white'
+                }`}
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">{localVideoRec ? 'Detener .webm' : 'Video .webm'}</span>
+              </button>
+            )}
+
             <Link
               href={isTeacher ? '/maestro' : '/mi-cuenta'}
               className="px-3 py-2 rounded-xl bg-[#0F1D30] border border-[#233F65] hover:border-[#C5A46D] text-xs font-bold text-white inline-flex items-center gap-1"
@@ -616,6 +878,27 @@ export function AulaVirtualClient({
           </form>
         </div>
 
+        {room?.recordingActive && (
+          <div className="p-2.5 rounded-xl bg-red-950/60 border border-red-500/70 flex items-center justify-center gap-2 text-xs font-bold text-red-200">
+            <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping" />
+            <span>GRABACIÓN INTELIGENTE ACTIVA — Capturando asistencia, {recPositions.length} posición(es), jugadas y duelos tácticos.</span>
+          </div>
+        )}
+
+        {isKicked && (
+          <div className="p-6 rounded-2xl bg-red-950/70 border-2 border-red-500 text-center space-y-2">
+            <h2 className="text-lg font-bold text-white">Fuiste retirado temporalmente de esta sala</h2>
+            <p className="text-xs text-red-200">Contacta a tu maestro para volver a ingresar.</p>
+            <button
+              type="button"
+              onClick={() => setInLobby(true)}
+              className="px-4 py-2 rounded-xl bg-[#0F1D30] text-white text-xs font-bold cursor-pointer mt-2"
+            >
+              Volver a la Agenda
+            </button>
+          </div>
+        )}
+
         {toast && (
           <div className="p-2.5 rounded-xl bg-[#0F1D30] border border-[#C5A46D] text-center text-xs font-bold text-[#C5A46D]">
             {toast}
@@ -638,9 +921,11 @@ export function AulaVirtualClient({
                 <JitsiMeetPanel
                   roomCode={roomCode}
                   displayName={userName}
-                  server={room?.jitsiServer || 'meet.ffmuc.net'}
+                  server={room?.jitsiServer || 'jitsi.riot.im'}
+                  customMeetingUrl={room?.customMeetingUrl || null}
                   isTeacher={isTeacher}
                   onServerChange={(srv) => pushUpdate({ jitsiServer: srv })}
+                  onCustomUrlChange={(url) => pushUpdate({ customMeetingUrl: url })}
                   heightClass="h-[420px]"
                 />
               </div>
@@ -1018,17 +1303,83 @@ export function AulaVirtualClient({
             </div>
           )}
 
-          {/* VIDEOLLAMADA JITSI MEET */}
+          {/* VIDEOLLAMADA Y GESTIÓN DE ALUMNOS EN VIVO */}
           {layout !== 'board' && (
-            <div className={layout === 'split' ? 'xl:col-span-5' : 'max-w-5xl mx-auto w-full'}>
+            <div className={`${layout === 'split' ? 'xl:col-span-5' : 'max-w-5xl mx-auto w-full'} space-y-4`}>
               <JitsiMeetPanel
                 roomCode={roomCode}
                 displayName={userName}
-                server={room?.jitsiServer || 'meet.ffmuc.net'}
+                server={room?.jitsiServer || 'jitsi.riot.im'}
+                customMeetingUrl={room?.customMeetingUrl || null}
                 isTeacher={isTeacher}
                 onServerChange={(srv) => pushUpdate({ jitsiServer: srv })}
-                heightClass={layout === 'video' ? 'h-[650px]' : 'h-[500px] xl:h-[640px]'}
+                onCustomUrlChange={(url) => pushUpdate({ customMeetingUrl: url })}
+                heightClass={layout === 'video' ? 'h-[620px]' : 'h-[440px] xl:h-[520px]'}
               />
+
+              {/* Gestión online de alumnos conectados a la sesión */}
+              <div className="rounded-2xl bg-[#172B46] border border-[#233F65] p-4 space-y-3 shadow-xl">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#C5A46D] flex items-center gap-1.5">
+                    <Users className="w-4 h-4" /> En esta sesión ({liveParticipants.length})
+                  </h3>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-950/70 text-emerald-300 border border-emerald-700/50">
+                    Online ahora
+                  </span>
+                </div>
+
+                {liveParticipants.length === 0 ? (
+                  <p className="text-xs text-[#9CA3AF]">Conectando participantes...</p>
+                ) : (
+                  <div className="space-y-1.5 max-h-56 overflow-y-auto">
+                    {liveParticipants.map((p) => {
+                      const isPTeacher = ['SUPERADMIN', 'ADMIN', 'COACH'].includes(p.role);
+                      const isMutedMove = Boolean(room?.readOnlyUserIds?.includes(p.userId));
+                      return (
+                        <div
+                          key={p.userId}
+                          className="px-3 py-2 rounded-xl bg-[#0F1D30] border border-[#233F65] flex items-center justify-between gap-2 text-xs"
+                        >
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
+                            <span className="font-bold text-white truncate">{p.name}</span>
+                            <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold shrink-0 ${
+                              isPTeacher ? 'bg-[#C5A46D]/20 text-[#C5A46D]' : 'bg-[#172B46] text-[#9CA3AF]'
+                            }`}>
+                              {isPTeacher ? 'Maestro' : 'Alumno'}
+                            </span>
+                          </div>
+
+                          {isTeacher && !isPTeacher && (
+                            <div className="flex items-center gap-1 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => toggleStudentMovePerm(p.userId)}
+                                title={isMutedMove ? 'Permitir mover piezas' : 'Poner en solo lectura'}
+                                className={`p-1.5 rounded-lg border cursor-pointer ${
+                                  isMutedMove
+                                    ? 'bg-amber-950/60 border-amber-600/60 text-amber-300'
+                                    : 'bg-emerald-950/60 border-emerald-700/60 text-emerald-300'
+                                }`}
+                              >
+                                {isMutedMove ? <Lock className="w-3 h-3" /> : <UserCheck className="w-3 h-3" />}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => kickStudent(p.userId, p.name)}
+                                title="Retirar de la sala"
+                                className="p-1.5 rounded-lg bg-red-950/60 border border-red-800/60 text-red-300 hover:bg-red-900 cursor-pointer"
+                              >
+                                <UserX className="w-3 h-3" />
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             </div>
           )}
         </div>

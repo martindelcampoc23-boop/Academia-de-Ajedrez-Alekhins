@@ -32,6 +32,7 @@ export default async function AulaVirtualPage({
     <AulaVirtualClient
       initialRoomCode={initialRoomCode}
       initialShowLobby={!searchParams?.sala}
+      userId={user.id || user.email}
       userName={user.name || user.email?.split('@')[0] || 'Participante'}
       userRole={user.role}
       isTeacher={isTeacher}

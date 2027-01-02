@@ -46,7 +46,12 @@ const roomUpdateSchema = z.object({
   orientation: z.enum(['w', 'b']).optional(),
   notes: z.string().max(2000).optional(),
   allowStudentsMove: z.boolean().optional(),
-  jitsiServer: z.enum(['meet.jit.si', 'meet.ffmuc.net', 'jitsi.riot.im']).optional(),
+  jitsiServer: z.enum(['jitsi.riot.im', 'vdo.ninja', 'jitsi.member.fsf.org', 'meet.jit.si']).optional(),
+  customMeetingUrl: z.string().max(400).nullable().optional(),
+  recordingActive: z.boolean().optional(),
+  recordingStartedAt: z.string().nullable().optional(),
+  readOnlyUserIds: z.array(z.string()).max(100).optional(),
+  kickedUserIds: z.array(z.string()).max(100).optional(),
   title: z.string().max(100).optional(),
 });
 
@@ -64,7 +69,12 @@ export interface RoomState {
   orientation: 'w' | 'b';
   notes: string;
   allowStudentsMove: boolean;
-  jitsiServer: 'meet.jit.si' | 'meet.ffmuc.net' | 'jitsi.riot.im';
+  jitsiServer: 'jitsi.riot.im' | 'vdo.ninja' | 'jitsi.member.fsf.org' | 'meet.jit.si';
+  customMeetingUrl: string | null;
+  recordingActive: boolean;
+  recordingStartedAt: string | null;
+  readOnlyUserIds: string[];
+  kickedUserIds: string[];
   version: number;
   updatedBy: string;
   updatedAt: string;
@@ -100,7 +110,12 @@ function defaultState(code: string): RoomState {
     orientation: 'w',
     notes: '',
     allowStudentsMove: true,
-    jitsiServer: 'meet.ffmuc.net',
+    jitsiServer: 'jitsi.riot.im',
+    customMeetingUrl: null,
+    recordingActive: false,
+    recordingStartedAt: null,
+    readOnlyUserIds: [],
+    kickedUserIds: [],
     version: 1,
     updatedBy: 'Sistema',
     updatedAt: new Date().toISOString(),
@@ -123,13 +138,18 @@ function parseState(code: string, rawDetails: string | null, fallbackDate?: Date
   if (!rawDetails) return base;
   try {
     const parsed = JSON.parse(rawDetails);
+    const validServers = new Set(['jitsi.riot.im', 'vdo.ninja', 'jitsi.member.fsf.org', 'meet.jit.si']);
+    const safeServer = validServers.has(parsed.jitsiServer) ? parsed.jitsiServer : 'jitsi.riot.im';
     return {
       ...base,
       ...parsed,
       code,
+      jitsiServer: safeServer,
       arrows: Array.isArray(parsed.arrows) ? parsed.arrows : [],
       circles: Array.isArray(parsed.circles) ? parsed.circles : [],
       moveHistory: Array.isArray(parsed.moveHistory) ? parsed.moveHistory : [],
+      readOnlyUserIds: Array.isArray(parsed.readOnlyUserIds) ? parsed.readOnlyUserIds : [],
+      kickedUserIds: Array.isArray(parsed.kickedUserIds) ? parsed.kickedUserIds : [],
       version: Number(parsed.version || 1),
       updatedAt: parsed.updatedAt || fallbackDate?.toISOString() || base.updatedAt,
     };
@@ -187,10 +207,17 @@ export async function POST(req: Request) {
     const existing = await getRoomRecord(code);
     const current = parseState(code, existing?.details || null, existing?.timestamp);
 
-    // Si el maestro bloqueó el tablero, solo maestros/admins pueden modificar tablero, flechas o ajustes
-    if (!teacher && !current.allowStudentsMove) {
+    // Si el maestro expulsó o puso en solo lectura al alumno
+    const userKey = user.id || user.email;
+    if (!teacher && current.kickedUserIds.includes(userKey)) {
       return NextResponse.json(
-        { error: 'El maestro tiene el tablero en modo solo lectura.', state: current },
+        { error: 'Fuiste retirado temporalmente de esta sala por el maestro.', state: current },
+        { status: 403 }
+      );
+    }
+    if (!teacher && (!current.allowStudentsMove || current.readOnlyUserIds.includes(userKey))) {
+      return NextResponse.json(
+        { error: 'El maestro tiene el tablero en modo solo lectura para ti.', state: current },
         { status: 403 }
       );
     }
@@ -213,6 +240,18 @@ export async function POST(req: Request) {
           ? input.allowStudentsMove
           : current.allowStudentsMove,
       jitsiServer: teacher && input.jitsiServer !== undefined ? input.jitsiServer : current.jitsiServer,
+      customMeetingUrl:
+        teacher && input.customMeetingUrl !== undefined ? input.customMeetingUrl : current.customMeetingUrl,
+      recordingActive:
+        teacher && input.recordingActive !== undefined ? input.recordingActive : current.recordingActive,
+      recordingStartedAt:
+        teacher && input.recordingStartedAt !== undefined
+          ? input.recordingStartedAt
+          : current.recordingStartedAt,
+      readOnlyUserIds:
+        teacher && input.readOnlyUserIds !== undefined ? input.readOnlyUserIds : current.readOnlyUserIds,
+      kickedUserIds:
+        teacher && input.kickedUserIds !== undefined ? input.kickedUserIds : current.kickedUserIds,
       title: teacher && input.title !== undefined ? input.title : current.title,
       version: current.version + 1,
       updatedBy: user.name || user.email?.split('@')[0] || 'Participante',
