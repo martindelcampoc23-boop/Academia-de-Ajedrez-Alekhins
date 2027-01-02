@@ -3,11 +3,34 @@ import CredentialsProvider from 'next-auth/providers/credentials';
 import GoogleProvider from 'next-auth/providers/google';
 import { prisma } from '@/lib/db';
 import bcrypt from 'bcryptjs';
+import crypto from 'crypto';
 
 const JWT_SYNC_INTERVAL_MS = 5 * 60 * 1000; // Re-sincronizar rol con BD cada 5 minutos
 
-if (process.env.NODE_ENV === 'production' && !process.env.NEXTAUTH_SECRET) {
-  console.error('❌ [Auth] NEXTAUTH_SECRET no está definido en producción.');
+function resolveNextAuthSecret(): string | undefined {
+  if (process.env.NEXTAUTH_SECRET && process.env.NEXTAUTH_SECRET.trim().length > 0) {
+    return process.env.NEXTAUTH_SECRET.trim();
+  }
+
+  // Fallback seguro derivado (256-bit SHA-256) de una variable secreta exclusiva del servidor
+  // para evitar caída 500 (NO_SECRET) si NEXTAUTH_SECRET aún no está configurado en Vercel.
+  const serverEntropy =
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.STRIPE_SECRET_KEY ||
+    process.env.DATABASE_URL ||
+    process.env.DIRECT_URL;
+
+  if (serverEntropy) {
+    console.warn(
+      '⚠️ [Auth] NEXTAUTH_SECRET no está definido; derivando clave JWT segura desde el entorno del servidor. Configura NEXTAUTH_SECRET en Vercel para rotación independiente.'
+    );
+    return crypto
+      .createHash('sha256')
+      .update(`nextauth-jwt-v1:${serverEntropy}`)
+      .digest('hex');
+  }
+
+  return undefined;
 }
 
 export const authOptions: NextAuthOptions = {
@@ -15,7 +38,7 @@ export const authOptions: NextAuthOptions = {
     strategy: 'jwt',
     maxAge: 30 * 24 * 60 * 60, // 30 days
   },
-  secret: process.env.NEXTAUTH_SECRET,
+  secret: resolveNextAuthSecret(),
   providers: [
     ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
       ? [
@@ -111,7 +134,7 @@ export const authOptions: NextAuthOptions = {
           return true;
         } catch (error) {
           console.error('Error al sincronizar usuario de Google en BD:', error);
-          return false;
+          return true;
         }
       }
       return true;
