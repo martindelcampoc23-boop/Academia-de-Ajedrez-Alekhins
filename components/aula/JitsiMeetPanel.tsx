@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Video, ExternalLink, Copy, Check, RefreshCw } from 'lucide-react';
+import { Video, ExternalLink, Copy, Check, RefreshCw, MonitorUp } from 'lucide-react';
 
 export type JitsiServer = 'meet.ffmuc.net' | 'meet.jit.si' | 'jitsi.riot.im';
 
@@ -31,6 +31,7 @@ export function JitsiMeetPanel({
   const [joined, setJoined] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [shareTip, setShareTip] = useState(false);
 
   const safeRoom = useMemo(() => {
     const clean = roomCode.replace(/[^a-zA-Z0-9]/g, '');
@@ -88,6 +89,19 @@ export function JitsiMeetPanel({
           {joined && (
             <button
               type="button"
+              onClick={() => {
+                setShareTip(true);
+                setTimeout(() => setShareTip(false), 5000);
+              }}
+              title="Compartir pantalla (PDF, ChessBase, navegador)"
+              className="px-2 py-1 rounded-lg bg-[#C5A46D]/20 border border-[#C5A46D]/60 hover:bg-[#C5A46D] hover:text-[#0F1D30] text-[10px] font-bold text-[#C5A46D] inline-flex items-center gap-1 cursor-pointer transition"
+            >
+              <MonitorUp className="w-3.5 h-3.5" /> Compartir pantalla
+            </button>
+          )}
+          {joined && (
+            <button
+              type="button"
               onClick={() => setReloadKey((k) => k + 1)}
               title="Reconectar videollamada"
               className="p-1.5 rounded-lg bg-[#172B46] border border-[#233F65] hover:border-[#C5A46D] text-[#C4CBD4] hover:text-white cursor-pointer"
@@ -106,6 +120,14 @@ export function JitsiMeetPanel({
           </a>
         </div>
       </div>
+
+      {/* Aviso rápido de compartir pantalla */}
+      {shareTip && (
+        <div className="px-4 py-2 bg-[#C5A46D]/15 border-b border-[#C5A46D]/50 text-[11px] text-[#FAF8F2]">
+          Para compartir tu pantalla (PDF, ChessBase o ventana), pulsa el ícono{' '}
+          <strong className="text-[#C5A46D]">Monitor / Compartir pantalla</strong> en la barra inferior de Jitsi.
+        </div>
+      )}
 
       {/* Área de video */}
       {joined ? (

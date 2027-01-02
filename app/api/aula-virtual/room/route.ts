@@ -25,6 +25,14 @@ const moveEntrySchema = z.object({
   to: z.string(),
 });
 
+const activePdfSchema = z
+  .object({
+    id: z.string(),
+    title: z.string(),
+    url: z.string().url(),
+  })
+  .nullable();
+
 const roomUpdateSchema = z.object({
   code: z.string().trim().min(2).max(40).regex(/^[a-zA-Z0-9_-]+$/),
   fen: z.string().max(120).optional(),
@@ -32,6 +40,9 @@ const roomUpdateSchema = z.object({
   arrows: z.array(arrowSchema).max(40).optional(),
   circles: z.array(circleSchema).max(40).optional(),
   moveHistory: z.array(moveEntrySchema).max(300).optional(),
+  activePgnTitle: z.string().max(160).nullable().optional(),
+  activeMoveIndex: z.number().int().min(-1).max(400).optional(),
+  activePdf: activePdfSchema.optional(),
   orientation: z.enum(['w', 'b']).optional(),
   notes: z.string().max(2000).optional(),
   allowStudentsMove: z.boolean().optional(),
@@ -47,6 +58,9 @@ export interface RoomState {
   arrows: { from: string; to: string; color: 'green' | 'red' | 'blue' | 'amber' }[];
   circles: { square: string; color: 'green' | 'red' | 'blue' | 'amber' }[];
   moveHistory: { san: string; fen: string; from: string; to: string }[];
+  activePgnTitle: string | null;
+  activeMoveIndex: number;
+  activePdf: { id: string; title: string; url: string } | null;
   orientation: 'w' | 'b';
   notes: string;
   allowStudentsMove: boolean;
@@ -80,6 +94,9 @@ function defaultState(code: string): RoomState {
     arrows: [],
     circles: [],
     moveHistory: [],
+    activePgnTitle: null,
+    activeMoveIndex: -1,
+    activePdf: null,
     orientation: 'w',
     notes: '',
     allowStudentsMove: true,
@@ -185,6 +202,9 @@ export async function POST(req: Request) {
       arrows: input.arrows !== undefined ? input.arrows : current.arrows,
       circles: input.circles !== undefined ? input.circles : current.circles,
       moveHistory: input.moveHistory !== undefined ? input.moveHistory : current.moveHistory,
+      activePgnTitle: input.activePgnTitle !== undefined ? input.activePgnTitle : current.activePgnTitle,
+      activeMoveIndex: input.activeMoveIndex !== undefined ? input.activeMoveIndex : current.activeMoveIndex,
+      activePdf: teacher && input.activePdf !== undefined ? input.activePdf : current.activePdf,
       // Solo maestros cambian ajustes de la clase (orientación global, notas, permisos, servidor Jitsi, título)
       orientation: teacher && input.orientation !== undefined ? input.orientation : current.orientation,
       notes: teacher && input.notes !== undefined ? input.notes : current.notes,

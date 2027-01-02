@@ -26,6 +26,17 @@ import {
   Radio,
   Swords,
   Crown,
+  Database,
+  FileText,
+  ChevronFirst,
+  ChevronLeft,
+  ChevronRight,
+  ChevronLast,
+  Play,
+  Pause,
+  ExternalLink,
+  X,
+  Calendar,
 } from 'lucide-react';
 import {
   AulaChessBoard,
@@ -35,6 +46,9 @@ import {
 } from '@/components/aula/AulaChessBoard';
 import { JitsiMeetPanel, type JitsiServer } from '@/components/aula/JitsiMeetPanel';
 import { TacticalDuelPanel } from '@/components/aula/TacticalDuelPanel';
+import { AulaLobby } from '@/components/aula/AulaLobby';
+import { AulaLibraryDrawer } from '@/components/aula/AulaLibraryDrawer';
+import type { ParsedPgnGame } from '@/lib/pgnUtils';
 
 const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '525525350012';
@@ -70,6 +84,9 @@ interface RoomState {
   arrows: BoardArrow[];
   circles: BoardCircle[];
   moveHistory: MoveEntry[];
+  activePgnTitle?: string | null;
+  activeMoveIndex?: number;
+  activePdf?: { id: string; title: string; url: string } | null;
   orientation: 'w' | 'b';
   notes: string;
   allowStudentsMove: boolean;
@@ -81,6 +98,7 @@ interface RoomState {
 
 interface AulaVirtualClientProps {
   initialRoomCode: string;
+  initialShowLobby?: boolean;
   userName: string;
   userRole: string;
   isTeacher: boolean;
@@ -88,10 +106,12 @@ interface AulaVirtualClientProps {
 
 export function AulaVirtualClient({
   initialRoomCode,
+  initialShowLobby = false,
   userName,
   userRole,
   isTeacher,
 }: AulaVirtualClientProps) {
+  const [inLobby, setInLobby] = useState(initialShowLobby);
   const [roomCode, setRoomCode] = useState(initialRoomCode || 'grupo-amateur');
   const [customCodeInput, setCustomCodeInput] = useState('');
   const [room, setRoom] = useState<RoomState | null>(null);
@@ -99,6 +119,9 @@ export function AulaVirtualClient({
   const [syncStatus, setSyncStatus] = useState<'connecting' | 'live' | 'error'>('connecting');
   const [layout, setLayout] = useState<'split' | 'board' | 'video'>('split');
   const [activeTab, setActiveTab] = useState<'class' | 'duel'>('class');
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  const [autoPlay, setAutoPlay] = useState(false);
+  const [loadedBaseFen, setLoadedBaseFen] = useState<string>(START_FEN);
 
   // Herramientas de pizarra
   const [drawMode, setDrawMode] = useState(false);
@@ -156,6 +179,7 @@ export function AulaVirtualClient({
   );
 
   useEffect(() => {
+    if (inLobby) return;
     versionRef.current = 0;
     setSyncStatus('connecting');
     fetchRoom(roomCode, false);
@@ -167,7 +191,7 @@ export function AulaVirtualClient({
     }, 1100);
 
     return () => clearInterval(interval);
-  }, [roomCode, fetchRoom]);
+  }, [roomCode, fetchRoom, inLobby]);
 
   const pushUpdate = useCallback(
     async (patch: Partial<RoomState>) => {
@@ -311,16 +335,99 @@ export function AulaVirtualClient({
     `¡Hola! Te comparto el enlace de nuestra clase en el Aula Virtual de Academia Alekhins (${room?.title || roomCode}): ${inviteUrl}`
   )}`;
 
+  const handleLoadPgnGame = useCallback(
+    (game: ParsedPgnGame, dbTitle: string) => {
+      setAutoPlay(false);
+      setLoadedBaseFen(game.initialFen || START_FEN);
+      const label = `${game.white} vs ${game.black} (${game.result}) — ${dbTitle}`;
+      pushUpdate({
+        fen: game.initialFen || START_FEN,
+        lastMove: null,
+        moveHistory: game.moves,
+        activePgnTitle: label,
+        activeMoveIndex: -1,
+        arrows: [],
+        circles: [],
+      });
+      setActiveTab('class');
+      showNotice(`Partida cargada para toda la clase: ${game.white} vs ${game.black}`);
+    },
+    [pushUpdate]
+  );
+
+  const jumpToPly = useCallback(
+    (targetIdx: number) => {
+      if (!room || !canModifyBoard) return;
+      const clamped = Math.max(-1, Math.min(room.moveHistory.length - 1, targetIdx));
+      if (clamped === -1) {
+        pushUpdate({
+          fen: loadedBaseFen || START_FEN,
+          lastMove: null,
+          activeMoveIndex: -1,
+          arrows: [],
+          circles: [],
+        });
+      } else {
+        const mv = room.moveHistory[clamped];
+        if (!mv) return;
+        pushUpdate({
+          fen: mv.fen,
+          lastMove: { from: mv.from, to: mv.to },
+          activeMoveIndex: clamped,
+          arrows: [],
+          circles: [],
+        });
+      }
+    },
+    [room, canModifyBoard, loadedBaseFen, pushUpdate]
+  );
+
+  // Auto-reproducción sincronizada de partidas PGN
+  useEffect(() => {
+    if (!autoPlay || !room || !canModifyBoard) return;
+    const cur = typeof room.activeMoveIndex === 'number' ? room.activeMoveIndex : room.moveHistory.length - 1;
+    if (cur >= room.moveHistory.length - 1) {
+      setAutoPlay(false);
+      return;
+    }
+    const t = setTimeout(() => {
+      jumpToPly(cur + 1);
+    }, 1500);
+    return () => clearTimeout(t);
+  }, [autoPlay, room, canModifyBoard, jumpToPly]);
+
   // Formatear pares de jugadas (1. e4 e5)
-  const movePairs: { num: number; white?: MoveEntry; black?: MoveEntry }[] = [];
+  const movePairs: { num: number; white?: MoveEntry; whiteIdx: number; black?: MoveEntry; blackIdx: number }[] = [];
   if (room) {
     for (let i = 0; i < room.moveHistory.length; i += 2) {
       movePairs.push({
         num: i / 2 + 1,
         white: room.moveHistory[i],
+        whiteIdx: i,
         black: room.moveHistory[i + 1],
+        blackIdx: i + 1,
       });
     }
+  }
+
+  const currentPlyIdx =
+    room && typeof room.activeMoveIndex === 'number'
+      ? room.activeMoveIndex
+      : (room?.moveHistory.length || 0) - 1;
+
+  // Mostrar Preámbulo / Agenda antes de entrar a una sala
+  if (inLobby) {
+    return (
+      <AulaLobby
+        userName={userName}
+        userRole={userRole}
+        isTeacher={isTeacher}
+        onEnterRoom={(code) => {
+          handleSwitchRoom(code);
+          setInLobby(false);
+        }}
+      />
+    );
   }
 
   return (
@@ -449,6 +556,14 @@ export function AulaVirtualClient({
               <MessageCircle className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">WhatsApp</span>
             </a>
+
+            <button
+              type="button"
+              onClick={() => setInLobby(true)}
+              className="px-3 py-2 rounded-xl bg-[#0F1D30] border border-[#233F65] hover:border-[#C5A46D] text-xs font-bold text-[#C5A46D] inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Calendar className="w-3.5 h-3.5" /> Agenda
+            </button>
 
             <Link
               href={isTeacher ? '/maestro' : '/mi-cuenta'}
@@ -625,6 +740,13 @@ export function AulaVirtualClient({
                   >
                     <RotateCcw className="w-4 h-4" />
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => setLibraryOpen(true)}
+                    className="px-2.5 py-1.5 rounded-lg bg-[#C5A46D]/20 border border-[#C5A46D]/70 hover:bg-[#C5A46D] hover:text-[#0F1D30] text-[#C5A46D] font-bold inline-flex items-center gap-1 cursor-pointer transition"
+                  >
+                    <Database className="w-3.5 h-3.5" /> PGN / PDF
+                  </button>
                   {isTeacher && (
                     <>
                       <button
@@ -678,6 +800,42 @@ export function AulaVirtualClient({
                 </form>
               )}
 
+              {/* Visor de PDF sincronizado en tiempo real */}
+              {room?.activePdf && (
+                <div className="rounded-2xl bg-[#172B46] border-2 border-[#C5A46D] overflow-hidden shadow-2xl">
+                  <div className="px-4 py-2.5 bg-[#0F1D30] border-b border-[#233F65] flex items-center justify-between gap-2 text-xs">
+                    <span className="font-bold text-[#C5A46D] inline-flex items-center gap-1.5 truncate">
+                      <FileText className="w-4 h-4 shrink-0" /> PDF en vivo: {room.activePdf.title}
+                    </span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <a
+                        href={room.activePdf.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-2.5 py-1 rounded-lg bg-[#172B46] text-[#C4CBD4] hover:text-white inline-flex items-center gap-1"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" /> Abrir
+                      </a>
+                      {isTeacher && (
+                        <button
+                          type="button"
+                          onClick={() => pushUpdate({ activePdf: null })}
+                          className="p-1 rounded-lg bg-red-950/60 text-red-300 hover:bg-red-900 cursor-pointer"
+                          title="Cerrar PDF para todos"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  <iframe
+                    src={room.activePdf.url}
+                    title={room.activePdf.title}
+                    className="w-full h-[460px] bg-white border-0"
+                  />
+                </div>
+              )}
+
               {/* Tablero principal */}
               <AulaChessBoard
                 fen={room?.fen || START_FEN}
@@ -692,6 +850,79 @@ export function AulaVirtualClient({
                 onArrowsChange={(next) => pushUpdate({ arrows: next })}
                 onCirclesChange={(next) => pushUpdate({ circles: next })}
               />
+
+              {/* Controles de reproducción de PGN sincronizados */}
+              {room && room.moveHistory.length > 0 && (
+                <div className="p-3 rounded-2xl bg-[#172B46] border border-[#C5A46D]/40 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="font-bold text-[#C5A46D] truncate max-w-[260px]">
+                    {room.activePgnTitle || 'Partida en curso'}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={!canModifyBoard}
+                      onClick={() => {
+                        setAutoPlay(false);
+                        jumpToPly(-1);
+                      }}
+                      title="Inicio de la partida"
+                      className="p-1.5 rounded-lg bg-[#0F1D30] border border-[#233F65] text-white hover:border-[#C5A46D] disabled:opacity-40 cursor-pointer"
+                    >
+                      <ChevronFirst className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={!canModifyBoard}
+                      onClick={() => {
+                        setAutoPlay(false);
+                        jumpToPly(currentPlyIdx - 1);
+                      }}
+                      title="Jugada anterior"
+                      className="p-1.5 rounded-lg bg-[#0F1D30] border border-[#233F65] text-white hover:border-[#C5A46D] disabled:opacity-40 cursor-pointer"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={!canModifyBoard}
+                      onClick={() => setAutoPlay((p) => !p)}
+                      title="Auto-reproducir"
+                      className={`px-2.5 py-1.5 rounded-lg font-bold inline-flex items-center gap-1 cursor-pointer disabled:opacity-40 ${
+                        autoPlay
+                          ? 'bg-red-600 text-white'
+                          : 'bg-[#C5A46D] text-[#0F1D30]'
+                      }`}
+                    >
+                      {autoPlay ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 fill-current" />}
+                      <span>{autoPlay ? 'Pausa' : 'Auto'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={!canModifyBoard}
+                      onClick={() => {
+                        setAutoPlay(false);
+                        jumpToPly(currentPlyIdx + 1);
+                      }}
+                      title="Siguiente jugada"
+                      className="p-1.5 rounded-lg bg-[#0F1D30] border border-[#233F65] text-white hover:border-[#C5A46D] disabled:opacity-40 cursor-pointer"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={!canModifyBoard}
+                      onClick={() => {
+                        setAutoPlay(false);
+                        jumpToPly(room.moveHistory.length - 1);
+                      }}
+                      title="Final de la partida"
+                      className="p-1.5 rounded-lg bg-[#0F1D30] border border-[#233F65] text-white hover:border-[#C5A46D] disabled:opacity-40 cursor-pointer"
+                    >
+                      <ChevronLast className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              )}
 
               <p className="text-[11px] text-[#9CA3AF] text-center">
                 Tip: Arrastra piezas suavemente o da clic-clic. Para <strong className="text-[#C5A46D]">flechas y círculos en tiempo real</strong> usa clic derecho (<kbd className="px-1 bg-[#172B46] rounded">Shift</kbd> rojo, <kbd className="px-1 bg-[#172B46] rounded">Alt</kbd> azul) o activa el botón <strong>Flechas</strong> en celular/tablet.
@@ -750,10 +981,34 @@ export function AulaVirtualClient({
                       <p className="text-[#9CA3AF] font-sans italic">Aún no hay jugadas en esta posición.</p>
                     ) : (
                       movePairs.map((p) => (
-                        <div key={p.num} className="flex gap-3">
+                        <div key={p.num} className="flex gap-2 items-center">
                           <span className="text-[#9CA3AF] w-6">{p.num}.</span>
-                          <span className="text-white font-bold w-16">{p.white?.san}</span>
-                          <span className="text-[#C5A46D] font-bold w-16">{p.black?.san || ''}</span>
+                          <button
+                            type="button"
+                            disabled={!canModifyBoard}
+                            onClick={() => jumpToPly(p.whiteIdx)}
+                            className={`px-1.5 py-0.5 rounded font-bold w-16 text-left cursor-pointer disabled:cursor-default ${
+                              currentPlyIdx === p.whiteIdx
+                                ? 'bg-[#C5A46D] text-[#0F1D30]'
+                                : 'text-white hover:bg-[#172B46]'
+                            }`}
+                          >
+                            {p.white?.san}
+                          </button>
+                          {p.black && (
+                            <button
+                              type="button"
+                              disabled={!canModifyBoard}
+                              onClick={() => jumpToPly(p.blackIdx)}
+                              className={`px-1.5 py-0.5 rounded font-bold w-16 text-left cursor-pointer disabled:cursor-default ${
+                                currentPlyIdx === p.blackIdx
+                                  ? 'bg-[#C5A46D] text-[#0F1D30]'
+                                  : 'text-[#C5A46D] hover:bg-[#172B46]'
+                              }`}
+                            >
+                              {p.black.san}
+                            </button>
+                          )}
                         </div>
                       ))
                     )}
@@ -779,6 +1034,18 @@ export function AulaVirtualClient({
         </div>
         )}
       </div>
+
+      {/* Modal de Biblioteca PGN / Bases de Partidas / PDFs en la nube */}
+      <AulaLibraryDrawer
+        isOpen={libraryOpen}
+        onClose={() => setLibraryOpen(false)}
+        isTeacher={isTeacher}
+        onLoadPgnGame={handleLoadPgnGame}
+        onShowPdf={(pdf) => {
+          pushUpdate({ activePdf: pdf });
+          showNotice(`Mostrando PDF a toda la clase: ${pdf.title}`);
+        }}
+      />
     </div>
   );
 }
