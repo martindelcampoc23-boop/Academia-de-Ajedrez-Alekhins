@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
+import { canAccessTraining } from '@/lib/trainingAccess';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,6 +32,10 @@ export interface StoredRun {
 export async function GET() {
   try {
     const user = await getCurrentUser();
+    const access = await canAccessTraining(user);
+    if (!access.allowed) {
+      return NextResponse.json({ authenticated: Boolean(user), allowed: false, history: [], leaderboard: [] }, { status: 403 });
+    }
 
     const [myRows, topRows] = await Promise.all([
       user?.id
@@ -108,8 +113,9 @@ export async function GET() {
 export async function POST(req: Request) {
   try {
     const user = await getCurrentUser();
-    if (!user) {
-      return NextResponse.json({ saved: false, reason: 'guest' }, { status: 200 });
+    const access = await canAccessTraining(user);
+    if (!user || !access.allowed) {
+      return NextResponse.json({ saved: false, error: 'No autorizado para guardar entrenamientos.' }, { status: 403 });
     }
 
     const parsed = runSchema.safeParse(await req.json().catch(() => null));

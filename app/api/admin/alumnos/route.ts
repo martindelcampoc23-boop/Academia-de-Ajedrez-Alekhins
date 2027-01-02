@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
+import { getTrainingAuthMap } from '@/lib/trainingAccess';
 
 export async function GET(req: Request) {
   try {
@@ -54,25 +55,35 @@ export async function GET(req: Request) {
     });
 
     // Formatear usuarios asegurando que tengan registro unificado
-    const formattedUsers = users.map((u) => ({
-      id: u.id,
-      userId: u.id,
-      name: u.name,
-      email: u.email,
-      role: u.role,
-      image: u.image,
-      createdAt: u.createdAt,
-      phone: u.customer?.phone || null,
-      studentId: u.student?.id || null,
-      level: u.student?.level || 'Principiante',
-      status: u.student?.status || (u.role === 'SUPERADMIN' || u.role === 'ADMIN' ? 'APPROVED' : 'PENDING'),
-      approvedAt: u.student?.approvedAt || null,
-      approvedBy: u.student?.approvedBy || null,
-      rejectionReason: u.student?.rejectionReason || null,
-      notes: u.student?.notes || u.customer?.notes || null,
-      enrollments: u.student?.enrollments || [],
-      submissions: u.student?.submissions || [],
-    }));
+    const authMap = await getTrainingAuthMap();
+    const formattedUsers = users.map((u) => {
+      const explicitAuth = authMap.has(u.id) ? authMap.get(u.id)! : null;
+      const autoAllowed =
+        ['SUPERADMIN', 'ADMIN', 'COACH', 'OPERACIONES'].includes(u.role) ||
+        (u.role === 'STUDENT' && u.student?.status === 'APPROVED');
+      const trainingAuthorized = explicitAuth !== null ? explicitAuth : autoAllowed;
+
+      return {
+        id: u.id,
+        userId: u.id,
+        name: u.name,
+        email: u.email,
+        role: u.role,
+        image: u.image,
+        createdAt: u.createdAt,
+        phone: u.customer?.phone || null,
+        studentId: u.student?.id || null,
+        level: u.student?.level || 'Principiante',
+        status: u.student?.status || (u.role === 'SUPERADMIN' || u.role === 'ADMIN' ? 'APPROVED' : 'PENDING'),
+        approvedAt: u.student?.approvedAt || null,
+        approvedBy: u.student?.approvedBy || null,
+        rejectionReason: u.student?.rejectionReason || null,
+        notes: u.student?.notes || u.customer?.notes || null,
+        enrollments: u.student?.enrollments || [],
+        submissions: u.student?.submissions || [],
+        trainingAuthorized,
+      };
+    });
 
     // Filtrar por status si se especificó
     const filtered = status && status !== 'ALL'

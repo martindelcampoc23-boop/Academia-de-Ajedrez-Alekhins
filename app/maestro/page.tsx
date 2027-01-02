@@ -55,6 +55,7 @@ interface UserRecord {
   notes: string | null;
   enrollments: { plan: { id: string; name: string; level: string | null } }[];
   submissions: { id: string; status: string; grade: number | null }[];
+  trainingAuthorized?: boolean;
 }
 
 interface Submission {
@@ -272,6 +273,32 @@ export default function MaestroPage() {
       setUserMsg(`❌ ${data.error}`);
     }
     setActionLoading(null);
+  }
+
+  // Autorizar / revocar acceso al Modo Entrenamiento
+  async function handleToggleTrainingAccess(userId: string, nextAllowed: boolean) {
+    setActionLoading(userId);
+    setUserMsg('');
+    try {
+      const res = await fetch('/api/admin/training-access', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId, allowed: nextAllowed }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setUserMsg(
+          nextAllowed
+            ? '✅ Acceso al Modo Entrenamiento autorizado.'
+            : '⛔ Acceso al Modo Entrenamiento revocado.'
+        );
+        fetchUsers();
+      } else {
+        setUserMsg(`❌ ${data.error}`);
+      }
+    } finally {
+      setActionLoading(null);
+    }
   }
 
   // Aceptar o Rechazar Alumno
@@ -679,6 +706,27 @@ export default function MaestroPage() {
                                 <span className="text-[11px] text-emerald-400 font-semibold flex items-center gap-1">
                                   <CheckCircle2 className="w-3.5 h-3.5" /> Activo
                                 </span>
+                              )}
+
+                              {!['SUPERADMIN', 'ADMIN', 'COACH', 'OPERACIONES'].includes(u.role) && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleToggleTrainingAccess(u.id, !u.trainingAuthorized)}
+                                  disabled={isActing}
+                                  title={
+                                    u.trainingAuthorized
+                                      ? 'Revocar acceso al Modo Entrenamiento'
+                                      : 'Autorizar acceso al Modo Entrenamiento'
+                                  }
+                                  className={`px-2.5 py-1.5 rounded text-[11px] font-bold flex items-center gap-1 border transition cursor-pointer disabled:opacity-60 ${
+                                    u.trainingAuthorized
+                                      ? 'bg-[#D8B155]/20 border-[#D8B155] text-[#D8B155] hover:bg-red-950/60 hover:border-red-500 hover:text-red-300'
+                                      : 'bg-[#0B1510] border-[#2B3E34] text-gray-300 hover:border-[#D8B155] hover:text-[#D8B155]'
+                                  }`}
+                                >
+                                  <Zap className="w-3 h-3" />
+                                  <span>{u.trainingAuthorized ? 'Entreno: SÍ' : 'Autorizar Entreno'}</span>
+                                </button>
                               )}
                             </div>
                           </td>

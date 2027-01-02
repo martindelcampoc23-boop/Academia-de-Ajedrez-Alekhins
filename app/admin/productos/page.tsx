@@ -260,17 +260,16 @@ export default function AdminProductosPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#233F65] pb-5">
+      <div className="rounded-3xl bg-gradient-to-r from-[#0F1D30] via-[#172B46] to-[#0F1D30] border border-[#C5A46D]/40 p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xl">
         <div>
           <span className="text-[11px] uppercase tracking-widest font-bold text-[#C5A46D] block">
-            Catálogo de tienda
+            Catálogo de tienda • Control ejecutivo
           </span>
-          <h1 className="font-serif-editorial text-2xl sm:text-3xl font-bold text-white flex items-center gap-2.5">
+          <h1 className="font-serif-editorial text-2xl sm:text-3xl font-bold text-white flex items-center gap-2.5 mt-0.5">
             <Package className="w-6 h-6 text-[#C5A46D]" /> Gestión de productos
           </h1>
-          <p className="text-xs text-[#9CA3AF] mt-1">
-            {stats.total} productos • {stats.published} publicados • {stats.hidden} ocultos • {stats.units} uds. en stock
-            {stats.low > 0 ? ` • ${stats.low} con stock bajo o agotado` : ''}
+          <p className="text-xs text-[#C4CBD4] mt-1">
+            Edita precios, variantes, existencias y galería de imágenes con subida múltiple y vista previa en vivo.
           </p>
         </div>
 
@@ -281,32 +280,56 @@ export default function AdminProductosPage() {
               setEditingProduct(null);
               setFormOpen(true);
             }}
-            className="px-4 py-2.5 rounded-lg bg-[#C5A46D] hover:bg-[#D4B785] text-[#0F1D30] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2.5 rounded-xl bg-[#C5A46D] hover:bg-[#D4B785] text-[#0F1D30] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer shadow-lg"
           >
             <Plus className="w-4 h-4" /> Nuevo producto
           </button>
           <button
             type="button"
             onClick={() => setCatModalOpen(true)}
-            className="px-3.5 py-2.5 rounded-lg bg-[#172B46] border border-[#233F65] hover:border-[#C5A46D] text-xs font-bold text-white inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-3.5 py-2.5 rounded-xl bg-[#0F1D30] border border-[#233F65] hover:border-[#C5A46D] text-xs font-bold text-white inline-flex items-center gap-1.5 cursor-pointer"
           >
             <FolderTree className="w-3.5 h-3.5 text-[#C5A46D]" /> Categorías
           </button>
           <button
             type="button"
             onClick={exportCSV}
-            className="px-3.5 py-2.5 rounded-lg bg-[#172B46] border border-[#233F65] hover:border-[#C5A46D] text-xs font-bold text-[#C5A46D] inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-3.5 py-2.5 rounded-xl bg-[#0F1D30] border border-[#233F65] hover:border-[#C5A46D] text-xs font-bold text-[#C5A46D] inline-flex items-center gap-1.5 cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5" /> Exportar CSV
+            <Download className="w-3.5 h-3.5" /> CSV
           </button>
           <button
             type="button"
             onClick={fetchAll}
             aria-label="Actualizar"
-            className="p-2.5 rounded-lg bg-[#172B46] border border-[#233F65] hover:border-[#C5A46D] text-[#C5A46D] cursor-pointer"
+            className="p-2.5 rounded-xl bg-[#0F1D30] border border-[#233F65] hover:border-[#C5A46D] text-[#C5A46D] cursor-pointer"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
+        </div>
+      </div>
+
+      {/* KPIs de Inventario */}
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
+        <div className="p-4 rounded-2xl bg-[#172B46] border border-[#233F65]">
+          <span className="text-[10px] uppercase font-bold text-[#9CA3AF] block">Total productos</span>
+          <strong className="font-serif-editorial text-2xl sm:text-3xl text-white mt-0.5 block">{stats.total}</strong>
+        </div>
+        <div className="p-4 rounded-2xl bg-[#172B46] border border-[#233F65]">
+          <span className="text-[10px] uppercase font-bold text-emerald-400 block">Publicados</span>
+          <strong className="font-serif-editorial text-2xl sm:text-3xl text-emerald-300 mt-0.5 block">{stats.published}</strong>
+        </div>
+        <div className="p-4 rounded-2xl bg-[#172B46] border border-[#233F65]">
+          <span className="text-[10px] uppercase font-bold text-[#9CA3AF] block">Ocultos</span>
+          <strong className="font-serif-editorial text-2xl sm:text-3xl text-[#C4CBD4] mt-0.5 block">{stats.hidden}</strong>
+        </div>
+        <div className="p-4 rounded-2xl bg-[#172B46] border border-[#233F65]">
+          <span className="text-[10px] uppercase font-bold text-[#C5A46D] block">Unidades en stock</span>
+          <strong className="font-serif-editorial text-2xl sm:text-3xl text-[#C5A46D] mt-0.5 block">{stats.units}</strong>
+        </div>
+        <div className="p-4 rounded-2xl bg-[#172B46] border border-[#233F65] col-span-2 lg:col-span-1">
+          <span className="text-[10px] uppercase font-bold text-amber-400 block">Stock bajo / agotado</span>
+          <strong className="font-serif-editorial text-2xl sm:text-3xl text-amber-300 mt-0.5 block">{stats.low}</strong>
         </div>
       </div>
 
@@ -518,12 +541,17 @@ export default function AdminProductosPage() {
                         />
                       </td>
                       <td className="py-3 px-3">
-                        <div className="flex items-center gap-3 min-w-[220px]">
-                          <div className="w-11 h-11 rounded-lg bg-[#0F1D30] border border-[#233F65] overflow-hidden shrink-0 flex items-center justify-center">
+                        <div className="flex items-center gap-3 min-w-[230px]">
+                          <div className="relative w-12 h-12 rounded-xl bg-[#0F1D30] border border-[#233F65] overflow-hidden shrink-0 flex items-center justify-center">
                             {thumb ? (
                               <img src={thumb} alt={p.name} className="w-full h-full object-cover" />
                             ) : (
                               <Package className="w-5 h-5 text-[#9CA3AF]" />
+                            )}
+                            {p.images.length > 1 && (
+                              <span className="absolute bottom-0.5 right-0.5 px-1 rounded bg-black/75 text-[9px] font-bold text-white">
+                                +{p.images.length - 1}
+                              </span>
                             )}
                           </div>
                           <div className="min-w-0">
@@ -536,6 +564,7 @@ export default function AdminProductosPage() {
                             <span className="text-[11px] font-mono text-[#9CA3AF]">
                               {p.sku}
                               {p.variants.length > 1 ? ` • ${p.variants.length} variantes` : ''}
+                              {p.images.length === 0 ? ' • sin foto' : ''}
                             </span>
                           </div>
                         </div>
