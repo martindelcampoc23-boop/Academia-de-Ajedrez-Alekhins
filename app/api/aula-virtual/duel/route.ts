@@ -158,6 +158,7 @@ function parseDuel(code: string, raw: string | null): DuelState {
 async function saveDuel(
   code: string,
   existingId: string | null,
+  expectedDetails: string | null,
   state: DuelState,
   userId: string | null,
   userEmail: string | null
@@ -169,8 +170,12 @@ async function saveDuel(
   };
 
   if (existingId) {
-    await prisma.auditLog.update({
-      where: { id: existingId },
+    // Bloqueo optimista: solo actualiza si el registro no cambió entre lectura y escritura
+    const updated = await prisma.auditLog.updateMany({
+      where: {
+        id: existingId,
+        ...(expectedDetails !== null ? { details: expectedDetails } : {}),
+      },
       data: {
         userId,
         userEmail,
@@ -178,6 +183,9 @@ async function saveDuel(
         timestamp: new Date(),
       },
     });
+    if (updated.count === 0) {
+      return null; // Conflicto concurrente: el llamador reintenta
+    }
   } else {
     await prisma.auditLog.create({
       data: {
@@ -236,171 +244,156 @@ export async function POST(req: Request) {
     const playerId = user.id || user.email;
     const playerName = user.name || user.email?.split('@')[0] || 'Jugador';
 
-    const existing = await getDuelRecord(code);
-    const current = parseDuel(code, existing?.details || null);
+    const MAX_RETRIES = 4;
+    for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
+      const existing = await getDuelRecord(code);
+      const current = parseDuel(code, existing?.details || null);
 
-    const ensureParticipant = (st: DuelState): DuelParticipant => {
-      if (!st.participants[playerId]) {
-        st.participants[playerId] = {
-          userId: playerId,
-          name: playerName,
-          role: user.role,
-          score: 0,
-          solvedCount: 0,
-          wrongAttempts: 0,
-          bestTimeMs: null,
-          rounds: {},
-          lastSeenAt: new Date().toISOString(),
-        };
-      }
-      st.participants[playerId].name = playerName;
-      st.participants[playerId].lastSeenAt = new Date().toISOString();
-      return st.participants[playerId];
-    };
-
-    if (body.action === 'join') {
-      ensureParticipant(current);
-      const saved = await saveDuel(code, existing?.id || null, current, user.id || null, user.email || null);
-      return NextResponse.json({ state: saved });
-    }
-
-    if (body.action === 'start') {
-      if (!teacher) {
-        return NextResponse.json({ error: 'Solo el maestro puede iniciar el duelo.' }, { status: 403 });
-      }
-      const puzzleIds = pickPuzzles(body.totalRounds, body.difficulty, body.theme);
-      // Conservar jugadores ya presentes en el lobby pero reiniciar puntajes
-      const freshParticipants: Record<string, DuelParticipant> = {};
-      for (const [k, p] of Object.entries(current.participants)) {
-        freshParticipants[k] = {
-          ...p,
-          score: 0,
-          solvedCount: 0,
-          wrongAttempts: 0,
-          bestTimeMs: null,
-          rounds: {},
-        };
-      }
-      const next: DuelState = {
-        code,
-        status: 'playing',
-        totalRounds: puzzleIds.length,
-        roundSeconds: body.roundSeconds,
-        difficulty: body.difficulty,
-        theme: (body.theme as DuelState['theme']) || 'Todos',
-        puzzleIds,
-        currentRound: 0,
-        roundStartedAt: new Date().toISOString(),
-        participants: freshParticipants,
-        version: current.version,
-        updatedAt: new Date().toISOString(),
-      };
-      const saved = await saveDuel(code, existing?.id || null, next, user.id || null, user.email || null);
-      return NextResponse.json({ state: saved });
-    }
-
-    if (body.action === 'submit') {
-      if (current.status !== 'playing' || body.roundIndex !== current.currentRound) {
-        return NextResponse.json({ state: current });
-      }
-      const p = ensureParticipant(current);
-      const rIdx = body.roundIndex;
-      const existingRound = p.rounds[rIdx] || {
-        solved: false,
-        attempts: 0,
-        points: 0,
-        elapsedMs: 0,
-      };
-
-      // Ya resolvió esta ronda: ignorar duplicados
-      if (existingRound.solved) {
-        return NextResponse.json({ state: current });
-      }
-
-      existingRound.attempts += 1;
-
-      if (body.solved) {
-        const roundMs = current.roundSeconds * 1000;
-        const clampedMs = Math.min(roundMs, Math.max(0, body.elapsedMs));
-        const serverElapsed = current.roundStartedAt
-          ? Math.max(0, Date.now() - new Date(current.roundStartedAt).getTime())
-          : clampedMs;
-        const effectiveMs = Math.min(roundMs, Math.max(clampedMs, Math.min(serverElapsed, roundMs)));
-
-        // Calcular posición de llegada en esta ronda (1°, 2°, 3°...)
-        const alreadySolvedCount = Object.values(current.participants).filter(
-          (pl) => pl.userId !== playerId && pl.rounds[rIdx]?.solved
-        ).length;
-        const rank = alreadySolvedCount + 1;
-        const podiumBonus = rank === 1 ? 150 : rank === 2 ? 100 : rank === 3 ? 50 : 0;
-
-        // Fórmula competitiva: 500 base + hasta 500 por velocidad - 60 por intento fallido previo
-        const speedRatio = Math.max(0, 1 - effectiveMs / roundMs);
-        const speedBonus = Math.round(speedRatio * 500);
-        const penalty = (existingRound.attempts - 1) * 60;
-        const pointsEarned = Math.max(150, 500 + speedBonus + podiumBonus - penalty);
-
-        existingRound.solved = true;
-        existingRound.points = pointsEarned;
-        existingRound.elapsedMs = Math.round(effectiveMs);
-        existingRound.rank = rank;
-        p.rounds[rIdx] = existingRound;
-
-        p.score += pointsEarned;
-        p.solvedCount += 1;
-        if (p.bestTimeMs === null || effectiveMs < p.bestTimeMs) {
-          p.bestTimeMs = Math.round(effectiveMs);
+      const ensureParticipant = (st: DuelState): DuelParticipant => {
+        if (!st.participants[playerId]) {
+          st.participants[playerId] = {
+            userId: playerId,
+            name: playerName,
+            role: user.role,
+            score: 0,
+            solvedCount: 0,
+            wrongAttempts: 0,
+            bestTimeMs: null,
+            rounds: {},
+            lastSeenAt: new Date().toISOString(),
+          };
         }
-      } else {
-        // Penalización leve por fallo
-        p.wrongAttempts += 1;
-        p.score = Math.max(0, p.score - 40);
-        existingRound.elapsedMs = body.elapsedMs;
-        p.rounds[rIdx] = existingRound;
+        st.participants[playerId].name = playerName;
+        st.participants[playerId].lastSeenAt = new Date().toISOString();
+        return st.participants[playerId];
+      };
+
+      let targetState: DuelState = current;
+
+      if (body.action === 'join') {
+        ensureParticipant(targetState);
+      } else if (body.action === 'start') {
+        if (!teacher) {
+          return NextResponse.json({ error: 'Solo el maestro puede iniciar el duelo.' }, { status: 403 });
+        }
+        const puzzleIds = pickPuzzles(body.totalRounds, body.difficulty, body.theme);
+        const freshParticipants: Record<string, DuelParticipant> = {};
+        for (const [k, p] of Object.entries(current.participants)) {
+          freshParticipants[k] = {
+            ...p,
+            score: 0,
+            solvedCount: 0,
+            wrongAttempts: 0,
+            bestTimeMs: null,
+            rounds: {},
+          };
+        }
+        targetState = {
+          code,
+          status: 'playing',
+          totalRounds: puzzleIds.length,
+          roundSeconds: body.roundSeconds,
+          difficulty: body.difficulty,
+          theme: (body.theme as DuelState['theme']) || 'Todos',
+          puzzleIds,
+          currentRound: 0,
+          roundStartedAt: new Date().toISOString(),
+          participants: freshParticipants,
+          version: current.version,
+          updatedAt: new Date().toISOString(),
+        };
+      } else if (body.action === 'submit') {
+        if (current.status !== 'playing' || body.roundIndex !== current.currentRound) {
+          return NextResponse.json({ state: current });
+        }
+        const p = ensureParticipant(targetState);
+        const rIdx = body.roundIndex;
+        const existingRound = p.rounds[rIdx] || {
+          solved: false,
+          attempts: 0,
+          points: 0,
+          elapsedMs: 0,
+        };
+        if (existingRound.solved) {
+          return NextResponse.json({ state: current });
+        }
+        existingRound.attempts += 1;
+
+        if (body.solved) {
+          const roundMs = current.roundSeconds * 1000;
+          const clampedMs = Math.min(roundMs, Math.max(0, body.elapsedMs));
+          const serverElapsed = current.roundStartedAt
+            ? Math.max(0, Date.now() - new Date(current.roundStartedAt).getTime())
+            : clampedMs;
+          const effectiveMs = Math.min(roundMs, Math.max(clampedMs, Math.min(serverElapsed, roundMs)));
+
+          const alreadySolvedCount = Object.values(current.participants).filter(
+            (pl) => pl.userId !== playerId && pl.rounds[rIdx]?.solved
+          ).length;
+          const rank = alreadySolvedCount + 1;
+          const podiumBonus = rank === 1 ? 150 : rank === 2 ? 100 : rank === 3 ? 50 : 0;
+
+          const speedRatio = Math.max(0, 1 - effectiveMs / roundMs);
+          const speedBonus = Math.round(speedRatio * 500);
+          const penalty = (existingRound.attempts - 1) * 60;
+          const pointsEarned = Math.max(150, 500 + speedBonus + podiumBonus - penalty);
+
+          existingRound.solved = true;
+          existingRound.points = pointsEarned;
+          existingRound.elapsedMs = Math.round(effectiveMs);
+          existingRound.rank = rank;
+          p.rounds[rIdx] = existingRound;
+
+          p.score += pointsEarned;
+          p.solvedCount += 1;
+          if (p.bestTimeMs === null || effectiveMs < p.bestTimeMs) {
+            p.bestTimeMs = Math.round(effectiveMs);
+          }
+        } else {
+          p.wrongAttempts += 1;
+          p.score = Math.max(0, p.score - 40);
+          existingRound.elapsedMs = body.elapsedMs;
+          p.rounds[rIdx] = existingRound;
+        }
+      } else if (body.action === 'show_round_results') {
+        if (!teacher) return NextResponse.json({ error: 'Solo el maestro controla las rondas.' }, { status: 403 });
+        targetState.status = 'between_rounds';
+      } else if (body.action === 'next_round') {
+        if (!teacher) return NextResponse.json({ error: 'Solo el maestro controla las rondas.' }, { status: 403 });
+        if (targetState.currentRound + 1 >= targetState.totalRounds) {
+          targetState.status = 'finished';
+          targetState.roundStartedAt = null;
+        } else {
+          targetState.currentRound += 1;
+          targetState.status = 'playing';
+          targetState.roundStartedAt = new Date().toISOString();
+        }
+      } else if (body.action === 'finish') {
+        if (!teacher) return NextResponse.json({ error: 'Solo el maestro puede finalizar el duelo.' }, { status: 403 });
+        targetState.status = 'finished';
+        targetState.roundStartedAt = null;
+      } else if (body.action === 'reset') {
+        if (!teacher) return NextResponse.json({ error: 'Solo el maestro puede reiniciar el duelo.' }, { status: 403 });
+        targetState = defaultDuel(code);
+        targetState.version = current.version;
       }
 
-      const saved = await saveDuel(code, existing?.id || null, current, user.id || null, user.email || null);
-      return NextResponse.json({ state: saved });
-    }
-
-    if (body.action === 'show_round_results') {
-      if (!teacher) return NextResponse.json({ error: 'Solo el maestro controla las rondas.' }, { status: 403 });
-      current.status = 'between_rounds';
-      const saved = await saveDuel(code, existing?.id || null, current, user.id || null, user.email || null);
-      return NextResponse.json({ state: saved });
-    }
-
-    if (body.action === 'next_round') {
-      if (!teacher) return NextResponse.json({ error: 'Solo el maestro controla las rondas.' }, { status: 403 });
-      if (current.currentRound + 1 >= current.totalRounds) {
-        current.status = 'finished';
-        current.roundStartedAt = null;
-      } else {
-        current.currentRound += 1;
-        current.status = 'playing';
-        current.roundStartedAt = new Date().toISOString();
+      const saved = await saveDuel(
+        code,
+        existing?.id || null,
+        existing?.details || null,
+        targetState,
+        user.id || null,
+        user.email || null
+      );
+      if (saved) {
+        return NextResponse.json({ state: saved });
       }
-      const saved = await saveDuel(code, existing?.id || null, current, user.id || null, user.email || null);
-      return NextResponse.json({ state: saved });
+      // Pequeña espera aleatoria antes de reintentar en conflicto concurrente
+      await new Promise((r) => setTimeout(r, 40 + Math.random() * 80));
     }
 
-    if (body.action === 'finish') {
-      if (!teacher) return NextResponse.json({ error: 'Solo el maestro puede finalizar el duelo.' }, { status: 403 });
-      current.status = 'finished';
-      current.roundStartedAt = null;
-      const saved = await saveDuel(code, existing?.id || null, current, user.id || null, user.email || null);
-      return NextResponse.json({ state: saved });
-    }
-
-    if (body.action === 'reset') {
-      if (!teacher) return NextResponse.json({ error: 'Solo el maestro puede reiniciar el duelo.' }, { status: 403 });
-      const fresh = defaultDuel(code);
-      fresh.version = current.version;
-      const saved = await saveDuel(code, existing?.id || null, fresh, user.id || null, user.email || null);
-      return NextResponse.json({ state: saved });
-    }
-
-    return NextResponse.json({ state: current });
+    return NextResponse.json({ error: 'Conflicto de concurrencia, intenta de nuevo.' }, { status: 409 });
   } catch (error) {
     console.warn('[AulaDuel POST]', error);
     return NextResponse.json({ error: 'Error al procesar el duelo.' }, { status: 500 });

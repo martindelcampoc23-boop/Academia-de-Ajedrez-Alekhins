@@ -22,6 +22,7 @@ interface EngineLine {
 interface StockfishTeacherPanelProps {
   fen: string;
   onEvalChange: (barPct: number | null, label: string | null, arrow: BoardArrow | null) => void;
+  onPlayMove?: (from: string, to: string, promotion?: string) => void;
 }
 
 function uciPvToSpanish(fen: string, pvUci: string[]): string {
@@ -41,7 +42,7 @@ function uciPvToSpanish(fen: string, pvUci: string[]): string {
   }
 }
 
-export function StockfishTeacherPanel({ fen, onEvalChange }: StockfishTeacherPanelProps) {
+export function StockfishTeacherPanel({ fen, onEvalChange, onPlayMove }: StockfishTeacherPanelProps) {
   const [enabled, setEnabled] = useState(false);
   const [ready, setReady] = useState(false);
   const [depth, setDepth] = useState(14);
@@ -163,8 +164,50 @@ export function StockfishTeacherPanel({ fen, onEvalChange }: StockfishTeacherPan
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled]);
 
-  // Actualizar MultiPV cuando cambia
+  // Actualizar evaluación en posiciones terminales (mate/tablas) o enviar nueva búsqueda a Stockfish
   useEffect(() => {
+    if (!enabled) return;
+    try {
+      const check = new Chess(fen);
+      if (check.isCheckmate()) {
+        const whiteWon = check.turn() === 'b';
+        const label = whiteWon ? '1-0' : '0-1';
+        const pct = whiteWon ? 100 : 0;
+        setLines([
+          {
+            multipv: 1,
+            depth: 0,
+            scoreType: 'mate',
+            scoreVal: 0,
+            whiteScoreText: whiteWon ? 'MATE' : '-MATE',
+            whiteEvalPct: pct,
+            pvUci: [],
+            pvEs: whiteWon ? 'Jaque mate — Ganan Blancas' : 'Jaque mate — Ganan Negras',
+          },
+        ]);
+        onEvalChange(pct, label, null);
+        workerRef.current?.postMessage('stop');
+        return;
+      }
+      if (check.isStalemate() || check.isDraw()) {
+        setLines([
+          {
+            multipv: 1,
+            depth: 0,
+            scoreType: 'cp',
+            scoreVal: 0,
+            whiteScoreText: '½-½',
+            whiteEvalPct: 50,
+            pvUci: [],
+            pvEs: check.isStalemate() ? 'Tablas por ahogado' : 'Tablas teóricas / repetición',
+          },
+        ]);
+        onEvalChange(50, '½-½', null);
+        workerRef.current?.postMessage('stop');
+        return;
+      }
+    } catch {}
+
     const w = workerRef.current;
     if (!w || !ready) return;
     w.postMessage('stop');
@@ -172,7 +215,8 @@ export function StockfishTeacherPanel({ fen, onEvalChange }: StockfishTeacherPan
     setLines([]);
     w.postMessage(`position fen ${fen}`);
     w.postMessage(`go depth ${depth}`);
-  }, [multiPv, ready, fen, depth]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enabled, multiPv, ready, fen, depth]);
 
   // Actualizar visibilidad de flecha si cambia el checkbox
   useEffect(() => {
@@ -282,8 +326,25 @@ export function StockfishTeacherPanel({ fen, onEvalChange }: StockfishTeacherPan
                     {l.whiteScoreText}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="font-mono text-[11px] text-white break-words leading-snug">{l.pvEs}</p>
-                    <span className="text-[10px] text-[#9CA3AF]">Profundidad {l.depth}</span>
+                    {l.pvUci[0]?.length >= 4 && onPlayMove ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const mv = l.pvUci[0];
+                          onPlayMove(mv.slice(0, 2), mv.slice(2, 4), mv[4] || undefined);
+                        }}
+                        title="Clic para reproducir la primera jugada en el tablero"
+                        className="font-mono text-[11px] text-white hover:text-[#C5A46D] break-words leading-snug text-left cursor-pointer"
+                      >
+                        {l.pvEs}
+                      </button>
+                    ) : (
+                      <p className="font-mono text-[11px] text-white break-words leading-snug">{l.pvEs}</p>
+                    )}
+                    <span className="text-[10px] text-[#9CA3AF]">
+                      {l.depth > 0 ? `Profundidad ${l.depth}` : 'Posición final'}
+                      {l.pvUci[0]?.length >= 4 && onPlayMove ? ' · clic para jugar' : ''}
+                    </span>
                   </div>
                 </div>
               ))}

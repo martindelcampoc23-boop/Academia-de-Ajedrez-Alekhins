@@ -4,19 +4,24 @@ import GoogleProvider from 'next-auth/providers/google';
 import { prisma } from '@/lib/db';
 import bcrypt from 'bcryptjs';
 
+const JWT_SYNC_INTERVAL_MS = 5 * 60 * 1000; // Re-sincronizar rol con BD cada 5 minutos
+
+if (process.env.NODE_ENV === 'production' && !process.env.NEXTAUTH_SECRET) {
+  console.error('❌ [Auth] NEXTAUTH_SECRET no está definido en producción.');
+}
+
 export const authOptions: NextAuthOptions = {
   session: {
     strategy: 'jwt',
     maxAge: 30 * 24 * 60 * 60, // 30 days
   },
-  secret: process.env.NEXTAUTH_SECRET || 'alekhins-chess-academy-super-secret-key-2026',
+  secret: process.env.NEXTAUTH_SECRET,
   providers: [
     ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
       ? [
           GoogleProvider({
             clientId: process.env.GOOGLE_CLIENT_ID,
             clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-            allowDangerousEmailAccountLinking: true,
           }),
         ]
       : []),
@@ -36,39 +41,23 @@ export const authOptions: NextAuthOptions = {
           where: { email },
         });
 
-        if (!user) {
-          throw new Error('No encontramos una cuenta con este correo electrónico.');
+        if (!user || !user.passwordHash) {
+          throw new Error('Correo o contraseña incorrectos.');
         }
 
-        // Si es usuario demo inicial sin bcrypt o demo hash
-        if (
-          user.passwordHash === 'admin123_hash' ||
-          user.passwordHash === 'alumno123_hash' ||
-          user.passwordHash === credentials.password
-        ) {
-          return {
-            id: user.id,
-            email: user.email,
-            name: user.name || '',
-            role: user.role,
-            image: user.image || null,
-          };
+        // Validación estricta mediante bcrypt (sin bypasses de texto plano o hashes demo)
+        const isPasswordValid = await bcrypt.compare(credentials.password, user.passwordHash);
+        if (!isPasswordValid) {
+          throw new Error('Contraseña incorrecta. Por favor verifica tus credenciales.');
         }
 
-        if (user.passwordHash) {
-          const isPasswordValid = await bcrypt.compare(credentials.password, user.passwordHash);
-          if (isPasswordValid) {
-            return {
-              id: user.id,
-              email: user.email,
-              name: user.name || '',
-              role: user.role,
-              image: user.image || null,
-            };
-          }
-        }
-
-        throw new Error('Contraseña incorrecta. Por favor verifica tus credenciales.');
+        return {
+          id: user.id,
+          email: user.email,
+          name: user.name || '',
+          role: user.role,
+          image: user.image || null,
+        };
       },
     }),
   ],
@@ -89,9 +78,7 @@ export const authOptions: NextAuthOptions = {
                 name: user.name || 'Usuario Google',
                 image: user.image || null,
                 role: 'STUDENT',
-                customer: {
-                  create: {},
-                },
+                customer: { create: {} },
                 student: {
                   create: {
                     level: 'Principiante',
@@ -102,7 +89,6 @@ export const authOptions: NextAuthOptions = {
               include: { student: true, customer: true },
             });
           } else {
-            // Asegurar que tenga registros de student y customer si no los tenía
             if (!dbUser.student) {
               await prisma.student.create({
                 data: {
@@ -113,57 +99,53 @@ export const authOptions: NextAuthOptions = {
               });
             }
             if (!dbUser.customer) {
-              await prisma.customer.create({
-                data: {
-                  userId: dbUser.id,
-                },
-              });
+              await prisma.customer.create({ data: { userId: dbUser.id } });
             }
-            // Actualizar imagen o nombre si no los tenía
-            const updateData: Record<string, any> = {};
+            const updateData: Record<string, string> = {};
             if (user.image && !dbUser.image) updateData.image = user.image;
             if (user.name && !dbUser.name) updateData.name = user.name;
             if (Object.keys(updateData).length > 0) {
-              await prisma.user.update({
-                where: { id: dbUser.id },
-                data: updateData,
-              });
+              await prisma.user.update({ where: { id: dbUser.id }, data: updateData });
             }
           }
           return true;
         } catch (error) {
           console.error('Error al sincronizar usuario de Google en BD:', error);
-          return true;
+          return false;
         }
       }
       return true;
     },
     async jwt({ token, user, trigger, session }) {
-      // 1. Si viene del login inicial de Credentials o Google
       if (user) {
         token.id = user.id;
         token.role = (user as any).role || 'STUDENT';
         token.picture = user.image;
+        token.lastSyncedAt = 0; // Forzar sincronización inmediata con UUID real de BD
       }
 
-      // 2. Si se ejecuta una actualización de sesión del cliente
-      if (trigger === 'update' && session) {
-        if (session.name) token.name = session.name;
-        if (session.role) token.role = session.role;
+      if (trigger === 'update' && session?.name) {
+        token.name = session.name;
+        token.lastSyncedAt = 0;
       }
 
-      // 3. Siempre sincronizar con la base de datos real para garantizar ID de Postgres y Rol correcto
-      if (token.email) {
+      const lastSyncedAt = Number(token.lastSyncedAt || 0);
+      const needsSync =
+        Boolean(token.email) &&
+        (!token.id || Date.now() - lastSyncedAt > JWT_SYNC_INTERVAL_MS);
+
+      if (needsSync && token.email) {
         try {
           const dbUser = await prisma.user.findUnique({
             where: { email: token.email.trim().toLowerCase() },
             select: { id: true, role: true, name: true, image: true },
           });
           if (dbUser) {
-            token.id = dbUser.id; // UUID real de PostgreSQL
+            token.id = dbUser.id;
             token.role = dbUser.role;
             if (dbUser.name) token.name = dbUser.name;
             if (dbUser.image) token.picture = dbUser.image;
+            token.lastSyncedAt = Date.now();
           }
         } catch (err) {
           console.error('Error sincronizando JWT con BD:', err);

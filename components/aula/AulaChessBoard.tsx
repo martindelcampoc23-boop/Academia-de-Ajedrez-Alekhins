@@ -108,6 +108,7 @@ export function AulaChessBoard({
   const [drag, setDrag] = useState<DragPieceState | null>(null);
   const [drawDraft, setDrawDraft] = useState<DrawDraftState | null>(null);
   const [hoverSq, setHoverSq] = useState<Square | null>(null);
+  const [pendingPromo, setPendingPromo] = useState<{ from: Square; to: Square; color: 'w' | 'b' } | null>(null);
 
   const chess = useMemo(() => {
     try {
@@ -183,9 +184,16 @@ export function AulaChessBoard({
     if (!canMove || from === to) return false;
     try {
       const moves = chess.moves({ square: from, verbose: true });
+      const promoMoves = moves.filter((m) => m.to === to && m.promotion);
+      if (promoMoves.length > 0) {
+        const piece = chess.get(from);
+        setPendingPromo({ from, to, color: piece?.color === 'b' ? 'b' : 'w' });
+        setSelected(null);
+        return true;
+      }
       const match = moves.find((m) => m.to === to);
       if (!match) return false;
-      onMove(from, to, match.promotion ? 'q' : undefined);
+      onMove(from, to);
       setSelected(null);
       return true;
     } catch {
@@ -534,6 +542,45 @@ export function AulaChessBoard({
                     userSelect: 'none',
                   }}
                 />
+              )}
+
+              {/* Selector visual de coronación (D / T / A / C) */}
+              {pendingPromo && (
+                <div
+                  className="absolute inset-0 z-50 bg-black/60 rounded-lg flex items-center justify-center p-2"
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={() => setPendingPromo(null)}
+                >
+                  <div
+                    className="bg-[#0F1D30] border-2 border-[#C5A46D] rounded-2xl p-3 shadow-2xl space-y-2 text-center"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#C5A46D] block">
+                      Coronar peón
+                    </span>
+                    <div className="flex gap-2">
+                      {(['q', 'r', 'b', 'n'] as const).map((promoPiece) => {
+                        const file = `${pendingPromo.color}${promoPiece.toUpperCase()}`;
+                        const label =
+                          promoPiece === 'q' ? 'Dama' : promoPiece === 'r' ? 'Torre' : promoPiece === 'b' ? 'Alfil' : 'Caballo';
+                        return (
+                          <button
+                            key={promoPiece}
+                            type="button"
+                            title={label}
+                            onClick={() => {
+                              onMove(pendingPromo.from, pendingPromo.to, promoPiece);
+                              setPendingPromo(null);
+                            }}
+                            className="w-12 h-12 rounded-xl bg-[#172B46] border border-[#233F65] hover:border-[#C5A46D] hover:bg-[#C5A46D]/20 flex items-center justify-center cursor-pointer transition"
+                          >
+                            <img src={`/pieces/cburnett/${file}.svg`} alt={label} className="w-9 h-9" />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
               )}
             </div>
           </div>

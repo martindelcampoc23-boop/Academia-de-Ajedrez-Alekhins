@@ -1,146 +1,88 @@
 const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
 const { test, describe } = require('node:test');
+const { Chess } = require('chess.js');
 
-// Inline cart logic validator matching lib/cart.ts
-function calculateCartSummary(items, couponDiscount = 0) {
-  const subtotal = items.reduce((acc, item) => acc + item.price * item.quantity, 0);
-  const discount = Math.min(couponDiscount, subtotal);
-  const subtotalAfterDiscount = subtotal - discount;
-  const shipping = subtotalAfterDiscount >= 1500 || items.length === 0 ? 0 : 150;
-  const tax = Math.round(subtotalAfterDiscount * 0.16 * 100) / 100;
-  const total = Math.max(0, subtotalAfterDiscount + shipping);
+const root = path.join(__dirname, '..');
 
-  return { subtotal, discount, shipping, tax, total };
-}
-
-// Order Number Generator helper
-function generateOrderNumber(count) {
-  return `ALE-2026-${String(count + 1).padStart(6, '0')}`;
-}
-
-// Stripe Line Items Builder helper
-function buildStripeLineItems(items) {
-  return items.map((item) => ({
-    price_data: {
-      currency: 'mxn',
-      product_data: {
-        name: item.name,
-      },
-      unit_amount: Math.round(item.price * 100), // convert to cents
-    },
-    quantity: item.quantity,
-  }));
-}
-
-describe('Academia Alekhins - Core E-Commerce & Stripe Checkout Unit Tests', () => {
-  test('Calculates cart subtotal and shipping fee under $1500 threshold', () => {
-    const items = [
-      { variantId: 'v1', price: 899, quantity: 1 }
-    ];
-    const summary = calculateCartSummary(items, 0);
-
-    assert.strictEqual(summary.subtotal, 899);
-    assert.strictEqual(summary.discount, 0);
-    assert.strictEqual(summary.shipping, 150); // Under $1500 gets $150 shipping
-    assert.strictEqual(summary.total, 899 + 150);
+describe('Academia Alekhins - Auditoría de Seguridad, Pagos y Ajedrez (Tests Reales)', () => {
+  test('auth-options.ts no contiene bypasses de contraseñas demo ni fallback hardcodeado de NEXTAUTH_SECRET', () => {
+    const src = fs.readFileSync(path.join(root, 'lib', 'auth-options.ts'), 'utf8');
+    assert.ok(!src.includes('admin123_hash'), 'No debe aceptar admin123_hash');
+    assert.ok(!src.includes('alumno123_hash'), 'No debe aceptar alumno123_hash');
+    assert.ok(!src.includes('alekhins-chess-academy-super-secret-key'), 'No debe tener fallback hardcodeado');
+    assert.ok(!src.includes('allowDangerousEmailAccountLinking: true'), 'No debe permitir account linking peligroso');
+    assert.ok(!src.includes('passwordHash === credentials.password'), 'No debe comparar contraseñas en texto plano');
   });
 
-  test('Grants FREE SHIPPING for orders equal or over $1500', () => {
-    const items = [
-      { variantId: 'v1', price: 1850, quantity: 1 }
-    ];
-    const summary = calculateCartSummary(items, 0);
-
-    assert.strictEqual(summary.subtotal, 1850);
-    assert.strictEqual(summary.shipping, 0); // FREE SHIPPING
-    assert.strictEqual(summary.total, 1850);
+  test('lib/auth.ts elimina cookie sin firma alekhins_auth_token', () => {
+    const src = fs.readFileSync(path.join(root, 'lib', 'auth.ts'), 'utf8');
+    assert.ok(!src.includes('alekhins_auth_token'), 'No debe confiar en cookie UUID sin firma');
   });
 
-  test('Applies percentage coupon correctly', () => {
-    const items = [
-      { variantId: 'v1', price: 1000, quantity: 1 }
-    ];
-    const discount = (1000 * 10) / 100; // 10% = $100
-    const summary = calculateCartSummary(items, discount);
-
-    assert.strictEqual(summary.subtotal, 1000);
-    assert.strictEqual(summary.discount, 100);
-    assert.strictEqual(summary.shipping, 150); // $900 after discount < $1500
-    assert.strictEqual(summary.total, 900 + 150);
+  test('GET /api/homework exige autenticación y restringe PII', () => {
+    const src = fs.readFileSync(path.join(root, 'app', 'api', 'homework', 'route.ts'), 'utf8');
+    assert.ok(src.includes('if (!user)'), 'GET debe exigir sesión');
+    assert.ok(src.includes('student: { userId: user.id }'), 'Alumnos solo deben ver sus entregas');
   });
 
-  test('Generates consecutive 6-digit Order Numbers with ALE-2026 prefix', () => {
-    assert.strictEqual(generateOrderNumber(0), 'ALE-2026-000001');
-    assert.strictEqual(generateOrderNumber(42), 'ALE-2026-000043');
-    assert.match(generateOrderNumber(125), /^ALE-2026-\d{6}$/);
+  test('lib/drenvio.ts corrige el bug aritmético 3-5 (-2 días)', () => {
+    const src = fs.readFileSync(path.join(root, 'lib', 'drenvio.ts'), 'utf8');
+    assert.ok(!src.includes('3-5'), 'No debe contener 3-5 sin comillas (evaluaba a -2)');
   });
 
-  test('Converts product prices to Stripe cent amounts accurately', () => {
-    const items = [
-      { name: 'Reloj Digital DGT 2500', price: 1899.50, quantity: 1 },
-      { name: 'Libro El Método Yusupov', price: 450.00, quantity: 2 },
-    ];
-    const lineItems = buildStripeLineItems(items);
-
-    assert.strictEqual(lineItems[0].price_data.unit_amount, 189950);
-    assert.strictEqual(lineItems[0].quantity, 1);
-    assert.strictEqual(lineItems[1].price_data.unit_amount, 45000);
-    assert.strictEqual(lineItems[1].quantity, 2);
+  test('checkout/stripe/route.ts recalcula el costo de envío en servidor', () => {
+    const src = fs.readFileSync(path.join(root, 'app', 'api', 'checkout', 'stripe', 'route.ts'), 'utf8');
+    assert.ok(src.includes('getDrEnvioRates('), 'Debe recalcular tarifas de envío en servidor');
+    assert.ok(!src.includes('Math.max(0, shippingMethod.cost)'), 'No debe confiar en shippingMethod.cost del cliente');
   });
 
-  test('Validates password reset token expiration correctly', () => {
-    const isTokenValid = (tokenRecord) => {
-      if (!tokenRecord) return false;
-      if (tokenRecord.usedAt !== null) return false;
-      if (new Date() > tokenRecord.expiresAt) return false;
-      return true;
-    };
-
-    const validRecord = {
-      token: 'valid-token-123',
-      expiresAt: new Date(Date.now() + 3600 * 1000),
-      usedAt: null,
-    };
-    const expiredRecord = {
-      token: 'expired-token-456',
-      expiresAt: new Date(Date.now() - 60 * 1000),
-      usedAt: null,
-    };
-    const usedRecord = {
-      token: 'used-token-789',
-      expiresAt: new Date(Date.now() + 3600 * 1000),
-      usedAt: new Date(),
-    };
-
-    assert.strictEqual(isTokenValid(validRecord), true);
-    assert.strictEqual(isTokenValid(expiredRecord), false);
-    assert.strictEqual(isTokenValid(usedRecord), false);
-    assert.strictEqual(isTokenValid(null), false);
+  test('webhook/stripe/route.ts falla cerrado en producción y usa transacción atómica', () => {
+    const src = fs.readFileSync(path.join(root, 'app', 'api', 'webhook', 'stripe', 'route.ts'), 'utf8');
+    assert.ok(src.includes("process.env.NODE_ENV === 'production'"), 'Debe rechazar falta de secreto en producción');
+    assert.ok(src.includes('prisma.$transaction'), 'Debe actualizar orden, pago e inventario en transacción');
+    assert.ok(src.includes('decrement: item.quantity'), 'Debe usar decremento atómico de stock');
   });
 
-  test('Validates email parameter sanitization and formatting', () => {
-    const sanitizeEmail = (email) => (email ? email.trim().toLowerCase() : '');
-    assert.strictEqual(sanitizeEmail('  Roberto@Alekhins.COM '), 'roberto@alekhins.com');
-    assert.strictEqual(sanitizeEmail('Alumno@Gmail.com'), 'alumno@gmail.com');
-    assert.strictEqual(sanitizeEmail(''), '');
+  test('scripts/build.js no ejecuta db push --accept-data-loss en producción', () => {
+    const src = fs.readFileSync(path.join(root, 'scripts', 'build.js'), 'utf8');
+    assert.ok(!src.includes('--accept-data-loss'), 'No debe usar --accept-data-loss en builds de producción');
   });
 
-  test('Validates DrEnvio shipping method selection and free shipping subsidy logic', () => {
-    const calculateDrEnvioFinalCost = (baseCost, subtotal) => {
-      const isFreeEligible = subtotal >= 1500;
-      return isFreeEligible ? Math.max(0, baseCost - 150) : baseCost;
-    };
+  test('next.config.mjs restringe remotePatterns y cachea Stockfish WASM inmutablemente', () => {
+    const src = fs.readFileSync(path.join(root, 'next.config.mjs'), 'utf8');
+    assert.ok(!src.includes("hostname: '**'"), 'No debe permitir hostname wildcard **');
+    assert.ok(src.includes('/stockfish/:path*'), 'Debe cachear Stockfish WASM');
+  });
 
-    // Standard Estafeta ($150) under threshold -> $150
-    assert.strictEqual(calculateDrEnvioFinalCost(150, 800), 150);
-    // Standard Estafeta ($150) with subtotal >= $1500 -> $0 (FREE)
-    assert.strictEqual(calculateDrEnvioFinalCost(150, 1600), 0);
-    // Express DHL ($220) with subtotal >= $1500 -> $70 upgrade
-    assert.strictEqual(calculateDrEnvioFinalCost(220, 1800), 70);
-    // FedEx ($175) with subtotal >= $1500 -> $25 upgrade
-    assert.strictEqual(calculateDrEnvioFinalCost(175, 1500), 25);
+  test('Base real de puzzles de Lichess (lib/puzzlesData.ts) contiene posiciones y soluciones 100% legales', () => {
+    const src = fs.readFileSync(path.join(root, 'lib', 'puzzlesData.ts'), 'utf8');
+    const jsonStart = src.indexOf('export const CHESS_PUZZLES: ChessPuzzle[] = ') + 'export const CHESS_PUZZLES: ChessPuzzle[] = '.length;
+    const jsonStr = src.slice(jsonStart).trim().replace(/;$/, '');
+    const puzzles = JSON.parse(jsonStr);
+
+    assert.ok(puzzles.length >= 200, `Esperados >= 200 puzzles, encontrados ${puzzles.length}`);
+
+    for (const p of puzzles) {
+      const c = new Chess(p.fen);
+      for (const mv of p.moves) {
+        const res = c.move({ from: mv.slice(0, 2), to: mv.slice(2, 4), promotion: mv[4] || undefined });
+        assert.ok(res, `Jugada ilegal ${mv} en puzzle ${p.id}`);
+      }
+    }
+  });
+
+  test('Evaluación diagnóstica completa tiene exactamente 50 preguntas de ajedrez y todos sus FEN son válidos', () => {
+    const src = fs.readFileSync(path.join(root, 'components', 'training', 'LevelAssessmentQuiz.tsx'), 'utf8');
+    const q = (src.match(/id:\s*'q-/g) || []).length;
+    const e = (src.match(/id:\s*'e-/g) || []).length;
+    const a = (src.match(/id:\s*'a-/g) || []).length;
+    assert.strictEqual(q + e + a, 50, `Se esperaban 50 preguntas, hay ${q + e + a}`);
+
+    const fens = [...src.matchAll(/fen:\s*'([^']+)'/g)].map((m) => m[1]);
+    for (const fen of fens) {
+      assert.doesNotThrow(() => new Chess(fen), `FEN inválido en test: ${fen}`);
+    }
   });
 });
-
-
-

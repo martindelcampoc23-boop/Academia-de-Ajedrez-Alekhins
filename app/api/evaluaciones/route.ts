@@ -102,6 +102,14 @@ export async function PATCH(req: Request) {
       details = {};
     }
 
+    // Evitar sobrescribir los datos de contacto de una evaluación ya registrada
+    if (details.leadEmail && details.leadEmail !== leadEmail) {
+      return NextResponse.json(
+        { error: 'Esta evaluación ya tiene datos de contacto registrados.' },
+        { status: 409 }
+      );
+    }
+
     const updated = {
       ...details,
       leadName,

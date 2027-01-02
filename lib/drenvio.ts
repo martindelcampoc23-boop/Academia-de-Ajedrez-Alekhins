@@ -111,7 +111,7 @@ export async function getDrEnvioRates({
               carrier: rate.carrier_name || 'Estafeta',
               service: rate.service_name || 'Servicio Nacional',
               description: rate.description || 'Entrega estándar nacional asegurada',
-              estimatedDays: `${rate.delivery_days || 3-5} días hábiles`,
+              estimatedDays: rate.delivery_days ? `${rate.delivery_days} días hábiles` : '3 a 5 días hábiles',
               deliveryRange: getDeliveryDateRange(rate.delivery_days ? Math.max(1, rate.delivery_days - 1) : 3, rate.delivery_days || 5),
               baseCost: rawCost,
               finalCost,

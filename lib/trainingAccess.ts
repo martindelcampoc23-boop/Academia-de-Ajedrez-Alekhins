@@ -9,10 +9,10 @@ export async function getTrainingAuthMap(): Promise<Map<string, boolean>> {
     const rows = await prisma.auditLog.findMany({
       where: { entity: 'TRAINING_AUTH' },
       orderBy: { timestamp: 'desc' },
-      take: 500,
+      distinct: ['action'],
     });
     for (const r of rows) {
-      if (!r.action || map.has(r.action)) continue;
+      if (!r.action) continue;
       try {
         const d = JSON.parse(r.details || '{}');
         map.set(r.action, Boolean(d.allowed));

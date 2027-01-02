@@ -3,6 +3,8 @@ import { stripe, isStripeMockMode } from '@/lib/stripe';
 import { prisma } from '@/lib/db';
 import { z } from 'zod';
 import { notifyAdmin } from '@/lib/email';
+import { getDrEnvioRates } from '@/lib/drenvio';
+import crypto from 'crypto';
 
 const checkoutSchema = z.object({
   customer: z.object({
@@ -122,14 +124,19 @@ export async function POST(req: Request) {
       });
     }
 
-    // 2. Calcular cupón de descuento si existe
+    // 2. Calcular cupón de descuento si existe (validando fechas y límite de uso)
     let discountAmount = 0;
     let validCouponCode: string | null = null;
     if (couponCode) {
+      const now = new Date();
       const coupon = await prisma.coupon.findUnique({
         where: { code: couponCode.trim().toUpperCase() },
       });
-      if (coupon && coupon.isActive && (!coupon.validUntil || new Date(coupon.validUntil) >= new Date())) {
+      const validFromOk = !coupon?.validFrom || new Date(coupon.validFrom) <= now;
+      const validUntilOk = !coupon?.validUntil || new Date(coupon.validUntil) >= now;
+      const usageLimitOk = coupon?.usageLimit == null || coupon.timesUsed < coupon.usageLimit;
+
+      if (coupon && coupon.isActive && validFromOk && validUntilOk && usageLimitOk) {
         if (subtotal >= coupon.minPurchase) {
           if (coupon.discountType === 'PERCENTAGE') {
             discountAmount = (subtotal * coupon.discountValue) / 100;
@@ -139,25 +146,52 @@ export async function POST(req: Request) {
           } else {
             discountAmount = coupon.discountValue;
           }
+          discountAmount = Math.min(discountAmount, subtotal);
           validCouponCode = coupon.code;
         }
       }
     }
 
     const subtotalAfterDiscount = Math.max(0, subtotal - discountAmount);
-    const isFreeBaseEligible = subtotalAfterDiscount >= 1500 || subtotalAfterDiscount === 0;
 
-    let shippingCost = isFreeBaseEligible ? 0 : 150;
-    if (shippingMethod && typeof shippingMethod.cost === 'number') {
-      shippingCost = Math.max(0, shippingMethod.cost);
-    }
+    // Recalcular costo de envío SIEMPRE en el servidor (nunca confiar en shippingMethod.cost del cliente)
+    const totalWeightKg = variants.reduce((acc, v) => {
+      const item = cartItems.find((ci) => ci.variantId === v.id);
+      return acc + (v.weightKg || 1) * (item?.quantity || 1);
+    }, 0);
+    const serverRates = await getDrEnvioRates({
+      destinationZip: customer.postalCode.trim(),
+      subtotal: subtotalAfterDiscount,
+      weightKg: Math.max(0.5, totalWeightKg),
+    });
+    const matchedRate =
+      (shippingMethod?.id && serverRates.find((r) => r.id === shippingMethod.id)) ||
+      (shippingMethod?.carrier &&
+        serverRates.find((r) => r.carrier.toLowerCase() === shippingMethod.carrier?.toLowerCase())) ||
+      serverRates[0];
+
+    const shippingCost = matchedRate ? Math.max(0, matchedRate.finalCost) : subtotalAfterDiscount >= 1500 ? 0 : 150;
+    const verifiedShippingMethod = matchedRate
+      ? {
+          id: matchedRate.id,
+          carrier: matchedRate.carrier,
+          service: matchedRate.service,
+          cost: shippingCost,
+          estimatedDays: matchedRate.estimatedDays,
+        }
+      : {
+          carrier: 'Estafeta',
+          service: 'Terrestre Asegurado',
+          cost: shippingCost,
+          estimatedDays: '3 a 5 días hábiles',
+        };
     const totalAmount = subtotalAfterDiscount + shippingCost;
 
     // Agregar costo de envío como línea si aplica
     if (shippingCost > 0) {
-      const carrierDisplay = shippingMethod?.carrier ? `${shippingMethod.carrier} (vía DrEnvío)` : 'Envío DrEnvío Nacional Asegurado';
-      const serviceDisplay = shippingMethod?.service ? ` - ${shippingMethod.service}` : '';
-      const daysDisplay = shippingMethod?.estimatedDays ? ` • Entrega estimada: ${shippingMethod.estimatedDays}` : '';
+      const carrierDisplay = `${verifiedShippingMethod.carrier} (vía DrEnvío)`;
+      const serviceDisplay = ` - ${verifiedShippingMethod.service}`;
+      const daysDisplay = ` • Entrega estimada: ${verifiedShippingMethod.estimatedDays}`;
 
       lineItems.push({
         price_data: {
@@ -172,13 +206,13 @@ export async function POST(req: Request) {
       });
     }
 
-    // 3. Generar número de pedido único ALE-2026-XXXXXX
+    // 3. Generar número de pedido único y libre de colisiones
+    const year = new Date().getFullYear();
+    const randomCode = crypto.randomBytes(3).toString('hex').toUpperCase();
     const count = await prisma.order.count();
-    const orderNumber = `ALE-2026-${String(count + 1).padStart(6, '0')}`;
+    const orderNumber = `ALE-${year}-${String(count + 1).padStart(5, '0')}-${randomCode}`;
 
-    const carrierNameFinal = shippingMethod?.carrier
-      ? `DrEnvío (${shippingMethod.carrier} ${shippingMethod.service || ''})`.trim()
-      : 'DrEnvío (Estafeta / DHL Express)';
+    const carrierNameFinal = `DrEnvío (${verifiedShippingMethod.carrier} ${verifiedShippingMethod.service})`.trim();
 
     const shippingAddressJson = JSON.stringify({
       recipientName: `${customer.firstName.trim()} ${customer.lastName.trim()}`,
@@ -191,11 +225,7 @@ export async function POST(req: Request) {
       phone: customer.phone.trim(),
       references: customer.references?.trim() || '',
       shippingProvider: 'DrEnvío Logistics Hub',
-      shippingMethod: shippingMethod || {
-        carrier: 'Estafeta',
-        service: 'Terrestre Asegurado',
-        estimatedDays: '3 a 5 días hábiles',
-      },
+      shippingMethod: verifiedShippingMethod,
     });
 
     // 4. Crear la orden en la BD en estado PENDING_PAYMENT

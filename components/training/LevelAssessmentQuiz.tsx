@@ -977,7 +977,53 @@ export function LevelAssessmentQuiz() {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [savedTestId, setSavedTestId] = useState<string | null>(null);
+  const [hasSavedDraft, setHasSavedDraft] = useState(false);
   const savedRunRef = useRef(false);
+
+  const DRAFT_KEY = 'alekhins_level_quiz_draft_v1';
+
+  // Detectar progreso guardado si el usuario cerró accidentalmente el test de 50 preguntas
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (raw) {
+        const d = JSON.parse(raw);
+        if (d && d.answers && Object.keys(d.answers).length > 0 && d.stage === 'quiz') {
+          setHasSavedDraft(true);
+        }
+      }
+    } catch {}
+  }, []);
+
+  // Autoguardar progreso mientras responde
+  useEffect(() => {
+    if (stage === 'quiz' && Object.keys(answers).length > 0) {
+      try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({ mode, idx, answers, elapsed, stage }));
+      } catch {}
+    } else if (stage === 'result') {
+      try {
+        localStorage.removeItem(DRAFT_KEY);
+        setHasSavedDraft(false);
+      } catch {}
+    }
+  }, [stage, mode, idx, answers, elapsed]);
+
+  const resumeDraft = () => {
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      setMode(d.mode === 'complete' ? 'complete' : 'quick');
+      setAnswers(d.answers || {});
+      setIdx(Number(d.idx || 0));
+      setElapsed(Number(d.elapsed || 0));
+      savedRunRef.current = false;
+      setHasSavedDraft(false);
+      setStage('quiz');
+      scrollTop();
+    } catch {}
+  };
 
   const sequence: Item[] = useMemo(
     () => (mode === 'quick' ? [...PROFILE, ...QUICK] : [...PROFILE, ...COMPLETE_CHESS]),
@@ -1206,7 +1252,36 @@ export function LevelAssessmentQuiz() {
   ============================================================ */
   if (stage === 'intro') {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="space-y-5">
+        {hasSavedDraft && (
+          <div className="p-4 rounded-2xl bg-[#172B46] border-2 border-[#C5A46D] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+            <span className="text-white font-semibold">
+              💾 Tienes una evaluación sin terminar guardada automáticamente.
+            </span>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={resumeDraft}
+                className="btn-dorado px-4 py-2 text-xs font-extrabold cursor-pointer"
+              >
+                Continuar donde lo dejé
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  try {
+                    localStorage.removeItem(DRAFT_KEY);
+                  } catch {}
+                  setHasSavedDraft(false);
+                }}
+                className="px-3 py-2 rounded-lg bg-[#0F1D30] border border-[#233F65] text-[#9CA3AF] hover:text-white cursor-pointer"
+              >
+                Descartar
+              </button>
+            </div>
+          </div>
+        )}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="rounded-3xl bg-[#172B46] border-2 border-[#C5A46D] p-6 sm:p-8 space-y-5 shadow-2xl flex flex-col justify-between">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
@@ -1280,6 +1355,7 @@ export function LevelAssessmentQuiz() {
             <span>Iniciar evaluación completa</span>
             <Crown className="w-4 h-4" />
           </button>
+        </div>
         </div>
       </div>
     );

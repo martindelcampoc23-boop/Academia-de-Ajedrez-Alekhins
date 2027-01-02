@@ -1,7 +1,21 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { prisma } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
 import { getTrainingAuthMap } from '@/lib/trainingAccess';
+
+const roleEnum = z.enum(['SUPERADMIN', 'ADMIN', 'COACH', 'OPERACIONES', 'STUDENT', 'CUSTOMER']);
+const statusEnum = z.enum(['PENDING', 'APPROVED', 'REJECTED', 'SUSPENDED']);
+
+const patchUserSchema = z.object({
+  userId: z.string().optional(),
+  studentId: z.string().optional(),
+  role: roleEnum.optional(),
+  status: statusEnum.optional(),
+  level: z.string().trim().max(80).optional(),
+  notes: z.string().trim().max(2000).optional().nullable(),
+  rejectionReason: z.string().trim().max(500).optional().nullable(),
+});
 
 export async function GET(req: Request) {
   try {
@@ -104,13 +118,36 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ error: 'No autorizado para modificar usuarios.' }, { status: 403 });
     }
 
-    const body = await req.json();
-    const { userId, studentId, role, status, level, notes, rejectionReason } = body;
+    const parsed = patchUserSchema.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message || 'Datos inválidos.' },
+        { status: 400 }
+      );
+    }
+
+    const { userId, studentId, role, status, level, notes, rejectionReason } = parsed.data;
 
     const targetUserId = userId || (studentId ? (await prisma.student.findUnique({ where: { id: studentId } }))?.userId : null);
 
     if (!targetUserId) {
       return NextResponse.json({ error: 'Falta el ID del usuario a modificar.' }, { status: 400 });
+    }
+
+    const targetUser = await prisma.user.findUnique({
+      where: { id: targetUserId },
+      select: { id: true, role: true },
+    });
+    if (!targetUser) {
+      return NextResponse.json({ error: 'Usuario no encontrado.' }, { status: 404 });
+    }
+
+    // Impedir que un ADMIN/COACH modifique o degrade a un SUPERADMIN existente
+    if (targetUser.role === 'SUPERADMIN' && currentUser.role !== 'SUPERADMIN') {
+      return NextResponse.json(
+        { error: 'Solo un Superadmin puede modificar la cuenta de otro Superadmin.' },
+        { status: 403 }
+      );
     }
 
     // 1. Si se solicita actualizar el Rol del usuario (solo Admins y Superadmins pueden asignar roles)
@@ -119,7 +156,6 @@ export async function PATCH(req: Request) {
         return NextResponse.json({ error: 'Solo los administradores pueden cambiar roles.' }, { status: 403 });
       }
 
-      // No permitir que un ADMIN común promueva a SUPERADMIN (solo un SUPERADMIN puede promover a SUPERADMIN)
       if (role === 'SUPERADMIN' && currentUser.role !== 'SUPERADMIN') {
         return NextResponse.json({ error: 'Solo un Superadmin puede asignar el rol de Superadmin.' }, { status: 403 });
       }

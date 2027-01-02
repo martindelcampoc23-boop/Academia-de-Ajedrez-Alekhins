@@ -354,18 +354,83 @@ export function AulaVirtualClient({
   const canModifyBoard = Boolean(isTeacher || (room?.allowStudentsMove && !isPersonalReadOnly && !isKicked));
 
   const startSmartRecording = () => {
-    setRecPositions(
-      room?.fen ? [{ fen: room.fen, label: room.activePgnTitle || 'Inicio de grabación', timestamp: new Date().toISOString() }] : []
-    );
+    const seedPos = room?.fen
+      ? [{ fen: room.fen, label: room.activePgnTitle || 'Inicio de grabación', timestamp: new Date().toISOString() }]
+      : [];
     const seedAtt: Record<string, { userId: string; name: string; role: string; joinedAt?: string }> = {};
     for (const p of liveParticipants) {
       seedAtt[p.userId] = { userId: p.userId, name: p.name, role: p.role, joinedAt: p.joinedAt };
     }
+    const seedPgns = room?.activePgnTitle ? [room.activePgnTitle] : [];
+    const seedPdfs = room?.activePdf ? [{ title: room.activePdf.title, url: room.activePdf.url }] : [];
+    setRecPositions(seedPos);
     setRecAttendees(seedAtt);
-    setRecPgnTitles(room?.activePgnTitle ? [room.activePgnTitle] : []);
-    setRecPdfs(room?.activePdf ? [{ title: room.activePdf.title, url: room.activePdf.url }] : []);
+    setRecPgnTitles(seedPgns);
+    setRecPdfs(seedPdfs);
     pushUpdate({ recordingActive: true, recordingStartedAt: new Date().toISOString() });
-    showNotice('🔴 Grabación inteligente activada: registrando posiciones, asistencia y duelos.');
+    showNotice('🔴 Grabación inteligente activada: respaldada localmente y lista para reporte.');
+  };
+
+  // Respaldo persistente de Grabación Inteligente en localStorage (sobrevive recargas del maestro)
+  useEffect(() => {
+    if (!isTeacher || !room?.recordingActive) return;
+    const key = `alekhins_rec_${roomCode}`;
+    try {
+      localStorage.setItem(
+        key,
+        JSON.stringify({
+          positions: recPositions,
+          attendees: recAttendees,
+          pgnTitles: recPgnTitles,
+          pdfs: recPdfs,
+        })
+      );
+    } catch {}
+  }, [isTeacher, room?.recordingActive, roomCode, recPositions, recAttendees, recPgnTitles, recPdfs]);
+
+  useEffect(() => {
+    if (!isTeacher || !room?.recordingActive) return;
+    if (recPositions.length > 0 || Object.keys(recAttendees).length > 0) return;
+    try {
+      const raw = localStorage.getItem(`alekhins_rec_${roomCode}`);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (Array.isArray(saved.positions)) setRecPositions(saved.positions);
+      if (saved.attendees && typeof saved.attendees === 'object') setRecAttendees(saved.attendees);
+      if (Array.isArray(saved.pgnTitles)) setRecPgnTitles(saved.pgnTitles);
+      if (Array.isArray(saved.pdfs)) setRecPdfs(saved.pdfs);
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isTeacher, room?.recordingActive, roomCode]);
+
+  const exportCurrentPgn = () => {
+    if (!room) return;
+    const today = new Date().toISOString().slice(0, 10).replace(/-/g, '.');
+    const header = [
+      `[Event "${room.activePgnTitle || room.title}"]`,
+      `[Site "Academia de Ajedrez Alekhins"]`,
+      `[Date "${today}"]`,
+      `[White "Blancas"]`,
+      `[Black "Negras"]`,
+      `[Result "*"]`,
+      ...(loadedBaseFen !== START_FEN ? [`[SetUp "1"]`, `[FEN "${loadedBaseFen}"]`] : []),
+    ].join('\n');
+
+    const bodyParts: string[] = [];
+    for (let i = 0; i < room.moveHistory.length; i += 2) {
+      const w = room.moveHistory[i]?.san || '';
+      const b = room.moveHistory[i + 1]?.san || '';
+      bodyParts.push(`${i / 2 + 1}. ${w}${b ? ` ${b}` : ''}`);
+    }
+    const pgnContent = `${header}\n\n${bodyParts.join(' ')} *\n`;
+    const blob = new Blob([pgnContent], { type: 'application/vnd.chess-pgn;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `clase-${roomCode}-${today.replace(/\./g, '-')}.pgn`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showNotice('📥 Partida exportada en formato .PGN');
   };
 
   const stopSmartRecordingAndReport = async () => {
@@ -395,6 +460,9 @@ export function AulaVirtualClient({
       });
       await pushUpdate({ recordingActive: false, recordingStartedAt: null });
       if (res.ok) {
+        try {
+          localStorage.removeItem(`alekhins_rec_${roomCode}`);
+        } catch {}
         showNotice('✅ Reporte inteligente guardado en «Agenda → Reportes de Clases Grabadas».');
       } else {
         showNotice('Grabación detenida (no se pudo guardar el reporte).');
@@ -1197,6 +1265,7 @@ export function AulaVirtualClient({
                     setEngineLabel(label);
                     setEngineArrow(arrow);
                   }}
+                  onPlayMove={(from, to, promo) => handleMove(from as Square, to as Square, promo)}
                 />
               )}
 
@@ -1327,9 +1396,19 @@ export function AulaVirtualClient({
                     <h3 className="text-xs font-bold uppercase tracking-wider text-[#C5A46D]">
                       Anotación de la partida (Español)
                     </h3>
-                    <span className="text-[10px] text-[#9CA3AF] font-mono">
-                      {room?.moveHistory.length || 0} jug.
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] text-[#9CA3AF] font-mono">
+                        {room?.moveHistory.length || 0} jug.
+                      </span>
+                      <button
+                        type="button"
+                        onClick={exportCurrentPgn}
+                        title="Descargar partida en .PGN"
+                        className="px-2 py-0.5 rounded bg-[#0F1D30] border border-[#233F65] hover:border-[#C5A46D] text-[10px] font-bold text-[#C5A46D] inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <Download className="w-3 h-3" /> PGN
+                      </button>
+                    </div>
                   </div>
                   {room?.activePgnTitle && (
                     <p className="text-[11px] font-semibold text-white truncate">{room.activePgnTitle}</p>

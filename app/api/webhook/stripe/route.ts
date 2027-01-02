@@ -21,10 +21,12 @@ export async function POST(req: Request) {
   try {
     if (webhookSecret && !webhookSecret.includes('mock')) {
       event = stripe.webhooks.constructEvent(rawBody, signature, webhookSecret);
+    } else if (process.env.NODE_ENV === 'production') {
+      console.error('❌ [Stripe Webhook] STRIPE_WEBHOOK_SECRET ausente en producción. Rechazando evento.');
+      return NextResponse.json({ error: 'Webhook secret no configurado en producción.' }, { status: 500 });
     } else {
-      // En modo desarrollo/pruebas locales sin secreto oficial configurado
       event = JSON.parse(rawBody) as Stripe.Event;
-      console.warn('⚠️ [Stripe Webhook] Procesando evento en modo de desarrollo sin verificación de firma.');
+      console.warn('⚠️ [Stripe Webhook] Procesando evento en modo desarrollo sin verificación de firma.');
     }
   } catch (err: any) {
     console.error(`❌ [Stripe Webhook] Error al verificar firma: ${err.message}`);
@@ -77,78 +79,81 @@ export async function POST(req: Request) {
           });
 
           if (order) {
-            // Actualizar Orden a PAGADA
+            // Actualizar orden, pago, inventario, cupón y envío de forma atómica
             if (order.status !== 'PAID') {
-              await prisma.order.update({
-                where: { id: order.id },
-                data: {
-                  status: 'PAID',
-                  stripePaymentIntentId: paymentIntentId,
-                },
-              });
+              await prisma.$transaction(async (tx) => {
+                await tx.order.update({
+                  where: { id: order.id },
+                  data: {
+                    status: 'PAID',
+                    stripePaymentIntentId: paymentIntentId,
+                  },
+                });
 
-              // Registrar Pago en la tabla Payment
-              await prisma.payment.create({
-                data: {
-                  orderId: order.id,
-                  stripePaymentIntentId: paymentIntentId,
-                  amount: (session.amount_total || 0) / 100,
-                  currency: session.currency?.toUpperCase() || 'MXN',
-                  status: 'COMPLETED',
-                  paymentMethod: 'card',
-                },
-              });
+                await tx.payment.create({
+                  data: {
+                    orderId: order.id,
+                    stripePaymentIntentId: paymentIntentId,
+                    amount: (session.amount_total || 0) / 100,
+                    currency: session.currency?.toUpperCase() || 'MXN',
+                    status: 'COMPLETED',
+                    paymentMethod: 'card',
+                  },
+                });
 
-              // Descontar inventario y registrar transacciones
-              for (const item of order.items) {
-                if (item.variantId) {
-                  const variant = await prisma.productVariant.findUnique({
-                    where: { id: item.variantId },
+                if (order.couponCode) {
+                  await tx.coupon.updateMany({
+                    where: { code: order.couponCode },
+                    data: { timesUsed: { increment: 1 } },
                   });
+                }
 
-                  if (variant) {
-                    const previousStock = variant.stock;
-                    const newStock = Math.max(0, previousStock - item.quantity);
-
-                    await prisma.productVariant.update({
-                      where: { id: variant.id },
-                      data: { stock: newStock },
+                for (const item of order.items) {
+                  if (item.variantId) {
+                    const updatedVar = await tx.productVariant.update({
+                      where: { id: item.variantId },
+                      data: { stock: { decrement: item.quantity } },
                     });
-
-                    await prisma.inventoryTransaction.create({
+                    const safeNewStock = Math.max(0, updatedVar.stock);
+                    if (updatedVar.stock < 0) {
+                      await tx.productVariant.update({
+                        where: { id: item.variantId },
+                        data: { stock: 0 },
+                      });
+                    }
+                    await tx.inventoryTransaction.create({
                       data: {
-                        variantId: variant.id,
+                        variantId: item.variantId,
                         quantityChange: -item.quantity,
-                        previousStock,
-                        newStock,
+                        previousStock: updatedVar.stock + item.quantity,
+                        newStock: safeNewStock,
                         reason: `Venta Stripe Checkout #${order.orderNumber}`,
                       },
                     });
                   }
                 }
-              }
 
-              // Asegurar envío en preparación
-              if (order.shipments.length === 0) {
-                await prisma.shipment.create({
-                  data: {
-                    orderId: order.id,
-                    carrier: 'Estafeta / DHL Express',
-                    trackingNumber: `STRIPE-${Math.floor(100000000 + Math.random() * 900000000)}`,
-                    status: 'PREPARING',
-                    shippingCost: order.shippingCost,
-                    events: {
-                      create: {
-                        status: 'PREPARING',
-                        description: 'Pago recibido por Stripe Checkout. En preparación en almacén.',
-                        location: 'Almacén Central CDMX',
+                if (order.shipments.length === 0) {
+                  await tx.shipment.create({
+                    data: {
+                      orderId: order.id,
+                      carrier: 'DrEnvío (Estafeta / DHL Express)',
+                      trackingNumber: `STRIPE-${Math.floor(100000000 + Math.random() * 900000000)}`,
+                      status: 'PREPARING',
+                      shippingCost: order.shippingCost,
+                      events: {
+                        create: {
+                          status: 'PREPARING',
+                          description: 'Pago recibido por Stripe Checkout. En preparación en almacén.',
+                          location: 'Almacén Central CDMX',
+                        },
                       },
                     },
-                  },
-                });
-              }
+                  });
+                }
+              });
 
-              console.log(`✅ [Stripe Webhook] Orden #${order.orderNumber} confirmada como PAGADA con éxito.`);
+              console.log(`✅ [Stripe Webhook] Orden #${order.orderNumber} confirmada atómicamente como PAGADA.`);
 
               // Disparar correo de confirmación de pedido al cliente y aviso al admin
               const recipientEmail = session.customer_details?.email || order.guestEmail;
