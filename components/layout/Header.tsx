@@ -23,6 +23,7 @@ import {
   Users,
   Building2,
   Zap,
+  GraduationCap,
 } from 'lucide-react';
 
 export function Header() {
@@ -368,6 +369,17 @@ export function Header() {
                   </Link>
 
                   {(role === 'SUPERADMIN' || role === 'ADMIN' || role === 'COACH') && (
+                    <Link
+                      href="/maestro"
+                      onClick={() => setUserDropdownOpen(false)}
+                      className="flex items-center gap-2 px-4 py-2.5 hover:bg-[#172B46] text-purple-300 font-semibold transition"
+                    >
+                      <GraduationCap className="w-4 h-4" />
+                      <span>Panel del Maestro</span>
+                    </Link>
+                  )}
+
+                  {(role === 'SUPERADMIN' || role === 'ADMIN' || role === 'OPERACIONES') && (
                     <Link
                       href="/admin"
                       onClick={() => setUserDropdownOpen(false)}

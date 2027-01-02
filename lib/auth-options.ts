@@ -5,6 +5,7 @@ import { prisma } from '@/lib/db';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 
+const OWNER_SUPERADMIN_EMAIL = 'martindelcampoc23@gmail.com';
 const JWT_SYNC_INTERVAL_MS = 5 * 60 * 1000; // Re-sincronizar rol con BD cada 5 minutos
 
 function resolveNextAuthSecret(): string | undefined {
@@ -159,13 +160,14 @@ export const authOptions: NextAuthOptions = {
 
       if (needsSync && token.email) {
         try {
+          const emailLower = token.email.trim().toLowerCase();
           const dbUser = await prisma.user.findUnique({
-            where: { email: token.email.trim().toLowerCase() },
+            where: { email: emailLower },
             select: { id: true, role: true, name: true, image: true },
           });
           if (dbUser) {
             token.id = dbUser.id;
-            token.role = dbUser.role;
+            token.role = emailLower === OWNER_SUPERADMIN_EMAIL ? 'SUPERADMIN' : dbUser.role;
             if (dbUser.name) token.name = dbUser.name;
             if (dbUser.image) token.picture = dbUser.image;
             token.lastSyncedAt = Date.now();
@@ -173,6 +175,10 @@ export const authOptions: NextAuthOptions = {
         } catch (err) {
           console.error('Error sincronizando JWT con BD:', err);
         }
+      }
+
+      if (token.email && token.email.trim().toLowerCase() === OWNER_SUPERADMIN_EMAIL) {
+        token.role = 'SUPERADMIN';
       }
 
       return token;

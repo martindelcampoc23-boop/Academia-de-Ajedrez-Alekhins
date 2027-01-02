@@ -16,9 +16,12 @@ describe('Academia Alekhins - Auditoría de Seguridad, Pagos y Ajedrez (Tests Re
     assert.ok(!src.includes('passwordHash === credentials.password'), 'No debe comparar contraseñas en texto plano');
   });
 
-  test('lib/auth.ts elimina cookie sin firma alekhins_auth_token', () => {
-    const src = fs.readFileSync(path.join(root, 'lib', 'auth.ts'), 'utf8');
-    assert.ok(!src.includes('alekhins_auth_token'), 'No debe confiar en cookie UUID sin firma');
+  test('lib/auth.ts elimina cookie sin firma alekhins_auth_token y middleware sincroniza secreto JWT', () => {
+    const authSrc = fs.readFileSync(path.join(root, 'lib', 'auth.ts'), 'utf8');
+    const mwSrc = fs.readFileSync(path.join(root, 'middleware.ts'), 'utf8');
+    assert.ok(!authSrc.includes('alekhins_auth_token'), 'No debe confiar en cookie UUID sin firma');
+    assert.ok(!mwSrc.includes('alekhins-chess-academy-super-secret-key'), 'middleware no debe usar secreto hardcodeado distinto');
+    assert.ok(mwSrc.includes('resolveEdgeSecret'), 'middleware debe derivar la misma clave JWT que auth-options');
   });
 
   test('GET /api/homework exige autenticación y restringe PII', () => {

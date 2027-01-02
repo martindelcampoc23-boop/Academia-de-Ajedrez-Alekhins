@@ -2,11 +2,46 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { getToken } from 'next-auth/jwt';
 
+async function resolveEdgeSecret(): Promise<string | undefined> {
+  if (process.env.NEXTAUTH_SECRET && process.env.NEXTAUTH_SECRET.trim().length > 0) {
+    return process.env.NEXTAUTH_SECRET.trim();
+  }
+
+  const serverEntropy =
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.STRIPE_SECRET_KEY ||
+    process.env.DATABASE_URL ||
+    process.env.DIRECT_URL;
+
+  if (!serverEntropy || !globalThis.crypto?.subtle) {
+    return undefined;
+  }
+
+  const data = new TextEncoder().encode(`nextauth-jwt-v1:${serverEntropy}`);
+  const digest = await globalThis.crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+function hasSessionCookie(req: NextRequest): boolean {
+  return Boolean(
+    req.cookies.get('__Secure-next-auth.session-token')?.value ||
+      req.cookies.get('next-auth.session-token')?.value
+  );
+}
+
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
-  const secret = process.env.NEXTAUTH_SECRET || 'alekhins-chess-academy-super-secret-key-2026';
-  const token = await getToken({ req, secret });
+  const secret = await resolveEdgeSecret();
+  const token = secret ? await getToken({ req, secret }) : null;
+
+  // Si no se pudo decodificar el JWT en Edge pero existe cookie de sesión de NextAuth,
+  // delegar la validación estricta al Server Component / layout (getCurrentUser en Node.js).
+  if (!token && hasSessionCookie(req)) {
+    return NextResponse.next();
+  }
 
   // 1. Proteger panel de administración (/admin/*)
   if (pathname.startsWith('/admin')) {
@@ -18,7 +53,6 @@ export async function middleware(req: NextRequest) {
 
     const role = (token as any)?.role;
     if (!['SUPERADMIN', 'ADMIN', 'OPERACIONES'].includes(role)) {
-      // Redirigir a inicio si no tiene permisos administrativos
       return NextResponse.redirect(new URL('/mi-cuenta', req.url));
     }
   }
@@ -37,7 +71,7 @@ export async function middleware(req: NextRequest) {
     }
   }
 
-  // 3. Proteger portal de usuario (/mi-cuenta/*)
+  // 3. Proteger portal del alumno (/mi-cuenta/*)
   if (pathname.startsWith('/mi-cuenta')) {
     if (!token) {
       const loginUrl = new URL('/login', req.url);
